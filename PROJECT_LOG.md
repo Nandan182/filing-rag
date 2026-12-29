@@ -38,3 +38,14 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
 - Awaiting user confirmation that a valid Neon `DATABASE_URL` (`postgresql://...?sslmode=require`) is saved in `.env` (existing `.env` failed hostname validation; value never read/printed).
 - Awaiting user decision on adding `cryptography` (BSD-3-Clause/Apache-2.0) to parse `ADOBE_2022_10K` (otherwise `83/84` PDFs parse and `ADOBE_2022_10K` stays reported as failed).
 - Awaiting user decision on public vs private repo before creating remote or pushing.
+
+## 2026-12-29 — `cryptography` Added, `84/84` PDFs Verified & `pip-audit` Clean
+
+### Done
+- Added `cryptography==51.0.1` (`cffi==2.1.1`, `pycparser==3.12`) to `requirements.txt` (`56` pins total) per user approval.
+- Re-ran `pip-audit` (`--no-deps` on all pinned packages, `+cpu` stripped in temp audit copy): **`No known vulnerabilities found`** (`PIPAUDIT_EXIT=0`).
+- Re-ran `prepare` with `BAAI/bge-small-en-v1.5`:
+  - **`documents_ok: 84/84`** (`documents_partial_or_failed: []`, including `ADOBE_2022_10K`).
+  - `extracted_pages: 11,948`, `total_chunks: 26,086`, **`max_observed_chunk_tokens: 452`** (`<= 512`, zero truncation).
+  - **`page_alignment_1based`: `189/189` exact page matches** (`0` prev, `0` next, `0` missing, `0` below threshold, `0` empty).
+  - Company-grouped split (`seed=42`, IDs only): **`50` tune (`9` companies) / `100` test (`23` companies)**, `disjoint_companies: true`.
