@@ -1,0 +1,109 @@
+"""Validated runtime configuration for filing-rag (secrets from env only)."""
+
+from __future__ import annotations
+
+import os
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+from dotenv import load_dotenv
+
+DEFAULT_EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
+DEFAULT_EMBEDDING_DIM = 384
+DEFAULT_MAX_MODEL_TOKENS = 512
+DEFAULT_CHUNK_CONTENT_TOKENS = 448
+DEFAULT_CHUNK_OVERLAP_TOKENS = 64
+DEFAULT_RRF_K = 60
+DEFAULT_CANDIDATE_PAGES = 100
+DEFAULT_SEED = 42
+DEFAULT_TARGET_TUNE = 50
+DEFAULT_DATA_DIR = Path("data")
+DEFAULT_FINANCEBENCH_REPO = "patronus-ai/financebench"
+
+BGE_QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
+
+MAX_PDF_BYTES = 25 * 1024 * 1024  # 25 MB per PDF
+MAX_TOTAL_DOWNLOAD_BYTES = 300 * 1024 * 1024  # 300 MB total download cap
+MAX_JSONL_BYTES = 10 * 1024 * 1024  # 10 MB metadata JSONL cap
+MAX_PDF_PAGES = 1000
+MAX_PAGE_TEXT_CHARS = 200_000
+MAX_QUERY_CHARS = 2_000
+MAX_DB_BYTES = 1_000_000_000  # 1 GB hard ceiling warning/check
+
+ALLOWED_LOCAL_DB_HOSTS: frozenset[str] = frozenset({"localhost", "127.0.0.1", "::1"})
+
+
+class ConfigError(ValueError):
+    """Raised when configuration or secrets are missing or unsafe."""
+
+
+def validate_database_url(url: str) -> str:
+    """Validate Postgres URL scheme and require SSL for remote hosts (never echoes secret)."""
+    cleaned = url.strip()
+    if not cleaned:
+        raise ConfigError("DATABASE_URL is not set.")
+    parsed = urlparse(cleaned)
+    if parsed.scheme not in ("postgresql", "postgres"):
+        raise ConfigError("DATABASE_URL must use postgresql:// or postgres:// scheme.")
+    if not parsed.hostname:
+        raise ConfigError("DATABASE_URL must include a hostname.")
+    if parsed.hostname.lower() not in ALLOWED_LOCAL_DB_HOSTS:
+        sslmodes = [v.lower() for v in parse_qs(parsed.query).get("sslmode", [])]
+        if not sslmodes or sslmodes[0] not in ("require", "verify-ca", "verify-full"):
+            raise ConfigError(
+                "Remote DATABASE_URL must enforce SSL (sslmode=require, verify-ca, or verify-full)."
+            )
+    return cleaned
+
+
+@dataclass(frozen=True)
+class Config:
+    """Immutable configuration; DATABASE_URL is hidden from repr."""
+
+    database_url: str = field(default="", repr=False)
+    data_dir: Path = DEFAULT_DATA_DIR
+    embedding_model: str = DEFAULT_EMBEDDING_MODEL
+    embedding_dim: int = DEFAULT_EMBEDDING_DIM
+    max_model_tokens: int = DEFAULT_MAX_MODEL_TOKENS
+    chunk_content_tokens: int = DEFAULT_CHUNK_CONTENT_TOKENS
+    chunk_overlap_tokens: int = DEFAULT_CHUNK_OVERLAP_TOKENS
+    rrf_k: int = DEFAULT_RRF_K
+    candidate_pages: int = DEFAULT_CANDIDATE_PAGES
+
+    def __post_init__(self) -> None:
+        if self.embedding_dim <= 0:
+            raise ConfigError("embedding_dim must be positive.")
+        if self.chunk_content_tokens <= 0 or self.chunk_content_tokens >= self.max_model_tokens:
+            raise ConfigError("chunk_content_tokens must be in (0, max_model_tokens).")
+        if self.chunk_overlap_tokens < 0 or self.chunk_overlap_tokens >= self.chunk_content_tokens:
+            raise ConfigError("chunk_overlap_tokens must be in [0, chunk_content_tokens).")
+        if self.rrf_k <= 0:
+            raise ConfigError("rrf_k must be positive.")
+        if self.candidate_pages <= 0:
+            raise ConfigError("candidate_pages must be positive.")
+
+    @classmethod
+    def from_env(
+        cls,
+        env: Mapping[str, str] | None = None,
+        *,
+        load_dotenv_file: bool = True,
+        require_db: bool = False,
+    ) -> Config:
+        if env is None and load_dotenv_file:
+            load_dotenv(override=False)
+        source = os.environ if env is None else env
+        db_url = source.get("DATABASE_URL", "").strip()
+        if require_db:
+            db_url = validate_database_url(db_url)
+        else:
+            db_url = ""
+        data_dir = Path(source.get("FILING_RAG_DATA_DIR", str(DEFAULT_DATA_DIR)))
+        return cls(
+            database_url=db_url,
+            data_dir=data_dir,
+            embedding_model=source.get("EMBEDDING_MODEL", DEFAULT_EMBEDDING_MODEL).strip()
+            or DEFAULT_EMBEDDING_MODEL,
+        )

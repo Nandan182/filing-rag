@@ -1,0 +1,105 @@
+"""Local CPU embeddings via BAAI/bge-small-en-v1.5 with strict no-truncation checks."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+
+from filing_rag.config import (
+    BGE_QUERY_PREFIX,
+    DEFAULT_EMBEDDING_DIM,
+    DEFAULT_EMBEDDING_MODEL,
+    DEFAULT_MAX_MODEL_TOKENS,
+)
+from filing_rag.pdf_chunker import HFOffsetTokenizer, TextChunk
+
+
+class LocalEmbedder:
+    """Lazy-loading wrapper around SentenceTransformer (CPU, normalized 384-dim float32)."""
+
+    def __init__(
+        self,
+        model_name: str = DEFAULT_EMBEDDING_MODEL,
+        *,
+        expected_dim: int = DEFAULT_EMBEDDING_DIM,
+        max_model_tokens: int = DEFAULT_MAX_MODEL_TOKENS,
+    ) -> None:
+        self.model_name = model_name
+        self.expected_dim = expected_dim
+        self.max_model_tokens = max_model_tokens
+        self._model: object | None = None
+        self._offset_tok: HFOffsetTokenizer | None = None
+
+    def _ensure_loaded(self) -> object:
+        if self._model is None:
+            from sentence_transformers import SentenceTransformer
+
+            model = SentenceTransformer(self.model_name, device="cpu")
+            actual_max = int(getattr(model, "max_seq_length", self.max_model_tokens))
+            if actual_max < self.max_model_tokens:
+                raise ValueError(
+                    f"Model max_seq_length ({actual_max}) < expected ({self.max_model_tokens})."
+                )
+            model.max_seq_length = self.max_model_tokens
+            get_dim = getattr(model, "get_embedding_dimension", None)
+            dim = get_dim() if callable(get_dim) else model.get_sentence_embedding_dimension()
+            if dim != self.expected_dim:
+                raise ValueError(
+                    f"Model embedding dimension ({dim}) != expected ({self.expected_dim})."
+                )
+            self._model = model
+            self._offset_tok = HFOffsetTokenizer(model.tokenizer)
+        return self._model
+
+    @property
+    def tokenizer(self) -> HFOffsetTokenizer:
+        self._ensure_loaded()
+        if self._offset_tok is None:
+            raise RuntimeError("Tokenizer failed to initialize.")
+        return self._offset_tok
+
+    def embed_chunks(
+        self,
+        chunks: Sequence[TextChunk],
+        *,
+        batch_size: int = 32,
+    ) -> list[list[float]]:
+        """Embed document chunks (no prefix) and refuse any chunk that would be truncated."""
+        if not chunks:
+            return []
+        model = self._ensure_loaded()
+        tok = self.tokenizer
+        texts: list[str] = []
+        for ch in chunks:
+            total = tok.count_total_tokens(ch.text)
+            if total > self.max_model_tokens:
+                raise ValueError(
+                    f"Refusing to truncate chunk {ch.doc_name} p.{ch.page_num} c.{ch.chunk_index}: "
+                    f"{total} tokens > {self.max_model_tokens}."
+                )
+            texts.append(ch.text)
+
+        vectors = model.encode(  # type: ignore[attr-defined]
+            texts,
+            batch_size=batch_size,
+            normalize_embeddings=True,
+            show_progress_bar=False,
+        )
+        return [[float(x) for x in row] for row in vectors]
+
+    def embed_query(self, query: str) -> list[float]:
+        """Embed one retrieval query using BGE v1.5's recommended query instruction prefix."""
+        cleaned = query.strip()
+        if not cleaned:
+            raise ValueError("Query must not be empty.")
+        model = self._ensure_loaded()
+        prefixed = f"{BGE_QUERY_PREFIX}{cleaned}"
+        tok = self.tokenizer
+        if tok.count_total_tokens(prefixed) > self.max_model_tokens:
+            raise ValueError(f"Query exceeds {self.max_model_tokens} tokens after BGE prefix.")
+        vec = model.encode(  # type: ignore[attr-defined]
+            [prefixed],
+            batch_size=1,
+            normalize_embeddings=True,
+            show_progress_bar=False,
+        )[0]
+        return [float(x) for x in vec]
