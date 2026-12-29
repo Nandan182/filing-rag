@@ -161,7 +161,7 @@ def _cmd_ingest(args: argparse.Namespace) -> int:
     )
     tok = embedder.tokenizer
 
-    conn = connect_postgres(cfg.database_url)
+    conn = connect_postgres(cfg.database_url, ensure_vector_extension=True)
     try:
         init_schema(conn, embedding_dim=cfg.embedding_dim)
         failed_docs: list[dict[str, object]] = []

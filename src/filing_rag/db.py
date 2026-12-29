@@ -43,12 +43,16 @@ def schema_statements(embedding_dim: int = DEFAULT_EMBEDDING_DIM) -> tuple[str, 
     )
 
 
-def connect_postgres(database_url: str) -> Any:
+def connect_postgres(database_url: str, *, ensure_vector_extension: bool = False) -> Any:
     """Open a psycopg connection with pgvector adapter registered."""
     import psycopg
     from pgvector.psycopg import register_vector
 
     conn = psycopg.connect(database_url, connect_timeout=20)
+    if ensure_vector_extension:
+        with conn.cursor() as cur:
+            cur.execute("CREATE EXTENSION IF NOT EXISTS vector;")
+        conn.commit()
     register_vector(conn)
     return conn
 
