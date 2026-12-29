@@ -20,7 +20,11 @@ from filing_rag.dataset import (
     load_split_plan,
     save_split_plan,
 )
-from filing_rag.db import schema_statements, upsert_chunks_with_embeddings
+from filing_rag.db import (
+    schema_statements,
+    upsert_chunks_with_embeddings,
+    upsert_document_and_chunks,
+)
 from filing_rag.downloader import (
     DownloadError,
     IntegrityError,
@@ -336,3 +340,41 @@ def test_cli_blocks_unfrozen_test_split_and_missing_db_url(capsys: pytest.Captur
             [[0.1, 0.2]],
             expected_dim=384,
         )
+
+
+def test_upsert_document_and_chunks_commits_atomically() -> None:
+    events: list[str] = []
+
+    class _FakeCur:
+        def __enter__(self) -> _FakeCur:
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+        def execute(self, stmt: str, params: object) -> None:
+            events.append("doc_execute")
+
+        def executemany(self, stmt: str, params: object) -> None:
+            events.append("chunks_executemany")
+
+    class _FakeConn:
+        def cursor(self) -> _FakeCur:
+            return _FakeCur()
+
+        def commit(self) -> None:
+            events.append("commit")
+
+    from filing_rag.pdf_chunker import DocumentParseResult
+
+    doc = DocumentParseResult("D1", 1, (), "ok", None)
+    count = upsert_document_and_chunks(
+        _FakeConn(),
+        doc,
+        "a" * 64,
+        [TextChunk("D1", 1, 0, "hello", 3, "b" * 64)],
+        [[0.0] * 384],
+        expected_dim=384,
+    )
+    assert count == 1
+    assert events == ["doc_execute", "chunks_executemany", "commit"]

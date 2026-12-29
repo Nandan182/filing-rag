@@ -7,6 +7,10 @@ import json
 from collections.abc import Sequence
 from pathlib import Path
 
+from concurrent.futures import ProcessPoolExecutor, as_completed
+import time
+from typing import Any
+
 from filing_rag.config import (
     DEFAULT_CANDIDATE_PAGES,
     DEFAULT_RRF_K,
@@ -24,10 +28,10 @@ from filing_rag.dataset import (
 from filing_rag.db import (
     check_storage_under_limit,
     connect_postgres,
+    get_completed_docs,
     get_corpus_counts,
     init_schema,
-    upsert_chunks_with_embeddings,
-    upsert_document,
+    upsert_document_and_chunks,
 )
 from filing_rag.downloader import download_financebench, verify_manifest
 from filing_rag.embeddings import LocalEmbedder
@@ -146,6 +150,101 @@ def _cmd_prepare(args: argparse.Namespace) -> int:
     return 0
 
 
+_WORKER_EMBEDDER: LocalEmbedder | None = None
+_WORKER_CFG: dict[str, Any] = {}
+
+
+def _init_ingest_worker(
+    embedding_model: str,
+    embedding_dim: int,
+    max_model_tokens: int,
+    chunk_content_tokens: int,
+    chunk_overlap_tokens: int,
+    batch_size: int,
+    num_threads: int,
+) -> None:
+    global _WORKER_EMBEDDER, _WORKER_CFG
+    import torch
+
+    if num_threads > 0:
+        torch.set_num_threads(num_threads)
+    _WORKER_EMBEDDER = LocalEmbedder(
+        embedding_model,
+        expected_dim=embedding_dim,
+        max_model_tokens=max_model_tokens,
+    )
+    _ = _WORKER_EMBEDDER.tokenizer  # load model once per worker
+    _WORKER_CFG = {
+        "chunk_content_tokens": chunk_content_tokens,
+        "chunk_overlap_tokens": chunk_overlap_tokens,
+        "max_model_tokens": max_model_tokens,
+        "batch_size": batch_size,
+    }
+
+
+def _process_one_pdf_worker(
+    entry: dict[str, Any],
+    data_dir_str: str,
+) -> tuple[dict[str, Any], Any, list[Any], list[list[float]], float]:
+    if _WORKER_EMBEDDER is None:
+        raise RuntimeError("Ingest worker embedder not initialized.")
+    t0 = time.perf_counter()
+    parsed = parse_pdf_pages(entry["doc_name"], Path(data_dir_str) / entry["path"])
+    tok = _WORKER_EMBEDDER.tokenizer
+    doc_chunks = []
+    for pg in parsed.pages:
+        doc_chunks.extend(
+            chunk_page_tokens(
+                pg,
+                tok,
+                max_content_tokens=_WORKER_CFG["chunk_content_tokens"],
+                overlap_tokens=_WORKER_CFG["chunk_overlap_tokens"],
+                max_model_tokens=_WORKER_CFG["max_model_tokens"],
+            )
+        )
+    vectors = (
+        _WORKER_EMBEDDER.embed_chunks(doc_chunks, batch_size=_WORKER_CFG["batch_size"])
+        if doc_chunks
+        else []
+    )
+    return entry, parsed, doc_chunks, vectors, time.perf_counter() - t0
+
+
+def _commit_doc_with_retry(
+    database_url: str,
+    parsed: Any,
+    sha256: str,
+    doc_chunks: list[Any],
+    vectors: list[list[float]],
+    expected_dim: int,
+) -> int:
+    last_exc: Exception | None = None
+    for attempt in range(2):
+        conn = None
+        try:
+            conn = connect_postgres(database_url)
+            return upsert_document_and_chunks(
+                conn,
+                parsed,
+                sha256,
+                doc_chunks,
+                vectors,
+                expected_dim=expected_dim,
+            )
+        except Exception as exc:
+            last_exc = exc
+            if attempt == 0:
+                time.sleep(2.0)
+                continue
+            raise
+        finally:
+            if conn is not None:
+                conn.close()
+    if last_exc is not None:
+        raise last_exc
+    return 0
+
+
 def _cmd_ingest(args: argparse.Namespace) -> int:
     try:
         cfg = Config.from_env(require_db=True)
@@ -154,50 +253,107 @@ def _cmd_ingest(args: argparse.Namespace) -> int:
         return 2
 
     manifest = verify_manifest(cfg.data_dir)
-    embedder = LocalEmbedder(
-        cfg.embedding_model,
-        expected_dim=cfg.embedding_dim,
-        max_model_tokens=cfg.max_model_tokens,
-    )
-    tok = embedder.tokenizer
 
+    # Open a short-lived connection to init schema and discover already-completed docs.
     conn = connect_postgres(cfg.database_url, ensure_vector_extension=True)
     try:
         init_schema(conn, embedding_dim=cfg.embedding_dim)
-        failed_docs: list[dict[str, object]] = []
-        chunks_ingested = 0
+        completed = get_completed_docs(conn)
+    finally:
+        conn.close()
 
-        for idx, entry in enumerate(manifest["pdfs"], start=1):
-            parsed = parse_pdf_pages(entry["doc_name"], cfg.data_dir / entry["path"])
-            upsert_document(conn, parsed, entry["sha256"])
-            if parsed.status != "ok":
-                failed_docs.append(
-                    {"doc_name": parsed.doc_name, "status": parsed.status, "error": parsed.error}
-                )
-            doc_chunks = []
-            for pg in parsed.pages:
-                doc_chunks.extend(
-                    chunk_page_tokens(
-                        pg,
-                        tok,
-                        max_content_tokens=cfg.chunk_content_tokens,
-                        overlap_tokens=cfg.chunk_overlap_tokens,
-                        max_model_tokens=cfg.max_model_tokens,
-                    )
-                )
-            if doc_chunks:
-                vectors = embedder.embed_chunks(doc_chunks, batch_size=args.batch_size)
-                chunks_ingested += upsert_chunks_with_embeddings(
-                    conn, doc_chunks, vectors, expected_dim=cfg.embedding_dim
-                )
-            print(
-                f"[{idx}/{len(manifest['pdfs'])}] {parsed.doc_name}: "
-                f"status={parsed.status} chunks={len(doc_chunks)}",
-                flush=True,
+    total_docs = len(manifest["pdfs"])
+    pending: list[dict[str, Any]] = []
+    skipped = 0
+    for entry in manifest["pdfs"]:
+        prev = completed.get(entry["doc_name"])
+        if not args.force and prev is not None and prev[0] == entry["sha256"] and prev[1] > 0:
+            skipped += 1
+        else:
+            pending.append(entry)
+
+    print(
+        f"Ingest plan: total={total_docs} already_done={skipped} pending={len(pending)} "
+        f"workers={args.workers} batch_size={args.batch_size}",
+        flush=True,
+    )
+
+    failed_docs: list[dict[str, object]] = []
+    chunks_ingested = 0
+    done_count = skipped
+
+    def _record_result(
+        entry: dict[str, Any],
+        parsed: Any,
+        doc_chunks: list[Any],
+        vectors: list[list[float]],
+        elapsed_s: float,
+    ) -> None:
+        nonlocal chunks_ingested, done_count
+        inserted = _commit_doc_with_retry(
+            cfg.database_url,
+            parsed,
+            entry["sha256"],
+            doc_chunks,
+            vectors,
+            cfg.embedding_dim,
+        )
+        chunks_ingested += inserted
+        done_count += 1
+        if parsed.status != "ok":
+            failed_docs.append(
+                {"doc_name": parsed.doc_name, "status": parsed.status, "error": parsed.error}
             )
+        print(
+            f"[{done_count}/{total_docs}] {parsed.doc_name}: "
+            f"status={parsed.status} chunks={inserted} elapsed={elapsed_s:.1f}s",
+            flush=True,
+        )
 
+    if pending:
+        workers = max(1, int(args.workers))
+        if workers == 1:
+            _init_ingest_worker(
+                cfg.embedding_model,
+                cfg.embedding_dim,
+                cfg.max_model_tokens,
+                cfg.chunk_content_tokens,
+                cfg.chunk_overlap_tokens,
+                args.batch_size,
+                args.threads,
+            )
+            for entry in pending:
+                _record_result(*_process_one_pdf_worker(entry, str(cfg.data_dir)))
+        else:
+            with ProcessPoolExecutor(
+                max_workers=workers,
+                initializer=_init_ingest_worker,
+                initargs=(
+                    cfg.embedding_model,
+                    cfg.embedding_dim,
+                    cfg.max_model_tokens,
+                    cfg.chunk_content_tokens,
+                    cfg.chunk_overlap_tokens,
+                    args.batch_size,
+                    args.threads,
+                ),
+            ) as executor:
+                futures = [
+                    executor.submit(_process_one_pdf_worker, entry, str(cfg.data_dir))
+                    for entry in pending
+                ]
+                for fut in as_completed(futures):
+                    _record_result(*fut.result())
+
+    conn = connect_postgres(cfg.database_url)
+    try:
         db_bytes = check_storage_under_limit(conn)
         counts = get_corpus_counts(conn)
+        with conn.cursor() as cur:
+            cur.execute("SELECT doc_name, status, error FROM documents WHERE status <> 'ok'")
+            db_failed = [
+                {"doc_name": str(d), "status": str(s), "error": e} for d, s, e in cur.fetchall()
+            ]
     finally:
         conn.close()
 
@@ -205,10 +361,11 @@ def _cmd_ingest(args: argparse.Namespace) -> int:
         json.dumps(
             {
                 "status": "ok",
-                "chunks_ingested": chunks_ingested,
+                "skipped_already_done": skipped,
+                "chunks_ingested_this_run": chunks_ingested,
                 "corpus_counts": counts,
                 "db_size_mb": round(db_bytes / (1024 * 1024), 2),
-                "failed_or_partial_docs": failed_docs,
+                "failed_or_partial_docs": db_failed or failed_docs,
             },
             indent=2,
         )
@@ -317,7 +474,10 @@ def build_parser() -> argparse.ArgumentParser:
     pr.set_defaults(func=_cmd_prepare)
 
     ig = sub.add_parser("ingest", help="Embed and ingest into Neon Postgres (needs DATABASE_URL).")
-    ig.add_argument("--batch-size", type=int, default=32)
+    ig.add_argument("--batch-size", type=int, default=16)
+    ig.add_argument("--workers", type=int, default=1)
+    ig.add_argument("--threads", type=int, default=4)
+    ig.add_argument("--force", action="store_true", help="Re-ingest docs already marked ok.")
     ig.set_defaults(func=_cmd_ingest)
 
     ev = sub.add_parser("eval", help="Evaluate keyword, vector, and hybrid RRF retrievers.")

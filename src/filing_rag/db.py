@@ -135,6 +135,89 @@ def upsert_chunks_with_embeddings(
     return len(params)
 
 
+def get_completed_docs(conn: Any) -> dict[str, tuple[str, int]]:
+    """Return {doc_name: (sha256, chunk_count)} for status='ok' docs with >= 1 chunk."""
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT d.doc_name, d.sha256, COUNT(c.id) AS chunk_count
+            FROM documents d
+            LEFT JOIN chunks c ON c.doc_name = d.doc_name
+            WHERE d.status = 'ok'
+            GROUP BY d.doc_name, d.sha256
+            HAVING COUNT(c.id) > 0
+            """
+        )
+        return {str(name): (str(sha), int(cnt)) for name, sha, cnt in cur.fetchall()}
+
+
+def upsert_document_and_chunks(
+    conn: Any,
+    doc: DocumentParseResult,
+    sha256: str,
+    chunks: Sequence[TextChunk],
+    embeddings: Sequence[Sequence[float]],
+    *,
+    expected_dim: int = DEFAULT_EMBEDDING_DIM,
+) -> int:
+    """Atomically upsert one document row and all of its chunk embeddings in one transaction."""
+    if len(chunks) != len(embeddings):
+        raise ValueError("chunks and embeddings lengths must match.")
+
+    from pgvector import Vector
+
+    params: list[dict[str, Any]] = []
+    for ch, vec in zip(chunks, embeddings, strict=True):
+        if len(vec) != expected_dim:
+            raise ValueError(f"Expected {expected_dim}-dim vector, got {len(vec)}.")
+        params.append(
+            {
+                "doc_name": ch.doc_name,
+                "page_num": ch.page_num,
+                "chunk_index": ch.chunk_index,
+                "content": ch.text,
+                "content_hash": ch.content_hash,
+                "token_count": ch.token_count,
+                "embedding": Vector(vec),
+            }
+        )
+
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            INSERT INTO documents (doc_name, sha256, page_count, status, error)
+            VALUES (%(doc_name)s, %(sha256)s, %(page_count)s, %(status)s, %(error)s)
+            ON CONFLICT (doc_name) DO UPDATE SET
+                sha256 = EXCLUDED.sha256,
+                page_count = EXCLUDED.page_count,
+                status = EXCLUDED.status,
+                error = EXCLUDED.error
+            """,
+            {
+                "doc_name": doc.doc_name,
+                "sha256": sha256,
+                "page_count": doc.page_count,
+                "status": doc.status,
+                "error": doc.error,
+            },
+        )
+        if params:
+            cur.executemany(
+                """
+                INSERT INTO chunks (doc_name, page_num, chunk_index, content, content_hash, token_count, embedding)
+                VALUES (%(doc_name)s, %(page_num)s, %(chunk_index)s, %(content)s, %(content_hash)s, %(token_count)s, %(embedding)s)
+                ON CONFLICT (doc_name, page_num, chunk_index) DO UPDATE SET
+                    content = EXCLUDED.content,
+                    content_hash = EXCLUDED.content_hash,
+                    token_count = EXCLUDED.token_count,
+                    embedding = EXCLUDED.embedding
+                """,
+                params,
+            )
+    conn.commit()
+    return len(params)
+
+
 def get_database_size_bytes(conn: Any) -> int:
     with conn.cursor() as cur:
         cur.execute("SELECT pg_database_size(current_database())")
