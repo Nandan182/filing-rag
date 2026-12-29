@@ -1,0 +1,12 @@
+[project]
+name = "filing-rag"
+version = "0.1.0"
+description = "Hybrid RAG page retriever over SEC 10-K/10-Q filings (Step 1: retrieval and evaluation)."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra --strict-markers --strict-config"

@@ -1,0 +1,36 @@
+# Virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+
+# Dataset & downloaded PDFs (FinanceBench is cc-by-nc-4.0; never commit!)
+data/
+*.pdf
+*.jsonl
+
+# Local model caches / vector dumps / databases
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.npy
+*.npz
+*.db
+*.sqlite
+*.sqlite3
+
+# Local threat model / reports
+threat-model/
+results/
+*.egg-info/
+dist/
+build/
