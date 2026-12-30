@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import hashlib
 import re
-from collections.abc import Sequence
+import time
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Protocol
+from typing import Any, Protocol
 
 from pypdf import PdfReader
 from pypdf.errors import PdfReadError
@@ -16,11 +17,14 @@ from filing_rag.config import (
     DEFAULT_CHUNK_CONTENT_TOKENS,
     DEFAULT_CHUNK_OVERLAP_TOKENS,
     DEFAULT_MAX_MODEL_TOKENS,
+    LOW_TEXT_CHAR_THRESHOLD,
     MAX_PAGE_TEXT_CHARS,
+    MAX_PARSE_SECONDS,
     MAX_PDF_BYTES,
     MAX_PDF_PAGES,
 )
 from filing_rag.dataset import QuestionRecord
+from filing_rag.text_safety import flag_prompt_injection, strip_hidden_chars
 
 _WORD_RE = re.compile(r"[a-z0-9]+")
 
@@ -63,13 +67,19 @@ class ParsedPage:
 
 @dataclass(frozen=True)
 class DocumentParseResult:
-    """Outcome of parsing one PDF; failures are recorded, never silently dropped."""
+    """Outcome of parsing one PDF; failures, low-text pages, and flags are recorded."""
 
     doc_name: str
     page_count: int
     pages: tuple[ParsedPage, ...]
     status: str  # "ok", "partial", or "failed"
     error: str | None = None
+    empty_pages: tuple[int, ...] = ()
+    low_text_pages: tuple[
+        tuple[int, int], ...
+    ] = ()  # (page_num, char_count) where char_count < threshold
+    flagged_pages: tuple[tuple[int, tuple[str, ...]], ...] = ()  # (page_num, rule_ids)
+    hidden_chars_removed: int = 0
 
 
 @dataclass(frozen=True)
@@ -84,16 +94,34 @@ class TextChunk:
     content_hash: str
 
 
-def _sanitize_text(raw: str) -> str:
-    # Strip NUL bytes rejected by Postgres text/tsvector and collapse excessive whitespace.
-    cleaned = raw.replace("\x00", " ")
+def _sanitize_text_with_stats(raw: str) -> tuple[str, int]:
+    # Preserve NUL-to-space replacement so word boundaries stay intact, then strip
+    # remaining hidden/control/bidi Unicode characters and cap per-page length.
+    spaced = raw.replace("\x00", " ")
+    cleaned, removed = strip_hidden_chars(spaced)
     if len(cleaned) > MAX_PAGE_TEXT_CHARS:
         cleaned = cleaned[:MAX_PAGE_TEXT_CHARS]
-    return cleaned.strip()
+    return cleaned.strip(), removed
 
 
-def parse_pdf_pages(doc_name: str, pdf_path: Path) -> DocumentParseResult:
+def _sanitize_text(raw: str) -> str:
+    cleaned, _ = _sanitize_text_with_stats(raw)
+    return cleaned
+
+
+def parse_pdf_pages(
+    doc_name: str,
+    pdf_path: Path,
+    *,
+    max_parse_seconds: float = MAX_PARSE_SECONDS,
+    low_text_threshold: int = LOW_TEXT_CHAR_THRESHOLD,
+    clock: Callable[[], float] = time.monotonic,
+) -> DocumentParseResult:
     """Extract text page-by-page using pypdf strictly as untrusted data."""
+    if max_parse_seconds <= 0:
+        raise ValueError("max_parse_seconds must be positive.")
+    if low_text_threshold < 0:
+        raise ValueError("low_text_threshold must be non-negative.")
     if not pdf_path.is_file():
         return DocumentParseResult(doc_name, 0, (), "failed", "PDF file missing.")
     size = pdf_path.stat().st_size
@@ -104,6 +132,7 @@ def parse_pdf_pages(doc_name: str, pdf_path: Path) -> DocumentParseResult:
             doc_name, 0, (), "failed", f"PDF exceeds max size ({size} > {MAX_PDF_BYTES})."
         )
 
+    deadline = clock() + max_parse_seconds
     try:
         reader = PdfReader(str(pdf_path), strict=False)
         if reader.is_encrypted:
@@ -127,18 +156,58 @@ def parse_pdf_pages(doc_name: str, pdf_path: Path) -> DocumentParseResult:
                 f"PDF exceeds max pages ({total_pages} > {MAX_PDF_PAGES}).",
             )
     except (PdfReadError, ValueError, OSError, RuntimeError, Exception) as exc:
-        return DocumentParseResult(doc_name, 0, (), "failed", f"PDF open error: {type(exc).__name__}")
+        return DocumentParseResult(
+            doc_name, 0, (), "failed", f"PDF open error: {type(exc).__name__}"
+        )
+
+    if clock() > deadline:
+        return DocumentParseResult(
+            doc_name,
+            total_pages,
+            (),
+            "failed",
+            f"PDF parse exceeded time limit ({max_parse_seconds:.1f}s).",
+        )
 
     pages: list[ParsedPage] = []
+    empty_pages: list[int] = []
+    low_text_pages: list[tuple[int, int]] = []
+    flagged_pages: list[tuple[int, tuple[str, ...]]] = []
+    hidden_removed_total = 0
     page_errors = 0
     for idx, page in enumerate(reader.pages, start=1):
+        if clock() > deadline:
+            return DocumentParseResult(
+                doc_name,
+                total_pages,
+                (),
+                "failed",
+                f"PDF parse exceeded time limit ({max_parse_seconds:.1f}s).",
+            )
         try:
             raw_text = page.extract_text() or ""
         except Exception:
             page_errors += 1
             raw_text = ""
-        text = _sanitize_text(raw_text)
+        text, removed = _sanitize_text_with_stats(raw_text)
+        hidden_removed_total += removed
+        if clock() > deadline:
+            return DocumentParseResult(
+                doc_name,
+                total_pages,
+                (),
+                "failed",
+                f"PDF parse exceeded time limit ({max_parse_seconds:.1f}s).",
+            )
+        char_count = len(text)
+        if char_count == 0:
+            empty_pages.append(idx)
+        if char_count < low_text_threshold:
+            low_text_pages.append((idx, char_count))
         if text:
+            flags = flag_prompt_injection(text)
+            if flags:
+                flagged_pages.append((idx, flags))
             pages.append(ParsedPage(doc_name=doc_name, page_num=idx, text=text))
 
     if not pages:
@@ -148,6 +217,10 @@ def parse_pdf_pages(doc_name: str, pdf_path: Path) -> DocumentParseResult:
             (),
             "failed",
             f"No extractable text found (page_errors={page_errors}).",
+            empty_pages=tuple(empty_pages),
+            low_text_pages=tuple(low_text_pages),
+            flagged_pages=tuple(flagged_pages),
+            hidden_chars_removed=hidden_removed_total,
         )
     if page_errors > 0:
         return DocumentParseResult(
@@ -156,8 +229,72 @@ def parse_pdf_pages(doc_name: str, pdf_path: Path) -> DocumentParseResult:
             tuple(pages),
             "partial",
             f"{page_errors} page(s) failed text extraction.",
+            empty_pages=tuple(empty_pages),
+            low_text_pages=tuple(low_text_pages),
+            flagged_pages=tuple(flagged_pages),
+            hidden_chars_removed=hidden_removed_total,
         )
-    return DocumentParseResult(doc_name, total_pages, tuple(pages), "ok", None)
+    return DocumentParseResult(
+        doc_name,
+        total_pages,
+        tuple(pages),
+        "ok",
+        None,
+        empty_pages=tuple(empty_pages),
+        low_text_pages=tuple(low_text_pages),
+        flagged_pages=tuple(flagged_pages),
+        hidden_chars_removed=hidden_removed_total,
+    )
+
+
+def build_page_health_report(
+    results: Sequence[DocumentParseResult],
+    *,
+    low_text_threshold: int = LOW_TEXT_CHAR_THRESHOLD,
+) -> dict[str, Any]:
+    """Summarize low-text/empty pages, hidden chars removed, and injection flags (no text)."""
+    low_text_entries: list[dict[str, Any]] = []
+    flagged_entries: list[dict[str, Any]] = []
+    total_pages = 0
+    total_empty = 0
+    total_hidden_removed = 0
+    docs_with_hidden = 0
+
+    for res in results:
+        total_pages += res.page_count
+        total_empty += len(res.empty_pages)
+        total_hidden_removed += res.hidden_chars_removed
+        if res.hidden_chars_removed > 0:
+            docs_with_hidden += 1
+        for page_num, char_count in res.low_text_pages:
+            low_text_entries.append(
+                {
+                    "doc_name": res.doc_name,
+                    "page_num": page_num,
+                    "char_count": char_count,
+                }
+            )
+        for page_num, rules in res.flagged_pages:
+            flagged_entries.append(
+                {
+                    "doc_name": res.doc_name,
+                    "page_num": page_num,
+                    "rules": list(rules),
+                }
+            )
+
+    return {
+        "low_text_char_threshold": low_text_threshold,
+        "documents_total": len(results),
+        "pages_total": total_pages,
+        "empty_page_count": total_empty,
+        "low_text_page_count": len(low_text_entries),
+        "docs_with_hidden_chars": docs_with_hidden,
+        "hidden_chars_removed_total": total_hidden_removed,
+        "injection_flagged_page_count": len(flagged_entries),
+        "low_text_pages": low_text_entries,
+        "injection_flagged_pages": flagged_entries,
+    }
 
 
 def chunk_page_tokens(

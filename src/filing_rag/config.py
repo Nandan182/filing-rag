@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -11,6 +12,7 @@ from urllib.parse import parse_qs, urlparse
 from dotenv import load_dotenv
 
 DEFAULT_EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
+DEFAULT_EMBEDDING_REVISION = "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
 DEFAULT_EMBEDDING_DIM = 384
 DEFAULT_MAX_MODEL_TOKENS = 512
 DEFAULT_CHUNK_CONTENT_TOKENS = 448
@@ -29,8 +31,12 @@ MAX_TOTAL_DOWNLOAD_BYTES = 300 * 1024 * 1024  # 300 MB total download cap
 MAX_JSONL_BYTES = 10 * 1024 * 1024  # 10 MB metadata JSONL cap
 MAX_PDF_PAGES = 1000
 MAX_PAGE_TEXT_CHARS = 200_000
+MAX_PARSE_SECONDS = 60.0
+LOW_TEXT_CHAR_THRESHOLD = 50
 MAX_QUERY_CHARS = 2_000
 MAX_DB_BYTES = 1_000_000_000  # 1 GB hard ceiling warning/check
+
+_SHA1_HEX_RE = re.compile(r"^[0-9a-f]{40}$")
 
 ALLOWED_LOCAL_DB_HOSTS: frozenset[str] = frozenset({"localhost", "127.0.0.1", "::1"})
 
@@ -65,6 +71,7 @@ class Config:
     database_url: str = field(default="", repr=False)
     data_dir: Path = DEFAULT_DATA_DIR
     embedding_model: str = DEFAULT_EMBEDDING_MODEL
+    embedding_revision: str = DEFAULT_EMBEDDING_REVISION
     embedding_dim: int = DEFAULT_EMBEDDING_DIM
     max_model_tokens: int = DEFAULT_MAX_MODEL_TOKENS
     chunk_content_tokens: int = DEFAULT_CHUNK_CONTENT_TOKENS
@@ -73,6 +80,10 @@ class Config:
     candidate_pages: int = DEFAULT_CANDIDATE_PAGES
 
     def __post_init__(self) -> None:
+        if not _SHA1_HEX_RE.fullmatch(self.embedding_revision):
+            raise ConfigError(
+                "embedding_revision must be a pinned 40-char lowercase hex commit SHA."
+            )
         if self.embedding_dim <= 0:
             raise ConfigError("embedding_dim must be positive.")
         if self.chunk_content_tokens <= 0 or self.chunk_content_tokens >= self.max_model_tokens:
@@ -106,4 +117,6 @@ class Config:
             data_dir=data_dir,
             embedding_model=source.get("EMBEDDING_MODEL", DEFAULT_EMBEDDING_MODEL).strip()
             or DEFAULT_EMBEDDING_MODEL,
+            embedding_revision=source.get("EMBEDDING_REVISION", DEFAULT_EMBEDDING_REVISION).strip()
+            or DEFAULT_EMBEDDING_REVISION,
         )

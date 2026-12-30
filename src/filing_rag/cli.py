@@ -4,11 +4,10 @@ from __future__ import annotations
 
 import argparse
 import json
-from collections.abc import Sequence
-from pathlib import Path
-
-from concurrent.futures import ProcessPoolExecutor, as_completed
 import time
+from collections.abc import Sequence
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from pathlib import Path
 from typing import Any
 
 from filing_rag.config import (
@@ -16,6 +15,8 @@ from filing_rag.config import (
     DEFAULT_RRF_K,
     DEFAULT_SEED,
     DEFAULT_TARGET_TUNE,
+    LOW_TEXT_CHAR_THRESHOLD,
+    MAX_PARSE_SECONDS,
     Config,
     ConfigError,
 )
@@ -35,9 +36,10 @@ from filing_rag.db import (
 )
 from filing_rag.downloader import download_financebench, verify_manifest
 from filing_rag.embeddings import LocalEmbedder
-from filing_rag.evaluate import evaluate_retriever
+from filing_rag.evaluate import evaluate_retriever_detailed, render_results_table_md
 from filing_rag.pdf_chunker import (
     assert_no_truncated_chunks,
+    build_page_health_report,
     chunk_page_tokens,
     parse_pdf_pages,
     verify_evidence_page_alignment,
@@ -47,6 +49,7 @@ from filing_rag.retrievers import (
     keyword_search_pages,
     vector_search_pages,
 )
+from filing_rag.text_safety import flag_prompt_injection
 
 
 def _cmd_download(args: argparse.Namespace) -> int:
@@ -79,6 +82,7 @@ def _cmd_prepare(args: argparse.Namespace) -> int:
 
     embedder = LocalEmbedder(
         cfg.embedding_model,
+        revision=cfg.embedding_revision,
         expected_dim=cfg.embedding_dim,
         max_model_tokens=cfg.max_model_tokens,
     )
@@ -86,12 +90,14 @@ def _cmd_prepare(args: argparse.Namespace) -> int:
 
     pages_by_doc: dict[str, dict[int, str]] = {}
     doc_statuses: list[dict[str, object]] = []
+    parse_results = []
     total_pages = 0
     total_chunks = 0
     max_chunk_tokens = 0
 
     for entry in manifest["pdfs"]:
         parsed = parse_pdf_pages(entry["doc_name"], cfg.data_dir / entry["path"])
+        parse_results.append(parsed)
         doc_statuses.append(
             {
                 "doc_name": parsed.doc_name,
@@ -120,10 +126,12 @@ def _cmd_prepare(args: argparse.Namespace) -> int:
                 total_chunks += len(chunks)
 
     alignment = verify_evidence_page_alignment(records, pages_by_doc)
+    page_health = build_page_health_report(parse_results)
     failed = [d for d in doc_statuses if d["status"] != "ok"]
     summary = {
         "status": "ok",
         "model": cfg.embedding_model,
+        "model_revision": cfg.embedding_revision,
         "max_model_tokens": cfg.max_model_tokens,
         "chunk_content_tokens": cfg.chunk_content_tokens,
         "chunk_overlap_tokens": cfg.chunk_overlap_tokens,
@@ -134,6 +142,7 @@ def _cmd_prepare(args: argparse.Namespace) -> int:
         "total_chunks": total_chunks,
         "max_observed_chunk_tokens": max_chunk_tokens,
         "page_alignment_1based": alignment,
+        "page_health": page_health,
         "split": {
             "seed": plan.seed,
             "tune_questions": len(plan.tune_ids),
@@ -150,12 +159,34 @@ def _cmd_prepare(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_audit_pdfs(args: argparse.Namespace) -> int:
+    """Read-only audit of local PDFs for low-text pages, hidden chars, and injection flags."""
+    cfg = Config.from_env(require_db=False)
+    manifest = verify_manifest(cfg.data_dir)
+    results = [
+        parse_pdf_pages(
+            entry["doc_name"],
+            cfg.data_dir / entry["path"],
+            max_parse_seconds=args.max_parse_seconds,
+            low_text_threshold=args.low_text_threshold,
+        )
+        for entry in manifest["pdfs"]
+    ]
+    report = build_page_health_report(results, low_text_threshold=args.low_text_threshold)
+    if args.output is not None:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(report, indent=2))
+    return 0
+
+
 _WORKER_EMBEDDER: LocalEmbedder | None = None
 _WORKER_CFG: dict[str, Any] = {}
 
 
 def _init_ingest_worker(
     embedding_model: str,
+    embedding_revision: str,
     embedding_dim: int,
     max_model_tokens: int,
     chunk_content_tokens: int,
@@ -170,6 +201,7 @@ def _init_ingest_worker(
         torch.set_num_threads(num_threads)
     _WORKER_EMBEDDER = LocalEmbedder(
         embedding_model,
+        revision=embedding_revision,
         expected_dim=embedding_dim,
         max_model_tokens=max_model_tokens,
     )
@@ -315,6 +347,7 @@ def _cmd_ingest(args: argparse.Namespace) -> int:
         if workers == 1:
             _init_ingest_worker(
                 cfg.embedding_model,
+                cfg.embedding_revision,
                 cfg.embedding_dim,
                 cfg.max_model_tokens,
                 cfg.chunk_content_tokens,
@@ -330,6 +363,7 @@ def _cmd_ingest(args: argparse.Namespace) -> int:
                 initializer=_init_ingest_worker,
                 initargs=(
                     cfg.embedding_model,
+                    cfg.embedding_revision,
                     cfg.embedding_dim,
                     cfg.max_model_tokens,
                     cfg.chunk_content_tokens,
@@ -392,11 +426,27 @@ def _cmd_eval(args: argparse.Namespace) -> int:
 
     embedder = LocalEmbedder(
         cfg.embedding_model,
+        revision=cfg.embedding_revision,
         expected_dim=cfg.embedding_dim,
         max_model_tokens=cfg.max_model_tokens,
     )
-    query_vecs = {r.financebench_id: embedder.embed_query(r.question) for r in subset}
-    q_to_vec = {r.question: query_vecs[r.financebench_id] for r in subset}
+    id_to_vec = {r.financebench_id: embedder.embed_query(r.question) for r in subset}
+    flagged_queries = []
+    for rec in subset:
+        q_flags = flag_prompt_injection(rec.question)
+        if q_flags:
+            flagged_queries.append({"financebench_id": rec.financebench_id, "rules": list(q_flags)})
+
+    scopes: tuple[str, ...] = ("all", "own_filing") if args.scope == "both" else (args.scope,)
+    reports: list[dict[str, Any]] = []
+    ranks_payload: dict[str, Any] = {
+        "split": args.split,
+        "seed": plan.seed,
+        "question_count": len(subset),
+        "embedding_model": cfg.embedding_model,
+        "embedding_revision": cfg.embedding_revision,
+        "scopes": {},
+    }
 
     conn = connect_postgres(cfg.database_url)
     try:
@@ -408,55 +458,94 @@ def _cmd_eval(args: argparse.Namespace) -> int:
         db_bytes = check_storage_under_limit(conn)
         counts = get_corpus_counts(conn)
 
-        kw = evaluate_retriever(
-            "keyword_or",
-            args.split,
-            subset,
-            lambda q, k: keyword_search_pages(conn, q, top_k=k),
-        )
-        vec = evaluate_retriever(
-            "vector_exact",
-            args.split,
-            subset,
-            lambda q, k: vector_search_pages(conn, q_to_vec[q], top_k=k),
-        )
-        hyb = evaluate_retriever(
-            f"hybrid_rrf_k{args.rrf_k}",
-            args.split,
-            subset,
-            lambda q, k: hybrid_rrf_search_pages(
-                conn,
-                q,
-                q_to_vec[q],
-                k=args.rrf_k,
-                candidate_pages=args.candidate_pages,
-                top_k=k,
-            ),
-        )
+        for scope in scopes:
+            kw_sum, kw_ranks = evaluate_retriever_detailed(
+                "keyword_or",
+                args.split,
+                subset,
+                lambda rec, k, _s=scope: keyword_search_pages(
+                    conn,
+                    rec.question,
+                    top_k=k,
+                    doc_name=rec.doc_name if _s == "own_filing" else None,
+                ),
+                scope=scope,
+            )
+            vec_sum, vec_ranks = evaluate_retriever_detailed(
+                "vector_exact",
+                args.split,
+                subset,
+                lambda rec, k, _s=scope: vector_search_pages(
+                    conn,
+                    id_to_vec[rec.financebench_id],
+                    top_k=k,
+                    doc_name=rec.doc_name if _s == "own_filing" else None,
+                ),
+                scope=scope,
+            )
+            hyb_sum, hyb_ranks = evaluate_retriever_detailed(
+                f"hybrid_rrf_k{args.rrf_k}",
+                args.split,
+                subset,
+                lambda rec, k, _s=scope: hybrid_rrf_search_pages(
+                    conn,
+                    rec.question,
+                    id_to_vec[rec.financebench_id],
+                    k=args.rrf_k,
+                    candidate_pages=args.candidate_pages,
+                    top_k=k,
+                    doc_name=rec.doc_name if _s == "own_filing" else None,
+                ),
+                scope=scope,
+            )
+            report = {
+                "split": args.split,
+                "scope": scope,
+                "seed": plan.seed,
+                "question_count": len(subset),
+                "all_docs_searchable": scope == "all",
+                "corpus_counts": counts,
+                "db_size_mb": round(db_bytes / (1024 * 1024), 2),
+                "flagged_queries": flagged_queries,
+                "settings": {
+                    "embedding_model": cfg.embedding_model,
+                    "embedding_revision": cfg.embedding_revision,
+                    "chunk_content_tokens": cfg.chunk_content_tokens,
+                    "chunk_overlap_tokens": cfg.chunk_overlap_tokens,
+                    "rrf_k": args.rrf_k,
+                    "candidate_pages": args.candidate_pages,
+                    "vector_index": "none (exact cosine scan)",
+                },
+                "results": [kw_sum.to_dict(), vec_sum.to_dict(), hyb_sum.to_dict()],
+                "failed_or_partial_docs": failed_docs,
+            }
+            reports.append(report)
+            ranks_payload["scopes"][scope] = {
+                "keyword_or": kw_ranks,
+                "vector_exact": vec_ranks,
+                f"hybrid_rrf_k{args.rrf_k}": hyb_ranks,
+            }
     finally:
         conn.close()
 
-    report = {
-        "split": args.split,
-        "seed": plan.seed,
-        "question_count": len(subset),
-        "all_docs_searchable": True,
-        "corpus_counts": counts,
-        "db_size_mb": round(db_bytes / (1024 * 1024), 2),
-        "settings": {
-            "embedding_model": cfg.embedding_model,
-            "chunk_content_tokens": cfg.chunk_content_tokens,
-            "chunk_overlap_tokens": cfg.chunk_overlap_tokens,
-            "rrf_k": args.rrf_k,
-            "candidate_pages": args.candidate_pages,
-            "vector_index": "none (exact cosine scan)",
-        },
-        "results": [kw.to_dict(), vec.to_dict(), hyb.to_dict()],
-        "failed_or_partial_docs": failed_docs,
-    }
+    output_obj: dict[str, Any] = reports[0] if len(reports) == 1 else {"reports": reports}
     if args.output is not None:
-        Path(args.output).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps(report, indent=2))
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(output_obj, indent=2) + "\n", encoding="utf-8")
+    if args.ranks_output is not None:
+        args.ranks_output.parent.mkdir(parents=True, exist_ok=True)
+        args.ranks_output.write_text(json.dumps(ranks_payload, indent=2) + "\n", encoding="utf-8")
+    if args.table_output is not None:
+        table_reports = list(reports)
+        for frozen_path in args.include_frozen_json or []:
+            frozen = json.loads(Path(frozen_path).read_text(encoding="utf-8"))
+            frozen = dict(frozen)
+            frozen.setdefault("scope", "all")
+            frozen["frozen_copy"] = True
+            table_reports.append(frozen)
+        args.table_output.parent.mkdir(parents=True, exist_ok=True)
+        args.table_output.write_text(render_results_table_md(table_reports), encoding="utf-8")
+    print(json.dumps(output_obj, indent=2))
     return 0
 
 
@@ -473,6 +562,12 @@ def build_parser() -> argparse.ArgumentParser:
     pr.add_argument("--target-tune", type=int, default=DEFAULT_TARGET_TUNE)
     pr.set_defaults(func=_cmd_prepare)
 
+    ap = sub.add_parser("audit-pdfs", help="Read-only PDF health report (low-text/hidden/flags).")
+    ap.add_argument("--low-text-threshold", type=int, default=LOW_TEXT_CHAR_THRESHOLD)
+    ap.add_argument("--max-parse-seconds", type=float, default=MAX_PARSE_SECONDS)
+    ap.add_argument("--output", type=Path, default=None)
+    ap.set_defaults(func=_cmd_audit_pdfs)
+
     ig = sub.add_parser("ingest", help="Embed and ingest into Neon Postgres (needs DATABASE_URL).")
     ig.add_argument("--batch-size", type=int, default=16)
     ig.add_argument("--workers", type=int, default=1)
@@ -482,10 +577,14 @@ def build_parser() -> argparse.ArgumentParser:
 
     ev = sub.add_parser("eval", help="Evaluate keyword, vector, and hybrid RRF retrievers.")
     ev.add_argument("--split", choices=("tune", "test"), required=True)
+    ev.add_argument("--scope", choices=("all", "own_filing", "both"), default="all")
     ev.add_argument("--rrf-k", type=int, default=DEFAULT_RRF_K)
     ev.add_argument("--candidate-pages", type=int, default=DEFAULT_CANDIDATE_PAGES)
     ev.add_argument("--freeze-confirmed", action="store_true")
     ev.add_argument("--output", type=Path, default=None)
+    ev.add_argument("--ranks-output", type=Path, default=None)
+    ev.add_argument("--table-output", type=Path, default=None)
+    ev.add_argument("--include-frozen-json", type=Path, action="append", default=None)
     ev.set_defaults(func=_cmd_eval)
     return p
 

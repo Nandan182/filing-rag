@@ -2,15 +2,20 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 
 from filing_rag.config import (
     BGE_QUERY_PREFIX,
     DEFAULT_EMBEDDING_DIM,
     DEFAULT_EMBEDDING_MODEL,
+    DEFAULT_EMBEDDING_REVISION,
     DEFAULT_MAX_MODEL_TOKENS,
 )
 from filing_rag.pdf_chunker import HFOffsetTokenizer, TextChunk
+from filing_rag.retrievers import validate_query_text
+
+_REVISION_RE = re.compile(r"^[0-9a-f]{40}$")
 
 
 class LocalEmbedder:
@@ -20,10 +25,14 @@ class LocalEmbedder:
         self,
         model_name: str = DEFAULT_EMBEDDING_MODEL,
         *,
+        revision: str = DEFAULT_EMBEDDING_REVISION,
         expected_dim: int = DEFAULT_EMBEDDING_DIM,
         max_model_tokens: int = DEFAULT_MAX_MODEL_TOKENS,
     ) -> None:
+        if not _REVISION_RE.fullmatch(revision):
+            raise ValueError("Model revision must be a pinned 40-char lowercase hex commit SHA.")
         self.model_name = model_name
+        self.revision = revision
         self.expected_dim = expected_dim
         self.max_model_tokens = max_model_tokens
         self._model: object | None = None
@@ -33,7 +42,13 @@ class LocalEmbedder:
         if self._model is None:
             from sentence_transformers import SentenceTransformer
 
-            model = SentenceTransformer(self.model_name, device="cpu")
+            model = SentenceTransformer(
+                self.model_name,
+                device="cpu",
+                revision=self.revision,
+                trust_remote_code=False,
+                model_kwargs={"use_safetensors": True},
+            )
             actual_max = int(getattr(model, "max_seq_length", self.max_model_tokens))
             if actual_max < self.max_model_tokens:
                 raise ValueError(
@@ -88,9 +103,7 @@ class LocalEmbedder:
 
     def embed_query(self, query: str) -> list[float]:
         """Embed one retrieval query using BGE v1.5's recommended query instruction prefix."""
-        cleaned = query.strip()
-        if not cleaned:
-            raise ValueError("Query must not be empty.")
+        cleaned = validate_query_text(query)
         model = self._ensure_loaded()
         prefixed = f"{BGE_QUERY_PREFIX}{cleaned}"
         tok = self.tokenizer

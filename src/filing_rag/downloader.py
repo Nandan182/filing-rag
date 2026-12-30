@@ -104,7 +104,10 @@ def _fetch_to_file(
     require_pdf: bool = False,
 ) -> tuple[int, str]:
     validate_download_url(url)
-    req = urllib.request.Request(url, headers={"User-Agent": _USER_AGENT}, method="GET")
+    # HTTPS allowlist enforced by validate_download_url(url) above.
+    req = urllib.request.Request(  # noqa: S310  # nosec B310
+        url, headers={"User-Agent": _USER_AGENT}, method="GET"
+    )
     opener = urllib.request.build_opener(_NoRedirectHandler())
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_suffix(dest.suffix + ".part")
@@ -112,7 +115,8 @@ def _fetch_to_file(
     total = 0
 
     try:
-        with opener.open(req, timeout=timeout) as resp:  # nosec B310: HTTPS allowlist enforced above
+        # HTTPS allowlist enforced by validate_download_url(url) above.
+        with opener.open(req, timeout=timeout) as resp:  # nosec B310
             status = int(resp.getcode())
             if status != 200:
                 raise DownloadError(f"Unexpected HTTP {status} for {url}")
@@ -159,7 +163,8 @@ def resolve_latest_commit_sha(repo: str = DEFAULT_FINANCEBENCH_REPO) -> str:
         method="GET",
     )
     opener = urllib.request.build_opener(_NoRedirectHandler())
-    with opener.open(req, timeout=20) as resp:  # nosec B310: fixed HTTPS api.github.com URL
+    # Fixed HTTPS api.github.com URL.
+    with opener.open(req, timeout=20) as resp:  # nosec B310
         data = json.loads(resp.read(1024 * 1024).decode("utf-8"))
     sha = str(data.get("sha", "")).strip().lower()
     if not _SHA_RE.fullmatch(sha):

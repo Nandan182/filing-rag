@@ -179,7 +179,8 @@ def build_company_split(
         raise ValueError("Need at least 2 distinct companies to build a company-grouped split.")
 
     companies = sorted(by_company.keys())
-    rng = random.Random(seed)  # nosec B311: deterministic non-cryptographic dataset split
+    # Deterministic non-cryptographic dataset split.
+    rng = random.Random(seed)  # noqa: S311  # nosec B311
     rng.shuffle(companies)
 
     # Subset-sum DP tracking one deterministic company list per reachable tune total.
@@ -205,12 +206,8 @@ def build_company_split(
     if set(tune_companies) & set(test_companies):
         raise RuntimeError("Company overlap detected between tune and test splits.")
 
-    tune_ids = tuple(
-        sorted(rec.financebench_id for c in tune_companies for rec in by_company[c])
-    )
-    test_ids = tuple(
-        sorted(rec.financebench_id for c in test_companies for rec in by_company[c])
-    )
+    tune_ids = tuple(sorted(rec.financebench_id for c in tune_companies for rec in by_company[c]))
+    test_ids = tuple(sorted(rec.financebench_id for c in test_companies for rec in by_company[c]))
     return SplitPlan(
         seed=seed,
         target_tune=target_tune,
