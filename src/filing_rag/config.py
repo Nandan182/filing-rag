@@ -14,6 +14,14 @@ from dotenv import load_dotenv
 DEFAULT_EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
 DEFAULT_EMBEDDING_REVISION = "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
 DEFAULT_EMBEDDING_DIM = 384
+DEFAULT_GEMINI_MODELS: tuple[str, ...] = (
+    "gemini-helium",
+    "gemini-4-hydrogen",
+    "gemini-3.1-flash-lite",
+)
+DEFAULT_GEMINI_TIMEOUT_SECONDS = 90
+DEFAULT_MIN_VECTOR_SIMILARITY = 0.50
+DEFAULT_ANSWER_TOP_PAGES = 5
 DEFAULT_MAX_MODEL_TOKENS = 512
 DEFAULT_CHUNK_CONTENT_TOKENS = 448
 DEFAULT_CHUNK_OVERLAP_TOKENS = 64
@@ -34,9 +42,10 @@ MAX_PAGE_TEXT_CHARS = 200_000
 MAX_PARSE_SECONDS = 60.0
 LOW_TEXT_CHAR_THRESHOLD = 50
 MAX_QUERY_CHARS = 2_000
-MAX_DB_BYTES = 1_000_000_000  # 1 GB hard ceiling warning/check
+MAX_DB_BYTES = 700_000_000  # 700 MB safety stop under Neon 1 GB free tier
 
 _SHA1_HEX_RE = re.compile(r"^[0-9a-f]{40}$")
+_MODEL_NAME_RE = re.compile(r"^[A-Za-z0-9._-]+$")
 
 ALLOWED_LOCAL_DB_HOSTS: frozenset[str] = frozenset({"localhost", "127.0.0.1", "::1"})
 
@@ -64,11 +73,29 @@ def validate_database_url(url: str) -> str:
     return cleaned
 
 
+def validate_model_order(models: tuple[str, ...] | list[str]) -> tuple[str, ...]:
+    """Validate and deduplicate ordered Gemini model identifiers while preserving order."""
+    seen: set[str] = set()
+    cleaned: list[str] = []
+    for raw in models:
+        name = raw.strip()
+        if not name or not _MODEL_NAME_RE.fullmatch(name):
+            raise ConfigError(f"Invalid model name: {raw!r}")
+        if name not in seen:
+            seen.add(name)
+            cleaned.append(name)
+    if not cleaned:
+        raise ConfigError("At least one Gemini model must be configured.")
+    return tuple(cleaned)
+
+
 @dataclass(frozen=True)
 class Config:
-    """Immutable configuration; DATABASE_URL is hidden from repr."""
+    """Immutable configuration; secrets are hidden from repr."""
 
     database_url: str = field(default="", repr=False)
+    gemini_api_key: str = field(default="", repr=False)
+    sec_user_agent: str = field(default="", repr=False)
     data_dir: Path = DEFAULT_DATA_DIR
     embedding_model: str = DEFAULT_EMBEDDING_MODEL
     embedding_revision: str = DEFAULT_EMBEDDING_REVISION
@@ -78,6 +105,9 @@ class Config:
     chunk_overlap_tokens: int = DEFAULT_CHUNK_OVERLAP_TOKENS
     rrf_k: int = DEFAULT_RRF_K
     candidate_pages: int = DEFAULT_CANDIDATE_PAGES
+    gemini_models: tuple[str, ...] = DEFAULT_GEMINI_MODELS
+    gemini_timeout_seconds: int = DEFAULT_GEMINI_TIMEOUT_SECONDS
+    min_vector_similarity: float = DEFAULT_MIN_VECTOR_SIMILARITY
 
     def __post_init__(self) -> None:
         if not _SHA1_HEX_RE.fullmatch(self.embedding_revision):
@@ -94,6 +124,11 @@ class Config:
             raise ConfigError("rrf_k must be positive.")
         if self.candidate_pages <= 0:
             raise ConfigError("candidate_pages must be positive.")
+        object.__setattr__(self, "gemini_models", validate_model_order(self.gemini_models))
+        if self.gemini_timeout_seconds <= 0:
+            raise ConfigError("gemini_timeout_seconds must be positive.")
+        if not (0.0 <= self.min_vector_similarity <= 1.0):
+            raise ConfigError("min_vector_similarity must be in [0.0, 1.0].")
 
     @classmethod
     def from_env(
@@ -102,6 +137,7 @@ class Config:
         *,
         load_dotenv_file: bool = True,
         require_db: bool = False,
+        require_gemini: bool = False,
     ) -> Config:
         if env is None and load_dotenv_file:
             load_dotenv(override=False)
@@ -111,12 +147,35 @@ class Config:
             db_url = validate_database_url(db_url)
         else:
             db_url = ""
+        gemini_key = source.get("GEMINI_API_KEY", "").strip()
+        if require_gemini and not gemini_key:
+            raise ConfigError("GEMINI_API_KEY is not set.")
+        raw_order = source.get("GEMINI_MODEL_ORDER", "").strip()
+        if raw_order:
+            gemini_models = validate_model_order(raw_order.split(","))
+        else:
+            m1 = source.get("GEMINI_MODEL", "").strip()
+            m2 = source.get("GEMINI_FALLBACK_MODEL", "").strip()
+            m3 = source.get("GEMINI_LAST_RESORT_MODEL", "").strip()
+            configured = [m for m in (m1, m2, m3) if m]
+            gemini_models = (
+                validate_model_order(configured) if configured else DEFAULT_GEMINI_MODELS
+            )
+        raw_timeout = source.get("GEMINI_TIMEOUT_SECONDS", "").strip()
+        timeout_s = int(raw_timeout) if raw_timeout else DEFAULT_GEMINI_TIMEOUT_SECONDS
+        raw_min_sim = source.get("MIN_VECTOR_SIMILARITY", "").strip()
+        min_sim = float(raw_min_sim) if raw_min_sim else DEFAULT_MIN_VECTOR_SIMILARITY
         data_dir = Path(source.get("FILING_RAG_DATA_DIR", str(DEFAULT_DATA_DIR)))
         return cls(
             database_url=db_url,
+            gemini_api_key=gemini_key,
+            sec_user_agent=source.get("SEC_USER_AGENT", "").strip(),
             data_dir=data_dir,
             embedding_model=source.get("EMBEDDING_MODEL", DEFAULT_EMBEDDING_MODEL).strip()
             or DEFAULT_EMBEDDING_MODEL,
             embedding_revision=source.get("EMBEDDING_REVISION", DEFAULT_EMBEDDING_REVISION).strip()
             or DEFAULT_EMBEDDING_REVISION,
+            gemini_models=gemini_models,
+            gemini_timeout_seconds=timeout_s,
+            min_vector_similarity=min_sim,
         )

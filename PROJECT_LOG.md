@@ -94,3 +94,28 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
 ### Decisions / Pending
 - Stored Neon chunks (`31` affected by `U+200E` / `U+009F`) left untouched pending user decision on whether to re-sanitize/re-embed those `3` documents.
 - `test` split left frozen (no re-run); `doc@k`/`page@k` shown as `—` in `results/table.md` and `README.md`.
+
+## 2026-12-30 — Feature 1 Code (Cited Answers, Verification, Refusal, Fallback)
+
+### Verified Pre-Checks
+- Confirmed `90abc72` pushed to `origin/main` (`Nandan182/filing-rag`) and CI run `52703956350` passed.
+- Verified Neon free-tier limits (`1 GB`/project storage, `100 CU-hours`/month, `5 GB` egress, auto-suspend `5 min`); actual DB size is `146.41 MB` (`84` docs, `26,086` chunks). Lowered `MAX_DB_BYTES` stop guard in `config.py` to `700_000_000` (`700 MB`).
+- Verified exact model names from `pr-review-agent/src/pr_review_agent/config.py` (read-only) and confirmed all three are available on `GEMINI_API_KEY` via read-only `v1beta/models`: `gemini-helium`, `gemini-4-hydrogen`, `gemini-3.1-flash-lite`.
+- Free-tier quotas found in public guides/docs (verify live per project in AI Studio Rate Limits):
+  - `gemini-helium`: `5 RPM`, `20 RPD`, `250,000 TPM`.
+  - `gemini-4-hydrogen`: `5 RPM`, `20 RPD`, `250,000 TPM`.
+  - `gemini-3.1-flash-lite`: `15 RPM`, `500 RPD`, `250,000 TPM`.
+- All `50` tuning questions have top vector similarity `>= 0.579` (`all`: `min=0.611`, `median=0.738`, `max=0.857`; `own_filing`: `min=0.579`, `median=0.723`, `max=0.857`).
+
+### Done
+- Added `src/filing_rag/answers.py` (zero new dependencies; stdlib `urllib.request`, redirects disabled, `x-goog-api-key` header, tool-free JSON schema output):
+  - Prompt isolates `<filing_page>` text as untrusted data, strips hidden chars, escapes closing tags, and flags injection patterns by rule ID only.
+  - Pre-LLM weak-evidence refusal gate (`min_vector_similarity`, default `0.50`).
+  - Strict JSON schema validation and citation verification (`exact_substring`, `token_overlap >= 0.85`, `page_not_provided`, `unverified_quote`); downgrades non-refusal responses with zero verified citations to refusal.
+  - Configurable model order and fallback chain (`GEMINI_MODEL_ORDER` or `GEMINI_MODEL` / `GEMINI_FALLBACK_MODEL` / `GEMINI_LAST_RESORT_MODEL`), logging every `FallbackEvent` and `model_used`; supports `allow_fallback=False` for isolated model evaluation.
+  - Deterministic `score_answer_correctness()` (numeric w/ scale tolerance, leading yes/no, token F1).
+- Updated `config.py`, `dataset.py` (in-memory `answer` field only, never logged/committed), and `cli.py` (`answer` and resumable `compare-models` subcommands; blocks non-`tune` splits).
+- Added unit and failure-case tests (`19` total passing, including with `pgvector` blocked).
+
+### Pending
+- Awaiting user OK on live Gemini comparison plan: `50` calls/model (`150` total) exceeds the `~20 RPD` free-tier limit on `gemini-helium` and `gemini-4-hydrogen` (requires either a smaller shared sample such as `18` tuning questions in 1 day or a resumable 3-day run for all `50`). No generation calls made yet.

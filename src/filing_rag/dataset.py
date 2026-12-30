@@ -32,6 +32,7 @@ class QuestionRecord:
     doc_name: str
     question: str
     evidence: tuple[EvidenceItem, ...]
+    answer: str = ""
 
     @property
     def gold_pages(self) -> frozenset[tuple[str, int]]:
@@ -138,6 +139,7 @@ def load_financebench_jsonl(path: Path) -> list[QuestionRecord]:
                 doc_name=doc_name,
                 question=question,
                 evidence=tuple(ev_items),
+                answer=str(obj.get("answer") or "").strip(),
             )
         )
     return records

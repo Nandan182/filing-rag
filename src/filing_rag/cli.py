@@ -10,7 +10,15 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
 
+from filing_rag.answers import (
+    AnswerValidationError,
+    GeminiAnswerClient,
+    LLMAPIError,
+    fetch_pages_text,
+    score_answer_correctness,
+)
 from filing_rag.config import (
+    DEFAULT_ANSWER_TOP_PAGES,
     DEFAULT_CANDIDATE_PAGES,
     DEFAULT_RRF_K,
     DEFAULT_SEED,
@@ -19,6 +27,7 @@ from filing_rag.config import (
     MAX_PARSE_SECONDS,
     Config,
     ConfigError,
+    validate_model_order,
 )
 from filing_rag.dataset import (
     build_company_split,
@@ -549,6 +558,255 @@ def _cmd_eval(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_answer(args: argparse.Namespace) -> int:
+    """Answer one question with verified page citations, weak-evidence refusal, and fallback."""
+    try:
+        cfg = Config.from_env(require_db=True, require_gemini=True)
+        models = validate_model_order(args.models.split(",")) if args.models else cfg.gemini_models
+    except ConfigError as exc:
+        print(f"Cannot run answer: {exc}")
+        return 2
+
+    embedder = LocalEmbedder(
+        cfg.embedding_model,
+        revision=cfg.embedding_revision,
+        expected_dim=cfg.embedding_dim,
+        max_model_tokens=cfg.max_model_tokens,
+    )
+    q_vec = embedder.embed_query(args.question)
+
+    conn = connect_postgres(cfg.database_url)
+    try:
+        check_storage_under_limit(conn)
+        hits = vector_search_pages(conn, q_vec, top_k=args.top_pages, doc_name=args.doc_name)
+        pages = fetch_pages_text(conn, hits)
+    finally:
+        conn.close()
+
+    client = GeminiAnswerClient(
+        cfg.gemini_api_key,
+        models=models,
+        timeout_seconds=args.timeout_seconds or cfg.gemini_timeout_seconds,
+        min_vector_similarity=args.min_similarity
+        if args.min_similarity is not None
+        else cfg.min_vector_similarity,
+        allow_fallback=not args.no_fallback,
+    )
+    result = client.answer(args.question, pages)
+    print(json.dumps(result.to_metadata_dict(include_answer_text=True), indent=2))
+    return 0
+
+
+def _render_model_comparison_md(summary: dict[str, Any]) -> str:
+    lines = [
+        "# Gemini Model Comparison (Tuning Split Only)",
+        "",
+        f"Sample: `{summary['sample_count']}` tuning questions (identical retrieved pages and prompt per model; fallback disabled for apples-to-apples measurement).",
+        "No question text, evidence text, answer text, or secrets are stored here.",
+        "",
+        "| Model | Attempted | Succeeded | Correct | Citation Verified (all) | Refusals | Mean Latency | Errors (429 / 503 / Timeout / Other) |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for row in summary["models"]:
+        errs = row["errors"]
+        lines.append(
+            f"| `{row['model']}` "
+            f"| `{row['attempted']}` "
+            f"| `{row['succeeded']}` "
+            f"| `{row['correct_count']}/{row['attempted']}` (`{row['correct_rate']:.1%}`) "
+            f"| `{row['all_citations_verified_count']}/{row['answered_count']}` "
+            f"| `{row['refusal_count']}` "
+            f"| `{row['mean_latency_ms']:.0f} ms` "
+            f"| `{errs['http_429']}` / `{errs['http_503']}` / `{errs['timeout']}` / `{errs['other']}` |"
+        )
+    lines.append("")
+    return "\n".join(lines)
+
+
+def _cmd_compare_models(args: argparse.Namespace) -> int:
+    """Resumable comparison of Gemini models on tuning questions using identical pages/prompt."""
+    if args.split != "tune":
+        print("Refusing to run model comparison on non-tune split.")
+        return 2
+    try:
+        cfg = Config.from_env(require_db=True, require_gemini=True)
+        models = validate_model_order(args.models.split(",")) if args.models else cfg.gemini_models
+    except ConfigError as exc:
+        print(f"Cannot run compare-models: {exc}")
+        return 2
+
+    manifest = verify_manifest(cfg.data_dir)
+    records = load_financebench_jsonl(cfg.data_dir / manifest["jsonl"]["path"])
+    plan = load_split_plan(cfg.data_dir / "splits.json")
+    tune_ids = set(plan.tune_ids)
+    by_id = {r.financebench_id: r for r in records if r.financebench_id in tune_ids}
+
+    if args.sample_ids is not None:
+        selected_ids = json.loads(args.sample_ids.read_text(encoding="utf-8"))
+        subset = [by_id[i] for i in selected_ids if i in by_id]
+    else:
+        subset = [by_id[i] for i in sorted(by_id)]
+        if args.max_questions is not None:
+            subset = subset[: args.max_questions]
+
+    if not subset:
+        print("No tuning questions selected.")
+        return 2
+
+    checkpoint_path: Path = args.checkpoint
+    state: dict[str, Any] = {}
+    if checkpoint_path.is_file():
+        state = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+
+    # Fetch the exact same retrieved pages once per question (kept in memory; IDs/scores cached).
+    embedder = LocalEmbedder(
+        cfg.embedding_model,
+        revision=cfg.embedding_revision,
+        expected_dim=cfg.embedding_dim,
+        max_model_tokens=cfg.max_model_tokens,
+    )
+    pages_by_id: dict[str, list[Any]] = {}
+    conn = connect_postgres(cfg.database_url)
+    try:
+        check_storage_under_limit(conn)
+        for rec in subset:
+            q_vec = embedder.embed_query(rec.question)
+            hits = vector_search_pages(
+                conn,
+                q_vec,
+                top_k=args.top_pages,
+                doc_name=rec.doc_name if args.scope == "own_filing" else None,
+            )
+            pages_by_id[rec.financebench_id] = fetch_pages_text(conn, hits)
+    finally:
+        conn.close()
+
+    min_sim = args.min_similarity if args.min_similarity is not None else cfg.min_vector_similarity
+    timeout_s = args.timeout_seconds or cfg.gemini_timeout_seconds
+
+    for model in models:
+        model_state = state.setdefault(model, {})
+        client = GeminiAnswerClient(
+            cfg.gemini_api_key,
+            models=(model,),
+            timeout_seconds=timeout_s,
+            min_vector_similarity=min_sim,
+            allow_fallback=False,
+        )
+        calls_this_run = 0
+        for rec in subset:
+            fid = rec.financebench_id
+            if fid in model_state and not args.retry_errors:
+                continue
+            if args.max_calls_per_model is not None and calls_this_run >= args.max_calls_per_model:
+                break
+            pages = pages_by_id[fid]
+            t0 = time.perf_counter()
+            try:
+                res = client.answer(
+                    rec.question,
+                    pages,
+                    enforce_evidence_gate=not args.disable_evidence_gate,
+                )
+                scoring = score_answer_correctness(res.answer, rec.answer, refused=res.refused)
+                entry = {
+                    **res.to_metadata_dict(include_answer_text=False),
+                    "financebench_id": fid,
+                    "scope": args.scope,
+                    "retrieved_pages": [
+                        {"doc_name": p.doc_name, "page_num": p.page_num, "score": round(p.score, 4)}
+                        for p in pages
+                    ],
+                    "correctness": scoring,
+                }
+            except (LLMAPIError, AnswerValidationError) as exc:
+                status = exc.status_code if isinstance(exc, LLMAPIError) else None
+                is_to = exc.is_timeout if isinstance(exc, LLMAPIError) else False
+                entry = {
+                    "financebench_id": fid,
+                    "scope": args.scope,
+                    "model_used": model,
+                    "refused": False,
+                    "refusal_reason": "",
+                    "citation_count": 0,
+                    "verified_citation_count": 0,
+                    "all_citations_verified": False,
+                    "latency_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+                    "error_type": type(exc).__name__,
+                    "error_status_code": status,
+                    "is_timeout": is_to,
+                    "correctness": {"correct": False, "method": "error", "score": 0.0},
+                }
+            model_state[fid] = entry
+            checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
+            checkpoint_path.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+            calls_this_run += 1
+            print(
+                f"[{model}] {fid}: err={entry.get('error_type')} status={entry.get('error_status_code')} "
+                f"refused={entry['refused']} correct={entry['correctness']['correct']} "
+                f"cit={entry['verified_citation_count']}/{entry['citation_count']} "
+                f"ms={entry['latency_ms']:.0f}",
+                flush=True,
+            )
+            if args.delay_seconds > 0:
+                time.sleep(args.delay_seconds)
+
+    model_rows = []
+    for model in models:
+        entries = [state.get(model, {}).get(r.financebench_id) for r in subset]
+        present = [e for e in entries if e is not None]
+        attempted = len(present)
+        succeeded = [e for e in present if not e.get("error_type")]
+        answered = [e for e in succeeded if not e.get("refused")]
+        latencies = [float(e.get("latency_ms", 0.0)) for e in present]
+        err_counts = {"http_429": 0, "http_503": 0, "timeout": 0, "other": 0}
+        for e in present:
+            if not e.get("error_type"):
+                continue
+            if e.get("error_status_code") == 429:
+                err_counts["http_429"] += 1
+            elif e.get("error_status_code") == 503:
+                err_counts["http_503"] += 1
+            elif e.get("is_timeout"):
+                err_counts["timeout"] += 1
+            else:
+                err_counts["other"] += 1
+        correct_count = sum(1 for e in succeeded if e["correctness"]["correct"])
+        model_rows.append(
+            {
+                "model": model,
+                "attempted": attempted,
+                "succeeded": len(succeeded),
+                "answered_count": len(answered),
+                "refusal_count": sum(1 for e in succeeded if e.get("refused")),
+                "correct_count": correct_count,
+                "correct_rate": round((correct_count / attempted) if attempted else 0.0, 4),
+                "all_citations_verified_count": sum(
+                    1 for e in answered if e.get("all_citations_verified")
+                ),
+                "mean_latency_ms": round((sum(latencies) / attempted) if attempted else 0.0, 2),
+                "errors": err_counts,
+            }
+        )
+
+    summary = {
+        "split": "tune",
+        "scope": args.scope,
+        "sample_count": len(subset),
+        "top_pages": args.top_pages,
+        "min_vector_similarity": min_sim,
+        "models": model_rows,
+    }
+    if args.output is not None:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    if args.table_output is not None:
+        args.table_output.parent.mkdir(parents=True, exist_ok=True)
+        args.table_output.write_text(_render_model_comparison_md(summary), encoding="utf-8")
+    print(json.dumps(summary, indent=2))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="filing-rag Step 1 CLI (no LLM answers or UI).")
     sub = p.add_subparsers(dest="command", required=True)
@@ -586,6 +844,34 @@ def build_parser() -> argparse.ArgumentParser:
     ev.add_argument("--table-output", type=Path, default=None)
     ev.add_argument("--include-frozen-json", type=Path, action="append", default=None)
     ev.set_defaults(func=_cmd_eval)
+
+    ans = sub.add_parser("answer", help="Answer one question with verified page citations.")
+    ans.add_argument("--question", required=True)
+    ans.add_argument("--doc-name", default=None)
+    ans.add_argument("--top-pages", type=int, default=DEFAULT_ANSWER_TOP_PAGES)
+    ans.add_argument("--models", default=None, help="Comma-separated Gemini model order.")
+    ans.add_argument("--timeout-seconds", type=int, default=None)
+    ans.add_argument("--min-similarity", type=float, default=None)
+    ans.add_argument("--no-fallback", action="store_true")
+    ans.set_defaults(func=_cmd_answer)
+
+    cm = sub.add_parser("compare-models", help="Compare Gemini models on tuning questions only.")
+    cm.add_argument("--split", choices=("tune", "test"), default="tune")
+    cm.add_argument("--scope", choices=("all", "own_filing"), default="all")
+    cm.add_argument("--models", default=None, help="Comma-separated Gemini model list.")
+    cm.add_argument("--sample-ids", type=Path, default=None)
+    cm.add_argument("--max-questions", type=int, default=None)
+    cm.add_argument("--max-calls-per-model", type=int, default=None)
+    cm.add_argument("--top-pages", type=int, default=DEFAULT_ANSWER_TOP_PAGES)
+    cm.add_argument("--delay-seconds", type=float, default=13.0)
+    cm.add_argument("--timeout-seconds", type=int, default=None)
+    cm.add_argument("--min-similarity", type=float, default=None)
+    cm.add_argument("--disable-evidence-gate", action="store_true")
+    cm.add_argument("--retry-errors", action="store_true")
+    cm.add_argument("--checkpoint", type=Path, default=Path("results/model_compare_ckpt.json"))
+    cm.add_argument("--output", type=Path, default=Path("results/model_comparison.json"))
+    cm.add_argument("--table-output", type=Path, default=Path("results/model_comparison.md"))
+    cm.set_defaults(func=_cmd_compare_models)
     return p
 
 
