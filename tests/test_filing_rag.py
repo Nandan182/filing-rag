@@ -364,13 +364,19 @@ def test_cli_blocks_unfrozen_test_split_and_missing_db_url(
     assert "DATABASE_URL" in capsys.readouterr().out
 
     # Dimension mismatch rejected before SQL write
-    with pytest.raises(ValueError, match="384"):
-        upsert_chunks_with_embeddings(
-            object(),
-            [TextChunk("D", 1, 0, "hi", 3, "h")],
-            [[0.1, 0.2]],
-            expected_dim=384,
-        )
+    import sys
+    import types
+
+    fake_pgv = types.ModuleType("pgvector")
+    fake_pgv.Vector = lambda v: v  # type: ignore[attr-defined]
+    with patch.dict(sys.modules, {"pgvector": fake_pgv}):
+        with pytest.raises(ValueError, match="384"):
+            upsert_chunks_with_embeddings(
+                object(),
+                [TextChunk("D", 1, 0, "hi", 3, "h")],
+                [[0.1, 0.2]],
+                expected_dim=384,
+            )
 
 
 def test_upsert_document_and_chunks_commits_atomically() -> None:
@@ -396,15 +402,21 @@ def test_upsert_document_and_chunks_commits_atomically() -> None:
         def commit(self) -> None:
             events.append("commit")
 
+    import sys
+    import types
+
+    fake_pgv = types.ModuleType("pgvector")
+    fake_pgv.Vector = lambda v: v  # type: ignore[attr-defined]
     doc = DocumentParseResult("D1", 1, (), "ok", None)
-    count = upsert_document_and_chunks(
-        _FakeConn(),
-        doc,
-        "a" * 64,
-        [TextChunk("D1", 1, 0, "hello", 3, "b" * 64)],
-        [[0.0] * 384],
-        expected_dim=384,
-    )
+    with patch.dict(sys.modules, {"pgvector": fake_pgv}):
+        count = upsert_document_and_chunks(
+            _FakeConn(),
+            doc,
+            "a" * 64,
+            [TextChunk("D1", 1, 0, "hello", 3, "b" * 64)],
+            [[0.0] * 384],
+            expected_dim=384,
+        )
     assert count == 1
     assert events == ["doc_execute", "chunks_executemany", "commit"]
 
