@@ -608,6 +608,18 @@ def _cmd_answer(args: argparse.Namespace) -> int:
     finally:
         conn.close()
 
+    xbrl_client: SECCompanyFactsClient | None = None
+    xbrl_reason = "sec_user_agent_not_configured"
+    if not args.no_xbrl:
+        try:
+            xbrl_client = SECCompanyFactsClient(cfg.sec_user_agent, cfg.data_dir / "sec_cache")
+            xbrl_reason = ""
+        except ConfigError:
+            xbrl_client = None
+            xbrl_reason = "sec_user_agent_not_configured"
+    else:
+        xbrl_reason = "xbrl_disabled"
+
     client = GeminiAnswerClient(
         cfg.gemini_api_key,
         models=models,
@@ -617,7 +629,12 @@ def _cmd_answer(args: argparse.Namespace) -> int:
         else cfg.min_vector_similarity,
         allow_fallback=not args.no_fallback,
     )
-    result = client.answer(args.question, pages)
+    result = client.answer(
+        args.question,
+        pages,
+        xbrl_client=xbrl_client,
+        xbrl_unavailable_reason=xbrl_reason,
+    )
     out = result.to_metadata_dict(include_answer_text=True)
     out["retrieval_filter"] = retrieval_filter
     print(json.dumps(out, indent=2))
@@ -908,6 +925,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--no-question-filter",
         action="store_true",
         help="Disable automatic question-only company/year filing filter.",
+    )
+    ans.add_argument(
+        "--no-xbrl",
+        action="store_true",
+        help="Skip SEC XBRL verification on numeric claims.",
     )
     ans.set_defaults(func=_cmd_answer)
 

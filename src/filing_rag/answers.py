@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import re
 import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass
+from datetime import date
 from typing import Any
 
 from filing_rag.config import (
@@ -20,21 +22,25 @@ from filing_rag.config import (
 )
 from filing_rag.retrievers import PageHit, validate_query_text
 from filing_rag.text_safety import flag_prompt_injection, strip_hidden_chars
+from filing_rag.xbrl import METRIC_CONCEPTS, XBRLClaim, verify_claim_live
 
 logger = logging.getLogger(__name__)
 
 FALLBACK_STATUS_CODES: frozenset[int] = frozenset({429, 503})
 _MAX_RESPONSE_BYTES = 2 * 1024 * 1024
 _MAX_CITATIONS = 12
+_MAX_NUMERIC_CLAIMS = 20
+_MAX_CLAIM_STR_LEN = 100
 _MAX_ANSWER_CHARS = 4_000
 _MAX_QUOTE_CHARS = 1_000
 _MAX_REFUSAL_REASON_CHARS = 500
 _MAX_PAGE_CONTEXT_CHARS = 16_000
+_ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _WS_RE = re.compile(r"\s+")
 _WORD_RE = re.compile(r"[a-z0-9]+")
 _HYPHEN_WRAP_RE = re.compile(r"(\w)-\s+(\w)")
 _NUM_RE = re.compile(
-    r"(?<![A-Za-z])([+-]?\$?\s*\d{1,3}(?:,\d{3})*(?:\.\d+)?|[+-]?\$?\s*\d+(?:\.\d+)?)"
+    r"(?<![A-Za-z])(\(?[+-]?\$?\s*\d{1,3}(?:,\d{3})*(?:\.\d+)?\)?|\(?[+-]?\$?\s*\d+(?:\.\d+)?\)?)"
     r"\s*(%|percent|pct|billion|bn|b|million|mm|m|thousand|k)?\b",
     re.IGNORECASE,
 )
@@ -46,10 +52,15 @@ ANSWER_SYSTEM_INSTRUCTION = (
     "Answer ONLY using facts explicitly supported by the provided <filing_page> excerpts. "
     "If the provided pages do not contain enough evidence to answer accurately and completely, "
     "set refused=true, explain briefly in refusal_reason, leave answer empty, and return "
-    "citations=[]. "
+    "citations=[] and numeric_claims=[]. "
     "When refused=false, give a concise direct answer (include numbers, units, and period) "
     "and provide 1 or more citations, each with the exact doc_name, 1-based page_num, and a "
-    "verbatim supporting quote copied from that exact page."
+    "verbatim supporting quote copied from that exact page. "
+    "Also list each key reported financial statement number in numeric_claims with company, "
+    f"metric (prefer one of: {', '.join(sorted(METRIC_CONCEPTS))}), value scaled to the raw unit "
+    "(e.g. full USD dollars, not millions), exact unit ('USD', 'USD/shares', 'shares'), "
+    "period_kind ('annual', 'quarterly', or 'instant'), and exact YYYY-MM-DD period_start/period_end "
+    "from the filing (empty string when instant or not explicitly shown; never guess dates)."
 )
 
 ANSWER_RESPONSE_SCHEMA: dict[str, Any] = {
@@ -70,8 +81,35 @@ ANSWER_RESPONSE_SCHEMA: dict[str, Any] = {
                 "required": ["doc_name", "page_num", "quote"],
             },
         },
+        "numeric_claims": {
+            "type": "ARRAY",
+            "items": {
+                "type": "OBJECT",
+                "properties": {
+                    "company": {"type": "STRING"},
+                    "metric": {"type": "STRING"},
+                    "value": {"type": "NUMBER"},
+                    "unit": {"type": "STRING"},
+                    "period_kind": {
+                        "type": "STRING",
+                        "enum": ["annual", "quarterly", "instant"],
+                    },
+                    "period_start": {"type": "STRING"},
+                    "period_end": {"type": "STRING"},
+                },
+                "required": [
+                    "company",
+                    "metric",
+                    "value",
+                    "unit",
+                    "period_kind",
+                    "period_start",
+                    "period_end",
+                ],
+            },
+        },
     },
-    "required": ["refused", "refusal_reason", "answer", "citations"],
+    "required": ["refused", "refusal_reason", "answer", "citations", "numeric_claims"],
 }
 
 TransportFn = Callable[[urllib.request.Request, int], tuple[int, bytes]]
@@ -167,6 +205,7 @@ class AnswerResult:
     flagged_context_pages: tuple[dict[str, Any], ...]
     latency_ms: float
     usage: AnswerUsage = AnswerUsage()
+    xbrl_checks: tuple[dict[str, Any], ...] = ()
     error_type: str | None = None
     error_status_code: int | None = None
 
@@ -202,6 +241,7 @@ class AnswerResult:
                 for c in self.citations
             ],
             "flagged_context_pages": list(self.flagged_context_pages),
+            "xbrl_checks": list(self.xbrl_checks),
             "latency_ms": round(self.latency_ms, 2),
             "usage": asdict(self.usage),
             "error_type": self.error_type,
@@ -357,8 +397,86 @@ def _extract_response_text_and_usage(data: dict[str, Any]) -> tuple[str, AnswerU
     return raw_text, usage
 
 
-def parse_answer_json(raw_text: str) -> tuple[bool, str, str, tuple[Citation, ...]]:
-    """Strictly validate model JSON output into (refused, reason, answer, citations)."""
+def _validate_iso_date_or_none(raw: object) -> tuple[str | None, bool]:
+    if raw is None or raw == "":
+        return None, True
+    if not isinstance(raw, str):
+        return None, False
+    cleaned, _ = strip_hidden_chars(raw)
+    cleaned = cleaned.strip()
+    if not cleaned:
+        return None, True
+    if not _ISO_DATE_RE.fullmatch(cleaned):
+        return None, False
+    try:
+        date.fromisoformat(cleaned)
+    except ValueError:
+        return None, False
+    return cleaned, True
+
+
+def _validate_untrusted_claim(raw: object) -> tuple[XBRLClaim | None, str]:
+    """Strictly validate one model-emitted numeric claim as untrusted input."""
+    if not isinstance(raw, dict):
+        return None, "invalid_claim_not_object"
+    company_raw = raw.get("company")
+    metric_raw = raw.get("metric")
+    value_raw = raw.get("value")
+    unit_raw = raw.get("unit")
+    period_kind_raw = raw.get("period_kind")
+    if (
+        not isinstance(company_raw, str)
+        or not isinstance(metric_raw, str)
+        or not isinstance(unit_raw, str)
+        or not isinstance(period_kind_raw, str)
+    ):
+        return None, "invalid_claim_string_type"
+    company, _ = strip_hidden_chars(company_raw)
+    metric, _ = strip_hidden_chars(metric_raw)
+    unit, _ = strip_hidden_chars(unit_raw)
+    period_kind, _ = strip_hidden_chars(period_kind_raw)
+    company = company.strip()
+    metric = metric.strip().lower()
+    unit = unit.strip()
+    period_kind = period_kind.strip().lower()
+    if not company or len(company) > _MAX_CLAIM_STR_LEN:
+        return None, "invalid_claim_company"
+    if not metric or len(metric) > 64:
+        return None, "invalid_claim_metric"
+    if not unit or len(unit) > 24:
+        return None, "invalid_claim_unit"
+    if period_kind not in ("annual", "quarterly", "instant"):
+        return None, "invalid_claim_period_kind"
+    if isinstance(value_raw, bool) or not isinstance(value_raw, (int, float)):
+        return None, "invalid_claim_value_type"
+    value = float(value_raw)
+    if not math.isfinite(value):
+        return None, "invalid_claim_value_non_finite"
+
+    p_start, ok_s = _validate_iso_date_or_none(raw.get("period_start"))
+    p_end, ok_e = _validate_iso_date_or_none(raw.get("period_end"))
+    if not ok_s or not ok_e:
+        return None, "invalid_claim_period_date"
+    if period_kind == "instant" and p_start is not None:
+        return None, "invalid_instant_claim_has_start"
+    return (
+        XBRLClaim(
+            company=company,
+            metric=metric,
+            value=value,
+            unit=unit,
+            period_kind=period_kind,
+            period_start=p_start,
+            period_end=p_end,
+        ),
+        "",
+    )
+
+
+def parse_answer_json_with_claims(
+    raw_text: str,
+) -> tuple[bool, str, str, tuple[Citation, ...], tuple[object, ...]]:
+    """Strictly validate model JSON output including raw numeric_claims list."""
     try:
         obj = json.loads(raw_text)
     except json.JSONDecodeError as exc:
@@ -373,6 +491,7 @@ def parse_answer_json(raw_text: str) -> tuple[bool, str, str, tuple[Citation, ..
     reason = obj.get("refusal_reason", "")
     answer = obj.get("answer", "")
     raw_citations = obj.get("citations")
+    raw_claims = obj.get("numeric_claims", [])
     if not isinstance(reason, str) or not isinstance(answer, str):
         raise AnswerValidationError("Fields 'refusal_reason' and 'answer' must be strings.")
     if len(reason) > _MAX_REFUSAL_REASON_CHARS:
@@ -383,6 +502,10 @@ def parse_answer_json(raw_text: str) -> tuple[bool, str, str, tuple[Citation, ..
         raise AnswerValidationError("Field 'citations' must be a list.")
     if len(raw_citations) > _MAX_CITATIONS:
         raise AnswerValidationError("Field 'citations' exceeds max count.")
+    if not isinstance(raw_claims, list):
+        raise AnswerValidationError("Field 'numeric_claims' must be a list.")
+    if len(raw_claims) > _MAX_NUMERIC_CLAIMS:
+        raise AnswerValidationError("Field 'numeric_claims' exceeds max count.")
 
     citations: list[Citation] = []
     for item in raw_citations:
@@ -404,7 +527,117 @@ def parse_answer_json(raw_text: str) -> tuple[bool, str, str, tuple[Citation, ..
                 quote=quote.strip(),
             )
         )
-    return refused, reason.strip(), answer.strip(), tuple(citations)
+    return refused, reason.strip(), answer.strip(), tuple(citations), tuple(raw_claims)
+
+
+def parse_answer_json(raw_text: str) -> tuple[bool, str, str, tuple[Citation, ...]]:
+    """Strictly validate model JSON output into (refused, reason, answer, citations)."""
+    refused, reason, answer, citations, _ = parse_answer_json_with_claims(raw_text)
+    return refused, reason, answer, citations
+
+
+def claim_number_supported_in_text(
+    value: float,
+    text: str,
+    *,
+    rel_tol: float = 0.015,
+) -> bool:
+    """True if claim value appears in text (exact or standard thousand/million/billion scaling)."""
+    if not text or not math.isfinite(value):
+        return False
+    for extracted, _is_pct in _extract_scaled_numbers(text):
+        if _numbers_match(extracted, value, rel_tol=rel_tol):
+            return True
+    return False
+
+
+def check_numeric_claims_grounded(
+    raw_claims: Sequence[object],
+    answer_text: str,
+    verified_citations: Sequence[VerifiedCitation],
+    pages: Sequence[RetrievedPage],
+    *,
+    xbrl_client: Any = None,
+    xbrl_unavailable_reason: str = "xbrl_client_not_configured",
+    rel_tol: float = 0.01,
+) -> tuple[dict[str, Any], ...]:
+    """Validate numeric claims as untrusted input, gate on answer+cited page, then check XBRL."""
+    if not raw_claims:
+        return ()
+    page_map = {(p.doc_name, p.page_num): p.text for p in pages}
+    cited_texts = [
+        page_map[(c.doc_name, c.page_num)]
+        for c in verified_citations
+        if c.verified and (c.doc_name, c.page_num) in page_map
+    ]
+    combined_cited = "\n".join(cited_texts)
+    out: list[dict[str, Any]] = []
+
+    for raw in raw_claims:
+        claim, err_reason = _validate_untrusted_claim(raw)
+        if claim is None:
+            out.append(
+                {
+                    "status": "not_checkable",
+                    "reason": err_reason,
+                    "in_answer": False,
+                    "on_cited_page": False,
+                }
+            )
+            continue
+
+        in_answer = claim_number_supported_in_text(claim.value, answer_text)
+        on_cited_page = claim_number_supported_in_text(claim.value, combined_cited)
+        base: dict[str, Any] = {
+            "company": claim.company,
+            "metric": claim.metric,
+            "value": claim.value,
+            "unit": claim.unit,
+            "period_kind": claim.period_kind,
+            "period_start": claim.period_start,
+            "period_end": claim.period_end,
+            "in_answer": in_answer,
+            "on_cited_page": on_cited_page,
+        }
+        if not in_answer:
+            out.append(
+                {
+                    **base,
+                    "status": "not_checkable",
+                    "reason": "claim_number_not_in_answer",
+                }
+            )
+            continue
+        if not on_cited_page:
+            out.append(
+                {
+                    **base,
+                    "status": "not_checkable",
+                    "reason": "claim_number_not_on_cited_page",
+                }
+            )
+            continue
+        if xbrl_client is None:
+            out.append(
+                {
+                    **base,
+                    "status": "not_checkable",
+                    "reason": xbrl_unavailable_reason,
+                }
+            )
+            continue
+        try:
+            checked = verify_claim_live(claim, xbrl_client, rel_tol=rel_tol)
+            out.append({**base, **checked.to_dict()})
+        except Exception as exc:
+            out.append(
+                {
+                    **base,
+                    "status": "not_checkable",
+                    "reason": f"xbrl_error:{type(exc).__name__}",
+                }
+            )
+    return tuple(out)
 
 
 def verify_citations(
@@ -583,6 +816,8 @@ class GeminiAnswerClient:
         pages: Sequence[RetrievedPage],
         *,
         enforce_evidence_gate: bool = True,
+        xbrl_client: Any = None,
+        xbrl_unavailable_reason: str = "xbrl_client_not_configured",
     ) -> AnswerResult:
         """Generate a verified cited answer or refuse when evidence is weak or unverified."""
         if enforce_evidence_gate:
@@ -649,7 +884,9 @@ class GeminiAnswerClient:
                     is_timeout=exc.is_timeout,
                 ) from None
 
-            refused, reason, answer_text, raw_citations = parse_answer_json(raw_text)
+            refused, reason, answer_text, raw_citations, raw_claims = parse_answer_json_with_claims(
+                raw_text
+            )
             verified = verify_citations(raw_citations, pages)
 
             if not refused:
@@ -660,6 +897,17 @@ class GeminiAnswerClient:
                     refused = True
                     reason = "unverified_citations"
                     answer_text = ""
+
+            xbrl_checks: tuple[dict[str, Any], ...] = ()
+            if not refused and raw_claims:
+                xbrl_checks = check_numeric_claims_grounded(
+                    raw_claims,
+                    answer_text,
+                    verified,
+                    pages,
+                    xbrl_client=xbrl_client,
+                    xbrl_unavailable_reason=xbrl_unavailable_reason,
+                )
 
             return AnswerResult(
                 refused=refused,
@@ -673,6 +921,7 @@ class GeminiAnswerClient:
                 flagged_context_pages=tuple(flagged_pages),
                 latency_ms=total_ms,
                 usage=usage,
+                xbrl_checks=xbrl_checks,
             )
 
         raise LLMAPIError(_redact_secret(str(last_exc or "All models failed."), self._api_key))
@@ -682,12 +931,16 @@ def _extract_scaled_numbers(text: str) -> list[tuple[float, bool]]:
     """Extract (normalized_value, is_percent) from text with rough unit scaling."""
     results: list[tuple[float, bool]] = []
     for m in _NUM_RE.finditer(text):
-        num_str = m.group(1).replace("$", "").replace(",", "").replace(" ", "")
+        raw_num = m.group(1)
+        is_paren_neg = raw_num.startswith("(") and raw_num.endswith(")")
+        num_str = raw_num.strip("()").replace("$", "").replace(",", "").replace(" ", "")
         unit = (m.group(2) or "").lower()
         try:
             val = float(num_str)
         except ValueError:
             continue
+        if is_paren_neg:
+            val = -abs(val)
         is_pct = unit in ("%", "percent", "pct")
         if unit in ("billion", "bn", "b"):
             val *= 1e9

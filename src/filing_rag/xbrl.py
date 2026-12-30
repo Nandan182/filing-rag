@@ -337,11 +337,22 @@ class SECCompanyFactsClient:
         target_ticker = SLUG_TO_TICKER.get(slug, raw.upper())
         tickers_data = self.get_company_tickers(refresh=refresh)
 
+        # 1. Exact ticker match (direct or via SLUG_TO_TICKER).
         for entry in tickers_data.values():
             if not isinstance(entry, dict):
                 continue
             tk = str(entry.get("ticker", "")).strip().upper()
             if tk == target_ticker:
+                cik_int = entry.get("cik_str")
+                if isinstance(cik_int, int) and cik_int > 0:
+                    return str(cik_int).zfill(10)
+
+        # 2. Exact normalized SEC legal title match (e.g. "MGM Resorts International").
+        for entry in tickers_data.values():
+            if not isinstance(entry, dict):
+                continue
+            title_slug = re.sub(r"[^a-z0-9]", "", str(entry.get("title", "")).lower())
+            if title_slug and title_slug == slug:
                 cik_int = entry.get("cik_str")
                 if isinstance(cik_int, int) and cik_int > 0:
                     return str(cik_int).zfill(10)

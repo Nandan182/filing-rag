@@ -26,7 +26,9 @@ from filing_rag.answers import (
     RetrievedPage,
     build_answer_prompt,
     build_generate_content_payload,
+    check_numeric_claims_grounded,
     parse_answer_json,
+    parse_answer_json_with_claims,
     score_answer_correctness,
     verify_citations,
 )
@@ -1278,6 +1280,7 @@ def test_xbrl_verifier_strict_dates_units_fy_trap_and_fair_access(tmp_path: Path
         ).status
         == "not_checkable"
     )
+    # Unknown company -> not_checkable; exact legal title match resolves CIK
     assert (
         verify_claim_live(
             XBRLClaim("UNKNOWNCO", "revenue", 1.0, "USD", "annual", period_year=2022),
@@ -1285,6 +1288,7 @@ def test_xbrl_verifier_strict_dates_units_fy_trap_and_fair_access(tmp_path: Path
         ).status
         == "not_checkable"
     )
+    assert client.resolve_cik("Microsoft Corp") == "0000789019"
 
     fail_client = SECCompanyFactsClient(
         "FilingRagTest test@example.com",
@@ -1297,3 +1301,217 @@ def test_xbrl_verifier_strict_dates_units_fy_trap_and_fair_access(tmp_path: Path
     )
     assert r_err.status == "not_checkable"
     assert "sec_fetch_error" in r_err.reason
+
+
+def test_grounded_xbrl_checks_in_answer_and_failure_isolation(tmp_path: Path) -> None:
+    pages = [
+        RetrievedPage(
+            "ACME_2023_10K",
+            10,
+            0.85,
+            1,
+            "For fiscal 2023, total revenue was $1,250 million and net loss was $(25) million.",
+        )
+    ]
+    sample_facts = {
+        "facts": {
+            "us-gaap": {
+                "RevenueFromContractWithCustomerExcludingAssessedTax": {
+                    "units": {
+                        "USD": [
+                            {
+                                "start": "2023-01-01",
+                                "end": "2023-12-31",
+                                "val": 1_250_000_000,
+                                "form": "10-K",
+                                "filed": "2024-02-01",
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    }
+    tickers_bytes = json.dumps(
+        {"0": {"cik_str": 123456, "ticker": "ACME", "title": "ACME CORP"}}
+    ).encode("utf-8")
+    facts_bytes = json.dumps(sample_facts).encode("utf-8")
+    xbrl_calls = [0]
+
+    def _sec_transport(req: Any, timeout: int) -> tuple[int, bytes]:
+        xbrl_calls[0] += 1
+        if "company_tickers.json" in req.full_url:
+            return 200, tickers_bytes
+        return 200, facts_bytes
+
+    sec_client = SECCompanyFactsClient(
+        "FilingRagTest test@example.com",
+        tmp_path / "sec_cache",
+        transport=_sec_transport,
+    )
+
+    llm_body = json.dumps(
+        {
+            "candidates": [
+                {
+                    "content": {
+                        "parts": [
+                            {
+                                "text": json.dumps(
+                                    {
+                                        "refused": False,
+                                        "refusal_reason": "",
+                                        "answer": "Revenue was $1,250 million and net loss was $(25) million.",
+                                        "citations": [
+                                            {
+                                                "doc_name": "ACME_2023_10K",
+                                                "page_num": 10,
+                                                "quote": "total revenue was $1,250 million",
+                                            }
+                                        ],
+                                        "numeric_claims": [
+                                            # Grounded in answer + cited page -> XBRL match
+                                            {
+                                                "company": "ACME",
+                                                "metric": "revenue",
+                                                "value": 1_250_000_000,
+                                                "unit": "USD",
+                                                "period_kind": "annual",
+                                                "period_start": "2023-01-01",
+                                                "period_end": "2023-12-31",
+                                            },
+                                            # NOT in answer -> must skip SEC API -> not_checkable
+                                            {
+                                                "company": "ACME",
+                                                "metric": "revenue",
+                                                "value": 7_777_000_000,
+                                                "unit": "USD",
+                                                "period_kind": "annual",
+                                                "period_start": "2023-01-01",
+                                                "period_end": "2023-12-31",
+                                            },
+                                            # Untrusted malformed date / non-finite / bool value
+                                            {
+                                                "company": "ACME",
+                                                "metric": "revenue",
+                                                "value": True,
+                                                "unit": "USD",
+                                                "period_kind": "annual",
+                                                "period_start": "2023-01-01",
+                                                "period_end": "2023-12-31",
+                                            },
+                                            {
+                                                "company": "ACME",
+                                                "metric": "revenue",
+                                                "value": 1_250_000_000,
+                                                "unit": "USD",
+                                                "period_kind": "annual",
+                                                "period_start": "2023-99-99",
+                                                "period_end": "2023-12-31",
+                                            },
+                                        ],
+                                    }
+                                )
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ).encode("utf-8")
+
+    res = GeminiAnswerClient(
+        "fake-key-test",
+        transport=lambda req, timeout: (200, llm_body),
+    ).answer("What was ACME's 2023 revenue?", pages, xbrl_client=sec_client)
+
+    assert res.refused is False
+    assert len(res.xbrl_checks) == 4
+    assert res.xbrl_checks[0]["status"] == "match"
+    assert res.xbrl_checks[1]["status"] == "not_checkable"
+    assert res.xbrl_checks[1]["reason"] == "claim_number_not_in_answer"
+    assert res.xbrl_checks[2]["status"] == "not_checkable"
+    assert res.xbrl_checks[2]["reason"] == "invalid_claim_value_type"
+    assert res.xbrl_checks[3]["status"] == "not_checkable"
+    assert res.xbrl_checks[3]["reason"] == "invalid_claim_period_date"
+    assert xbrl_calls[0] == 2  # only claim 0 hit SEC API (tickers + facts)
+
+    # Number in answer but NOT on cited page -> not_checkable, SEC never called
+    ver_cits = verify_citations(
+        [Citation("ACME_2023_10K", 10, "total revenue was $1,250 million")],
+        pages,
+    )
+    not_on_page = check_numeric_claims_grounded(
+        [
+            {
+                "company": "ACME",
+                "metric": "revenue",
+                "value": 999_000_000,
+                "unit": "USD",
+                "period_kind": "annual",
+                "period_start": "2023-01-01",
+                "period_end": "2023-12-31",
+            }
+        ],
+        "Revenue was $999 million.",
+        ver_cits,
+        pages,
+        xbrl_client=object(),
+    )
+    assert not_on_page[0]["status"] == "not_checkable"
+    assert not_on_page[0]["reason"] == "claim_number_not_on_cited_page"
+
+    # SEC/XBRL exception must NEVER break the answer
+    class _BrokenClient:
+        def resolve_cik(self, company: str, *, refresh: bool = False) -> str | None:
+            raise RuntimeError("sec down")
+
+    res_broken = GeminiAnswerClient(
+        "fake-key-test",
+        transport=lambda req, timeout: (200, llm_body),
+    ).answer("What was ACME's 2023 revenue?", pages, xbrl_client=_BrokenClient())
+    assert res_broken.refused is False
+    assert res_broken.answer.startswith("Revenue was")
+    assert res_broken.xbrl_checks[0]["status"] == "not_checkable"
+    assert "xbrl_error" in res_broken.xbrl_checks[0]["reason"]
+
+    # Non-list / oversized numeric_claims rejected strictly
+    with pytest.raises(AnswerValidationError, match="list"):
+        parse_answer_json_with_claims(
+            '{"refused":false,"refusal_reason":"","answer":"x","citations":[],"numeric_claims":"bad"}'
+        )
+    with pytest.raises(AnswerValidationError, match="max count"):
+        parse_answer_json_with_claims(
+            json.dumps(
+                {
+                    "refused": False,
+                    "refusal_reason": "",
+                    "answer": "x",
+                    "citations": [],
+                    "numeric_claims": [{} for _ in range(21)],
+                }
+            )
+        )
+    # Parenthesized accounting negative matches claim value -25,000,000
+    neg_check = check_numeric_claims_grounded(
+        [
+            {
+                "company": "ACME",
+                "metric": "net_income",
+                "value": -25_000_000,
+                "unit": "USD",
+                "period_kind": "annual",
+                "period_start": "2023-01-01",
+                "period_end": "2023-12-31",
+            }
+        ],
+        "Net loss was $(25) million.",
+        ver_cits,
+        pages,
+        xbrl_client=None,
+        xbrl_unavailable_reason="sec_user_agent_not_configured",
+    )
+    assert neg_check[0]["in_answer"] is True
+    assert neg_check[0]["on_cited_page"] is True
+    assert neg_check[0]["status"] == "not_checkable"
+    assert neg_check[0]["reason"] == "sec_user_agent_not_configured"

@@ -167,3 +167,21 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
 
 ### Pending
 - Awaiting approval before Features 4 (newer SEC EDGAR filings) and 5 (year-to-year risk comparison).
+
+## 2026-12-30 — Feature 3 Wired Into `answer` & Feature 4 Design Plan
+
+### Done
+- Extended `answers.py` and `cli.py` `answer` to emit and strictly validate `numeric_claims` as untrusted input (bounded count/lengths, finite non-bool numbers, strict ISO `YYYY-MM-DD` dates, hidden-char stripping, accounting parentheses negatives supported).
+- Grounding gate (`check_numeric_claims_grounded()`): checks a claim against SEC XBRL **only** when its number appears in both `answer` and a verified cited page; SEC/XBRL exceptions and missing `SEC_USER_AGENT` never break the answer (opt-out `--no-xbrl`).
+- Updated `README.md` to state explicitly that `"match"` means the number agrees with XBRL for that stated period, not that the whole answer is right.
+- Added failure-case unit tests (`24` passing with `pgvector` blocked).
+- Ran `5` deterministic tuning questions live on `gemini-3.1-flash-lite` through `vector_exact_qfilter` → grounded XBRL check (`results/xbrl_answer_5tune.json`, `0` errors):
+  - `financebench_id_00206` (`qfilter`, 4 docs): answered (`1/1` cit verified), `0` claims.
+  - `financebench_id_00407` (`qfilter`, 1 doc): answered (`1/1` cit verified), `1` claim (`MGM Resorts International`, `total_assets`, `$416.42M`, `in_answer=true`, `on_cited_page=true`) → `not_checkable` (`company_cik_not_found`). Fixed `resolve_cik()` afterward to also match exact normalized SEC legal `title` strings (unit-tested).
+  - `financebench_id_00494` (`fallback_all`): answered (`1/1` cit verified), `0` claims.
+  - `financebench_id_00563` (`qfilter`, 2 docs): `refused=true` (missing segment revenue data), `0` claims.
+  - `financebench_id_00684` (`qfilter`, 3 docs): answered (`2/2` cit verified), `2` claims (`revenue`, `net_income`) → both `on_cited_page=true`, `in_answer=false` → `not_checkable` (`claim_number_not_in_answer`).
+- Drafted Feature 4 design only (no code or downloads): Microsoft, AMD, Nike latest `10-K` and `10-Q` (`6` filings), HTML citation options without invented page numbers, DB size estimate (`~4–8 MB` added), and benchmark isolation from the `84`-filing corpus.
+
+### Pending
+- Awaiting user approval on Feature 4 design decisions (HTML citation format and corpus isolation approach) before writing any Feature 4 code or downloading filings.
