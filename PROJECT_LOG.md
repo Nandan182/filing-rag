@@ -231,3 +231,20 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
 
 ### Paused Pending Approval
 - Stopped before calling `gemini-3.1-flash-lite` because **`85` > `50`**-call limit. Awaiting user approval to run all `85` calls (checkpointed) and write gitignored `data/risk_review_items.json` + metadata-only `results/risk_diff_summary.{json,md}`, or to narrow/adjust thresholds first.
+
+## 2026-12-30 — Feature 5 `85`-Call `gemini-3.1-flash-lite` Batch Complete
+
+### Done
+- Fixed stale `chunks_ingested_this_run` in `results/edgar_ingest_report.json` (`1087 → 1010`, matching `edgar_chunks` and the sum of per-filing chunk counts).
+- Updated `src/filing_rag/risk_diff.py` (plus unit test) to classify Gemini API safety blocks (`promptFeedback.blockReason` / `finishReason` block values) cleanly as `refused` rather than retrying as `failed`.
+- Ran all `85` Item 1A risk comparison calls on **`gemini-3.1-flash-lite`** only (`allow_fallback=False`, `4.5 s` min spacing, max `14` requests in any `60 s` window, max `2` retries, checkpointed after every call; `results/risk_diff_summary.json`, `results/risk_diff_summary.md`):
+  - `88` HTTP attempts, `3` retries (all succeeded), **`0` `failed`**, **`0` `refused`**, **`0` flagged candidates**, mean `2,734.31 ms` / median `1,666.85 ms`.
+  - Overall final labels: `added = 14`, `removed = 12`, `materially_changed = 42`, `unchanged = 1`, `unclear = 16` (`0` model-returned, **`16` unverified downgrades**: `15` quotes found in whole other `Item 1A`, `1` missing/unverified both quotes), `84` non-`unchanged`.
+  - `MSFT` (`34`): `added=6`, `removed=2`, `materially_changed=20`, `unchanged=0`, `unclear=6` (`6` unverified), `refused=0`, `failed=0`.
+  - `AMD` (`33`): `added=8`, `removed=9`, `materially_changed=13`, `unchanged=0`, `unclear=3` (`3` unverified), `refused=0`, `failed=0`.
+  - `NKE` (`18`): `added=0`, `removed=1`, `materially_changed=9`, `unchanged=1`, `unclear=7` (`7` unverified), `refused=0`, `failed=0`.
+- Wrote gitignored `data/risk_review_items.json` (confirmed ignored via `git check-ignore`): all `85` items with side-by-side passages (plus nearest other-filing passage when one side was absent), with **`20` random items (`seed=42`, stratified across companies and labels: `MSFT=8, AMD=7, NKE=5`; `added=4, removed=5, materially_changed=5, unclear=5, unchanged=1`)** marked for manual grading.
+
+### Pending
+- Manual grading of the `20` marked items in `data/risk_review_items.json` (and the earlier `18`-question `data/hand_grade_18_flash_lite.json`).
+- User decision on the `31` already-stored Neon chunks containing `U+200E` / `U+009F` (left untouched).

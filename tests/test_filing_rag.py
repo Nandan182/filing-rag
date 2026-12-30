@@ -1929,3 +1929,17 @@ def test_risk_diff_matching_whole_section_guards_and_tag_escaping() -> None:
     assert "ignore_previous_instructions" in res["flagged_rules"]["curr"]
     assert res["final_label"] == "added"
     assert len(split_risk_passages(prev_full, min_chars=80)) == 3
+
+    # API safety block maps cleanly to final_label="refused" (distinct from error/unclear).
+    blocked_body = json.dumps({"promptFeedback": {"blockReason": "SAFETY"}}).encode("utf-8")
+    refused_res = classify_risk_candidate_llm(
+        cand,
+        prev_full,
+        evil.text,
+        "fake-secret-key",
+        models=("gemini-3.1-flash-lite",),
+        allow_fallback=False,
+        transport=lambda req, timeout: (200, blocked_body),
+    )
+    assert refused_res["final_label"] == "refused"
+    assert "SAFETY" in refused_res["downgrade_reason"]

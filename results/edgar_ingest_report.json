@@ -2,7 +2,7 @@
   "status": "ok",
   "edgar_documents": 6,
   "edgar_chunks": 1010,
-  "chunks_ingested_this_run": 1087,
+  "chunks_ingested_this_run": 1010,
   "original_corpus_counts": {
     "documents": 84,
     "chunks": 26086

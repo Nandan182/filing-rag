@@ -161,7 +161,14 @@ Tested separately without re-embedding, schema changes, or new Python packages (
   - `MSFT` (`MSFT_20250630_10K_EDGAR` vs `MSFT_20260630_10K_EDGAR`): `81 / 98` passages (`67 / 67` unchanged), **`34` candidates** (`11` added, `3` removed, `20` materially changed).
   - `AMD` (`AMD_20241228_10K_EDGAR` vs `AMD_20251227_10K_EDGAR`): `141 / 145` passages (`120 / 121` unchanged), **`33` candidates** (`10` added, `9` removed, `14` materially changed).
   - `NKE` (`NKE_20250531_10K_EDGAR` vs `NKE_20260531_10K_EDGAR`): `121 / 118` passages (`103 / 104` unchanged), **`18` candidates** (`4` added, `4` removed, `10` materially changed).
-- **Paused before calling `gemini-3.1-flash-lite`:** **`85` total candidate calls** exceeds the `50`-call approval threshold. Waiting for approval before running the LLM classification step and generating gitignored `data/risk_review_items.json`.
+- Ran all **`85`** candidates on **`gemini-3.1-flash-lite`** only (`allow_fallback=False`, `4.5 s` min spacing, max `14` requests in any `60 s` window, max `2` retries, checkpointed per call; [`results/risk_diff_summary.md`](results/risk_diff_summary.md), [`results/risk_diff_summary.json`](results/risk_diff_summary.json)):
+  - **Overall (`85` candidates, `88` HTTP attempts, `3` retries, `0` failed, `0` refused, `0` flagged):** `added = 14`, `removed = 12`, `materially_changed = 42`, `unchanged = 1`, `unclear = 16` (`0` model-returned / **`16` unverified downgrades**).
+  - **Why the whole-section guard mattered:** `15` of the `16` downgrades caught quotes claimed as `added` or `removed` that actually existed inside the other year's `Item 1A` (including `1.00` verbatim matches — e.g., all `4` Nike `added` and `3/4` Nike `removed` claims); `1` AMD `materially_changed` item lacked verified quotes on both sides.
+  - **Per company:**
+    - `MSFT` (`34`): `added=6`, `removed=2`, `materially_changed=20`, `unchanged=0`, `unclear=6` (`6` unverified), `refused=0`, `failed=0`.
+    - `AMD` (`33`): `added=8`, `removed=9`, `materially_changed=13`, `unchanged=0`, `unclear=3` (`3` unverified), `refused=0`, `failed=0`.
+    - `NKE` (`18`): `added=0`, `removed=1`, `materially_changed=9`, `unchanged=1`, `unclear=7` (`7` unverified), `refused=0`, `failed=0`.
+  - **Manual grading:** all `85` items (`84` non-`unchanged`) with side-by-side passages (plus nearest other-filing passage when one side was absent) are written to gitignored `data/risk_review_items.json`, with **`20` random items (`seed=42`, stratified across companies and labels: `MSFT=8, AMD=7, NKE=5`; `added=4, removed=5, materially_changed=5, unclear=5, unchanged=1`)** marked for grading.
 
 ## Security Controls & CI
 
@@ -178,4 +185,4 @@ Tested separately without re-embedding, schema changes, or new Python packages (
 
 ## Status
 
-Features 1–4 complete (`documents=84`, `chunks=26,086` untouched; `edgar_documents=9`, `edgar_chunks=1,666`, `157.55 MB`). Feature 5 code, tests, and local Item 1A matching complete (`85` candidate calls; paused awaiting approval before calling `gemini-3.1-flash-lite`). See [PROJECT_LOG.md](PROJECT_LOG.md).
+Features 1–5 complete (`documents=84`, `chunks=26,086` untouched; `edgar_documents=9`, `edgar_chunks=1,666`, `157.55 MB`; Feature 5 `85/85` `gemini-3.1-flash-lite` calls succeeded, `16` downgraded by whole-section/quote checks, `20`-item grading sample staged in gitignored `data/risk_review_items.json`). See [PROJECT_LOG.md](PROJECT_LOG.md).

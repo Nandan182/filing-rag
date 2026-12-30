@@ -1,0 +1,255 @@
+{
+  "model": "gemini-3.1-flash-lite",
+  "allow_fallback": false,
+  "min_interval_seconds": 4.5,
+  "max_retries": 2,
+  "total_llm_candidates": 85,
+  "total_http_attempts": 88,
+  "total_retries": 3,
+  "max_requests_in_any_60s_window_this_run": 14,
+  "overall_final_labels": {
+    "added": 14,
+    "removed": 12,
+    "materially_changed": 42,
+    "unchanged": 1,
+    "unclear": 16,
+    "refused": 0,
+    "failed": 0
+  },
+  "overall_model_unclear": 0,
+  "overall_unverified_downgraded": 16,
+  "overall_downgrade_reasons": {
+    "missing_or_unverified_both_quotes": 1,
+    "quote_present_in_curr_item1a(0.98)": 1,
+    "quote_present_in_curr_item1a(1.00)": 3,
+    "quote_present_in_prev_item1a(0.83)": 1,
+    "quote_present_in_prev_item1a(0.84)": 2,
+    "quote_present_in_prev_item1a(0.90)": 1,
+    "quote_present_in_prev_item1a(0.91)": 1,
+    "quote_present_in_prev_item1a(0.97)": 1,
+    "quote_present_in_prev_item1a(1.00)": 5
+  },
+  "overall_non_unchanged_items": 84,
+  "overall_flagged_candidates": 0,
+  "mean_latency_ms": 2734.31,
+  "median_latency_ms": 1666.85,
+  "user_grading_sample_20": {
+    "seed": 42,
+    "method": "stratified_round_robin_seed_42_across_company_and_final_label",
+    "count": 20,
+    "by_company": {
+      "AMD": 7,
+      "MSFT": 8,
+      "NKE": 5
+    },
+    "by_label": {
+      "added": 4,
+      "materially_changed": 5,
+      "removed": 5,
+      "unchanged": 1,
+      "unclear": 5
+    },
+    "items": [
+      {
+        "id": "MSFT:8",
+        "ticker": "MSFT",
+        "final_label": "added"
+      },
+      {
+        "id": "MSFT:9",
+        "ticker": "MSFT",
+        "final_label": "materially_changed"
+      },
+      {
+        "id": "MSFT:13",
+        "ticker": "MSFT",
+        "final_label": "materially_changed"
+      },
+      {
+        "id": "MSFT:22",
+        "ticker": "MSFT",
+        "final_label": "added"
+      },
+      {
+        "id": "MSFT:24",
+        "ticker": "MSFT",
+        "final_label": "unclear"
+      },
+      {
+        "id": "MSFT:31",
+        "ticker": "MSFT",
+        "final_label": "removed"
+      },
+      {
+        "id": "MSFT:32",
+        "ticker": "MSFT",
+        "final_label": "unclear"
+      },
+      {
+        "id": "MSFT:33",
+        "ticker": "MSFT",
+        "final_label": "removed"
+      },
+      {
+        "id": "AMD:2",
+        "ticker": "AMD",
+        "final_label": "materially_changed"
+      },
+      {
+        "id": "AMD:5",
+        "ticker": "AMD",
+        "final_label": "materially_changed"
+      },
+      {
+        "id": "AMD:14",
+        "ticker": "AMD",
+        "final_label": "added"
+      },
+      {
+        "id": "AMD:20",
+        "ticker": "AMD",
+        "final_label": "unclear"
+      },
+      {
+        "id": "AMD:22",
+        "ticker": "AMD",
+        "final_label": "added"
+      },
+      {
+        "id": "AMD:26",
+        "ticker": "AMD",
+        "final_label": "removed"
+      },
+      {
+        "id": "AMD:28",
+        "ticker": "AMD",
+        "final_label": "removed"
+      },
+      {
+        "id": "NKE:5",
+        "ticker": "NKE",
+        "final_label": "unclear"
+      },
+      {
+        "id": "NKE:9",
+        "ticker": "NKE",
+        "final_label": "unchanged"
+      },
+      {
+        "id": "NKE:13",
+        "ticker": "NKE",
+        "final_label": "materially_changed"
+      },
+      {
+        "id": "NKE:14",
+        "ticker": "NKE",
+        "final_label": "removed"
+      },
+      {
+        "id": "NKE:17",
+        "ticker": "NKE",
+        "final_label": "unclear"
+      }
+    ]
+  },
+  "companies": {
+    "MSFT": {
+      "prev_doc": "MSFT_20250630_10K_EDGAR",
+      "curr_doc": "MSFT_20260630_10K_EDGAR",
+      "llm_candidates": 34,
+      "original_labels": {
+        "added": 11,
+        "materially_changed": 20,
+        "removed": 3
+      },
+      "final_labels": {
+        "added": 6,
+        "removed": 2,
+        "materially_changed": 20,
+        "unchanged": 0,
+        "unclear": 6,
+        "refused": 0,
+        "failed": 0
+      },
+      "model_unclear": 0,
+      "unverified_downgraded": 6,
+      "downgrade_reasons": {
+        "quote_present_in_curr_item1a(0.98)": 1,
+        "quote_present_in_prev_item1a(0.84)": 2,
+        "quote_present_in_prev_item1a(0.90)": 1,
+        "quote_present_in_prev_item1a(1.00)": 2
+      },
+      "non_unchanged_items": 34,
+      "flagged_candidates": 0,
+      "http_attempts": 35,
+      "retries": 1,
+      "mean_latency_ms": 2739.93,
+      "median_latency_ms": 1614.95
+    },
+    "AMD": {
+      "prev_doc": "AMD_20241228_10K_EDGAR",
+      "curr_doc": "AMD_20251227_10K_EDGAR",
+      "llm_candidates": 33,
+      "original_labels": {
+        "added": 10,
+        "materially_changed": 14,
+        "removed": 9
+      },
+      "final_labels": {
+        "added": 8,
+        "removed": 9,
+        "materially_changed": 13,
+        "unchanged": 0,
+        "unclear": 3,
+        "refused": 0,
+        "failed": 0
+      },
+      "model_unclear": 0,
+      "unverified_downgraded": 3,
+      "downgrade_reasons": {
+        "missing_or_unverified_both_quotes": 1,
+        "quote_present_in_prev_item1a(0.83)": 1,
+        "quote_present_in_prev_item1a(0.91)": 1
+      },
+      "non_unchanged_items": 33,
+      "flagged_candidates": 0,
+      "http_attempts": 34,
+      "retries": 1,
+      "mean_latency_ms": 2981.09,
+      "median_latency_ms": 1708.15
+    },
+    "NKE": {
+      "prev_doc": "NKE_20250531_10K_EDGAR",
+      "curr_doc": "NKE_20260531_10K_EDGAR",
+      "llm_candidates": 18,
+      "original_labels": {
+        "added": 4,
+        "materially_changed": 9,
+        "removed": 4,
+        "unchanged": 1
+      },
+      "final_labels": {
+        "added": 0,
+        "removed": 1,
+        "materially_changed": 9,
+        "unchanged": 1,
+        "unclear": 7,
+        "refused": 0,
+        "failed": 0
+      },
+      "model_unclear": 0,
+      "unverified_downgraded": 7,
+      "downgrade_reasons": {
+        "quote_present_in_curr_item1a(1.00)": 3,
+        "quote_present_in_prev_item1a(0.97)": 1,
+        "quote_present_in_prev_item1a(1.00)": 3
+      },
+      "non_unchanged_items": 17,
+      "flagged_candidates": 0,
+      "http_attempts": 19,
+      "retries": 1,
+      "mean_latency_ms": 2271.24,
+      "median_latency_ms": 1704.69
+    }
+  }
+}

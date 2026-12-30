@@ -394,7 +394,7 @@ def verify_risk_label_and_quotes(
 ) -> dict[str, Any]:
     """Verify required quotes and confirm added/removed quotes are absent from whole other 1A."""
     norm_label = label.strip().lower()
-    if norm_label not in (*RISK_DIFF_LABELS, "unchanged"):
+    if norm_label not in (*RISK_DIFF_LABELS, "unchanged", "refused"):
         norm_label = "unclear"
 
     prev_regions = (
@@ -513,7 +513,48 @@ def classify_risk_candidate_llm(
             if status != 200:
                 raise LLMAPIError(f"HTTP {status} from {model}.", status_code=status)
             data = json.loads(raw.decode("utf-8"))
-            parts = data["candidates"][0]["content"]["parts"]
+            prompt_fb = data.get("promptFeedback")
+            if isinstance(prompt_fb, dict) and prompt_fb.get("blockReason"):
+                block_reason = str(prompt_fb.get("blockReason"))[:80]
+                return {
+                    "original_label": "refused",
+                    "final_label": "refused",
+                    "downgrade_reason": f"api_prompt_blocked:{block_reason}",
+                    "prev_quote_verified": False,
+                    "prev_quote_overlap": 0.0,
+                    "curr_quote_verified": False,
+                    "curr_quote_overlap": 0.0,
+                    "summary": "",
+                    "prev_quote": "",
+                    "curr_quote": "",
+                    "model_used": model,
+                    "fallback_events": events,
+                    "flagged_rules": flags,
+                    "latency_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+                }
+            cands = data.get("candidates")
+            if not isinstance(cands, list) or not cands:
+                raise ValueError("Missing candidates in Gemini response.")
+            first = cands[0]
+            finish_reason = str(first.get("finishReason") or "")
+            if finish_reason in ("SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT"):
+                return {
+                    "original_label": "refused",
+                    "final_label": "refused",
+                    "downgrade_reason": f"api_finish_refused:{finish_reason}",
+                    "prev_quote_verified": False,
+                    "prev_quote_overlap": 0.0,
+                    "curr_quote_verified": False,
+                    "curr_quote_overlap": 0.0,
+                    "summary": "",
+                    "prev_quote": "",
+                    "curr_quote": "",
+                    "model_used": model,
+                    "fallback_events": events,
+                    "flagged_rules": flags,
+                    "latency_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+                }
+            parts = first["content"]["parts"]
             text = "".join(
                 p["text"]
                 for p in parts
