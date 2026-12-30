@@ -70,3 +70,27 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
 ### Diagnosis / Pending
 - `keyword_or` (`ts_rank(..., 32)` without IDF weighting or `doc_name` indexing) dragged down `hybrid_rrf_k60` vs `vector_exact`. Candidate Step 2 improvements (not yet done): BM25/IDF lexical retrieval, indexing `doc_name` (company/period), reranking, and LLM answer generation.
 - Awaiting confirmation before creating and pushing `Nandan182/filing-rag` publicly.
+
+## 2026-12-30 — Step 1 Gap Fixes, CI, Lockfiles, Own-Filing Tune Eval & Audits
+
+### Done
+- Pinned `BAAI/bge-small-en-v1.5` to exact cached snapshot commit `5c38ec7c405ec4b44b94cc5a9bb96e735b38267a` (contains `model.safetensors`, verified offline load) with explicit `trust_remote_code=False` and `model_kwargs={"use_safetensors": True}` (`767223f`).
+- Added `src/filing_rag/text_safety.py`: strips hidden/control/bidi Unicode characters (preserving tab/LF/CR) and flags heuristic prompt-injection patterns by rule ID only (zero raw text logged).
+- Updated `pdf_chunker.py`: enforced `MAX_PARSE_SECONDS = 60.0` (injectable clock), tracked `empty_pages`, `low_text_pages` (`< 50` chars), `hidden_chars_removed`, and `flagged_pages`, and added read-only `audit-pdfs` CLI command + `build_page_health_report()`.
+- Updated `retrievers.py`, `embeddings.py`, `evaluate.py`, and `cli.py`:
+  - Applied `validate_query_text()` (length, NUL rejection, hidden-char stripping) in `embed_query()`.
+  - Added static parameterized own-filing SQL queries (`KEYWORD_OR_DOC_SQL`, `EXACT_VECTOR_DOC_SQL`) and `--scope {all,own_filing,both}`.
+  - Computed `doc@5`, `page@5`, `doc@10`, `page@10` in code, exported per-question ranks (IDs, page numbers, and scores only), and generated `results/table.md`.
+- Added `ruff==0.17.8` config in `pyproject.toml` and `requirements-dev.txt`, generated SHA-256 hash-locked `requirements-ci.lock` (9 packages), `requirements-torch-cpu.lock` (29 hashes), and `requirements.lock` (60 packages), and added SHA-pinned read-only GitHub Actions workflow `.github/workflows/ci.yml` (`14daebe`).
+- Untracked ignore rule removed for `results/` so only IDs, page numbers, counts, rule IDs, and aggregate scores are tracked.
+- Read-only Neon audit (no DB rows changed, nothing rebuilt/re-embedded): **`31` of `26,086` stored chunks** across **`3` docs** would change under hidden-char stripping (`CORNING_2020_10K`: `26`, `CORNING_2021_10K`: `4`, `JPMORGAN_2022_10K`: `1`; `224` `U+200E` and `2` `U+009F` occurrences; `0` injection matches).
+- Read-only `audit-pdfs` across all `84` PDFs (`12,013` total pages → `results/page_health.json`): `65` empty (`0`-char) pages, `93` low-text pages (`< 50` chars, incl. empty), `3` docs with `213` hidden chars removed (diff vs `226` in DB due to chunk overlap), `0` injection-flagged pages.
+- Ran `eval --split tune --scope both` (`50` tuning questions only; frozen `100` test questions NOT re-run; `results/eval_test_baseline.json` copied verbatim from `data/eval_test_baseline.json`):
+  - `tune` / `all`: `keyword_or` `0.1000` / `0.0657` (`doc@5=25/50`, `page@5=5/50`), `vector_exact` `0.3000` / `0.2247` (`doc@5=38/50`, `page@5=16/50`), `hybrid_rrf_k60` `0.1800` / `0.1202` (`doc@5=32/50`, `page@5=9/50`).
+  - `tune` / `own_filing`: `keyword_or` `0.3700` / `0.2462` (`page@5=19/50`), `vector_exact` `0.5400` / `0.4194` (`page@5=28/50`), `hybrid_rrf_k60` `0.4500` / `0.3506` (`page@5=24/50`).
+  - `0` flagged tuning queries, `0` errors.
+- Added unit/security tests covering model revision pinning, `use_safetensors=True`, `trust_remote_code=False`, BGE query prefix, hidden-char stripping, injection flagging (with zero-width evasion), page-count/parse-time limits, low-text reporting, own-filing parameterized SQL, recall edge cases, `doc@k`/`page@k`, per-question rank sanitization, and Markdown table rendering (`16` tests passing).
+
+### Decisions / Pending
+- Stored Neon chunks (`31` affected by `U+200E` / `U+009F`) left untouched pending user decision on whether to re-sanitize/re-embed those `3` documents.
+- `test` split left frozen (no re-run); `doc@k`/`page@k` shown as `—` in `results/table.md` and `README.md`.
