@@ -1,0 +1,144 @@
+{
+  "reports": [
+    {
+      "split": "tune",
+      "scope": "all",
+      "seed": 42,
+      "question_count": 50,
+      "all_docs_searchable": true,
+      "corpus_counts": {
+        "documents": 84,
+        "chunks": 26086
+      },
+      "db_size_mb": 146.41,
+      "flagged_queries": [],
+      "settings": {
+        "embedding_model": "BAAI/bge-small-en-v1.5",
+        "embedding_revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+        "chunk_content_tokens": 448,
+        "chunk_overlap_tokens": 64,
+        "rrf_k": 60,
+        "candidate_pages": 100,
+        "vector_index": "none (exact cosine scan)"
+      },
+      "results": [
+        {
+          "retriever": "keyword_or",
+          "split": "tune",
+          "scope": "all",
+          "question_count": 50,
+          "recall_at_5": 0.1,
+          "mrr_at_10": 0.0657,
+          "doc_hit_at_5": 25,
+          "page_hit_at_5": 5,
+          "doc_hit_at_10": 26,
+          "page_hit_at_10": 9,
+          "mean_latency_ms": 295.0,
+          "total_ms": 14749.77,
+          "error_count": 0
+        },
+        {
+          "retriever": "vector_exact",
+          "split": "tune",
+          "scope": "all",
+          "question_count": 50,
+          "recall_at_5": 0.3,
+          "mrr_at_10": 0.2247,
+          "doc_hit_at_5": 38,
+          "page_hit_at_5": 16,
+          "doc_hit_at_10": 44,
+          "page_hit_at_10": 22,
+          "mean_latency_ms": 157.95,
+          "total_ms": 7897.37,
+          "error_count": 0
+        },
+        {
+          "retriever": "hybrid_rrf_k60",
+          "split": "tune",
+          "scope": "all",
+          "question_count": 50,
+          "recall_at_5": 0.18,
+          "mrr_at_10": 0.1202,
+          "doc_hit_at_5": 32,
+          "page_hit_at_5": 9,
+          "doc_hit_at_10": 41,
+          "page_hit_at_10": 17,
+          "mean_latency_ms": 364.11,
+          "total_ms": 18205.38,
+          "error_count": 0
+        }
+      ],
+      "failed_or_partial_docs": []
+    },
+    {
+      "split": "tune",
+      "scope": "own_filing",
+      "seed": 42,
+      "question_count": 50,
+      "all_docs_searchable": false,
+      "corpus_counts": {
+        "documents": 84,
+        "chunks": 26086
+      },
+      "db_size_mb": 146.41,
+      "flagged_queries": [],
+      "settings": {
+        "embedding_model": "BAAI/bge-small-en-v1.5",
+        "embedding_revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+        "chunk_content_tokens": 448,
+        "chunk_overlap_tokens": 64,
+        "rrf_k": 60,
+        "candidate_pages": 100,
+        "vector_index": "none (exact cosine scan)"
+      },
+      "results": [
+        {
+          "retriever": "keyword_or",
+          "split": "tune",
+          "scope": "own_filing",
+          "question_count": 50,
+          "recall_at_5": 0.37,
+          "mrr_at_10": 0.2462,
+          "doc_hit_at_5": 50,
+          "page_hit_at_5": 19,
+          "doc_hit_at_10": 50,
+          "page_hit_at_10": 25,
+          "mean_latency_ms": 69.33,
+          "total_ms": 3466.35,
+          "error_count": 0
+        },
+        {
+          "retriever": "vector_exact",
+          "split": "tune",
+          "scope": "own_filing",
+          "question_count": 50,
+          "recall_at_5": 0.54,
+          "mrr_at_10": 0.4194,
+          "doc_hit_at_5": 50,
+          "page_hit_at_5": 28,
+          "doc_hit_at_10": 50,
+          "page_hit_at_10": 35,
+          "mean_latency_ms": 63.4,
+          "total_ms": 3170.16,
+          "error_count": 0
+        },
+        {
+          "retriever": "hybrid_rrf_k60",
+          "split": "tune",
+          "scope": "own_filing",
+          "question_count": 50,
+          "recall_at_5": 0.45,
+          "mrr_at_10": 0.3506,
+          "doc_hit_at_5": 50,
+          "page_hit_at_5": 24,
+          "doc_hit_at_10": 50,
+          "page_hit_at_10": 35,
+          "mean_latency_ms": 110.2,
+          "total_ms": 5510.18,
+          "error_count": 0
+        }
+      ],
+      "failed_or_partial_docs": []
+    }
+  ]
+}

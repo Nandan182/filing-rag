@@ -1,0 +1,478 @@
+{
+  "low_text_char_threshold": 50,
+  "documents_total": 84,
+  "pages_total": 12013,
+  "empty_page_count": 65,
+  "low_text_page_count": 93,
+  "docs_with_hidden_chars": 3,
+  "hidden_chars_removed_total": 213,
+  "injection_flagged_page_count": 0,
+  "low_text_pages": [
+    {
+      "doc_name": "AES_2022_10K",
+      "page_num": 131,
+      "char_count": 0
+    },
+    {
+      "doc_name": "AES_2022_10K",
+      "page_num": 188,
+      "char_count": 0
+    },
+    {
+      "doc_name": "AMCOR_2020_10K",
+      "page_num": 179,
+      "char_count": 0
+    },
+    {
+      "doc_name": "AMCOR_2020_10K",
+      "page_num": 180,
+      "char_count": 0
+    },
+    {
+      "doc_name": "AMCOR_2020_10K",
+      "page_num": 181,
+      "char_count": 0
+    },
+    {
+      "doc_name": "AMCOR_2020_10K",
+      "page_num": 182,
+      "char_count": 0
+    },
+    {
+      "doc_name": "AMCOR_2020_10K",
+      "page_num": 183,
+      "char_count": 0
+    },
+    {
+      "doc_name": "AMCOR_2020_10K",
+      "page_num": 184,
+      "char_count": 0
+    },
+    {
+      "doc_name": "AMCOR_2020_10K",
+      "page_num": 185,
+      "char_count": 0
+    },
+    {
+      "doc_name": "AMCOR_2020_10K",
+      "page_num": 186,
+      "char_count": 0
+    },
+    {
+      "doc_name": "AMCOR_2020_10K",
+      "page_num": 187,
+      "char_count": 0
+    },
+    {
+      "doc_name": "AMCOR_2020_10K",
+      "page_num": 188,
+      "char_count": 0
+    },
+    {
+      "doc_name": "AMD_2015_10K",
+      "page_num": 130,
+      "char_count": 1
+    },
+    {
+      "doc_name": "AMD_2015_10K",
+      "page_num": 206,
+      "char_count": 44
+    },
+    {
+      "doc_name": "AMERICANEXPRESS_2022_10K",
+      "page_num": 237,
+      "char_count": 24
+    },
+    {
+      "doc_name": "AMERICANWATERWORKS_2021_10K",
+      "page_num": 151,
+      "char_count": 0
+    },
+    {
+      "doc_name": "AMERICANWATERWORKS_2021_10K",
+      "page_num": 153,
+      "char_count": 0
+    },
+    {
+      "doc_name": "AMERICANWATERWORKS_2021_10K",
+      "page_num": 155,
+      "char_count": 0
+    },
+    {
+      "doc_name": "AMERICANWATERWORKS_2021_10K",
+      "page_num": 157,
+      "char_count": 0
+    },
+    {
+      "doc_name": "BESTBUY_2017_10K",
+      "page_num": 20,
+      "char_count": 2
+    },
+    {
+      "doc_name": "BESTBUY_2017_10K",
+      "page_num": 101,
+      "char_count": 0
+    },
+    {
+      "doc_name": "BESTBUY_2019_10K",
+      "page_num": 21,
+      "char_count": 0
+    },
+    {
+      "doc_name": "BESTBUY_2019_10K",
+      "page_num": 100,
+      "char_count": 0
+    },
+    {
+      "doc_name": "BLOCK_2016_10K",
+      "page_num": 74,
+      "char_count": 2
+    },
+    {
+      "doc_name": "BLOCK_2020_10K",
+      "page_num": 141,
+      "char_count": 36
+    },
+    {
+      "doc_name": "BLOCK_2020_10K",
+      "page_num": 146,
+      "char_count": 41
+    },
+    {
+      "doc_name": "BOEING_2022_10K",
+      "page_num": 58,
+      "char_count": 2
+    },
+    {
+      "doc_name": "BOEING_2022_10K",
+      "page_num": 60,
+      "char_count": 0
+    },
+    {
+      "doc_name": "CORNING_2022_10K",
+      "page_num": 139,
+      "char_count": 35
+    },
+    {
+      "doc_name": "CVSHEALTH_2018_10K",
+      "page_num": 74,
+      "char_count": 0
+    },
+    {
+      "doc_name": "CVSHEALTH_2018_10K",
+      "page_num": 78,
+      "char_count": 0
+    },
+    {
+      "doc_name": "CVSHEALTH_2022_10K",
+      "page_num": 206,
+      "char_count": 0
+    },
+    {
+      "doc_name": "GENERALMILLS_2022_10K",
+      "page_num": 98,
+      "char_count": 0
+    },
+    {
+      "doc_name": "GENERALMILLS_2022_10K",
+      "page_num": 115,
+      "char_count": 0
+    },
+    {
+      "doc_name": "GENERALMILLS_2022_10K",
+      "page_num": 117,
+      "char_count": 0
+    },
+    {
+      "doc_name": "GENERALMILLS_2022_10K",
+      "page_num": 119,
+      "char_count": 0
+    },
+    {
+      "doc_name": "GENERALMILLS_2022_10K",
+      "page_num": 121,
+      "char_count": 0
+    },
+    {
+      "doc_name": "GENERALMILLS_2022_10K",
+      "page_num": 123,
+      "char_count": 0
+    },
+    {
+      "doc_name": "GENERALMILLS_2022_10K",
+      "page_num": 125,
+      "char_count": 0
+    },
+    {
+      "doc_name": "GENERALMILLS_2022_10K",
+      "page_num": 127,
+      "char_count": 0
+    },
+    {
+      "doc_name": "JPMORGAN_2022_10K",
+      "page_num": 44,
+      "char_count": 20
+    },
+    {
+      "doc_name": "KRAFTHEINZ_2019_10K",
+      "page_num": 130,
+      "char_count": 37
+    },
+    {
+      "doc_name": "MGMRESORTS_2018_10K",
+      "page_num": 143,
+      "char_count": 0
+    },
+    {
+      "doc_name": "MGMRESORTS_2022_10K",
+      "page_num": 206,
+      "char_count": 17
+    },
+    {
+      "doc_name": "MGMRESORTS_2023Q2_10Q",
+      "page_num": 57,
+      "char_count": 17
+    },
+    {
+      "doc_name": "MICROSOFT_2016_10K",
+      "page_num": 90,
+      "char_count": 2
+    },
+    {
+      "doc_name": "MICROSOFT_2023_10K",
+      "page_num": 39,
+      "char_count": 40
+    },
+    {
+      "doc_name": "MICROSOFT_2023_10K",
+      "page_num": 116,
+      "char_count": 0
+    },
+    {
+      "doc_name": "NIKE_2023_10K",
+      "page_num": 1,
+      "char_count": 18
+    },
+    {
+      "doc_name": "NIKE_2023_10K",
+      "page_num": 31,
+      "char_count": 39
+    },
+    {
+      "doc_name": "PFIZER_2021_10K",
+      "page_num": 5,
+      "char_count": 29
+    },
+    {
+      "doc_name": "Pfizer_2023Q2_10Q",
+      "page_num": 2,
+      "char_count": 0
+    },
+    {
+      "doc_name": "Pfizer_2023Q2_10Q",
+      "page_num": 7,
+      "char_count": 1
+    },
+    {
+      "doc_name": "VERIZON_2021_10K",
+      "page_num": 118,
+      "char_count": 37
+    },
+    {
+      "doc_name": "VERIZON_2021_10K",
+      "page_num": 119,
+      "char_count": 37
+    },
+    {
+      "doc_name": "VERIZON_2022_10K",
+      "page_num": 121,
+      "char_count": 37
+    },
+    {
+      "doc_name": "VERIZON_2022_10K",
+      "page_num": 122,
+      "char_count": 37
+    },
+    {
+      "doc_name": "VERIZON_2022_10K",
+      "page_num": 123,
+      "char_count": 37
+    },
+    {
+      "doc_name": "WALMART_2018_10K",
+      "page_num": 60,
+      "char_count": 0
+    },
+    {
+      "doc_name": "WALMART_2018_10K",
+      "page_num": 99,
+      "char_count": 45
+    },
+    {
+      "doc_name": "WALMART_2018_10K",
+      "page_num": 230,
+      "char_count": 2
+    },
+    {
+      "doc_name": "WALMART_2019_10K",
+      "page_num": 90,
+      "char_count": 0
+    },
+    {
+      "doc_name": "WALMART_2019_10K",
+      "page_num": 92,
+      "char_count": 0
+    },
+    {
+      "doc_name": "WALMART_2019_10K",
+      "page_num": 94,
+      "char_count": 0
+    },
+    {
+      "doc_name": "WALMART_2019_10K",
+      "page_num": 96,
+      "char_count": 0
+    },
+    {
+      "doc_name": "WALMART_2019_10K",
+      "page_num": 98,
+      "char_count": 0
+    },
+    {
+      "doc_name": "WALMART_2019_10K",
+      "page_num": 100,
+      "char_count": 0
+    },
+    {
+      "doc_name": "WALMART_2019_10K",
+      "page_num": 102,
+      "char_count": 0
+    },
+    {
+      "doc_name": "WALMART_2019_10K",
+      "page_num": 104,
+      "char_count": 0
+    },
+    {
+      "doc_name": "WALMART_2019_10K",
+      "page_num": 106,
+      "char_count": 0
+    },
+    {
+      "doc_name": "WALMART_2019_10K",
+      "page_num": 108,
+      "char_count": 0
+    },
+    {
+      "doc_name": "WALMART_2019_10K",
+      "page_num": 110,
+      "char_count": 0
+    },
+    {
+      "doc_name": "WALMART_2019_10K",
+      "page_num": 112,
+      "char_count": 0
+    },
+    {
+      "doc_name": "WALMART_2019_10K",
+      "page_num": 114,
+      "char_count": 0
+    },
+    {
+      "doc_name": "WALMART_2019_10K",
+      "page_num": 116,
+      "char_count": 0
+    },
+    {
+      "doc_name": "WALMART_2019_10K",
+      "page_num": 118,
+      "char_count": 0
+    },
+    {
+      "doc_name": "WALMART_2019_10K",
+      "page_num": 120,
+      "char_count": 0
+    },
+    {
+      "doc_name": "WALMART_2019_10K",
+      "page_num": 122,
+      "char_count": 0
+    },
+    {
+      "doc_name": "WALMART_2019_10K",
+      "page_num": 124,
+      "char_count": 0
+    },
+    {
+      "doc_name": "WALMART_2019_10K",
+      "page_num": 126,
+      "char_count": 0
+    },
+    {
+      "doc_name": "WALMART_2019_10K",
+      "page_num": 128,
+      "char_count": 0
+    },
+    {
+      "doc_name": "WALMART_2019_10K",
+      "page_num": 130,
+      "char_count": 0
+    },
+    {
+      "doc_name": "WALMART_2019_10K",
+      "page_num": 132,
+      "char_count": 0
+    },
+    {
+      "doc_name": "WALMART_2019_10K",
+      "page_num": 134,
+      "char_count": 0
+    },
+    {
+      "doc_name": "WALMART_2019_10K",
+      "page_num": 136,
+      "char_count": 0
+    },
+    {
+      "doc_name": "WALMART_2019_10K",
+      "page_num": 138,
+      "char_count": 0
+    },
+    {
+      "doc_name": "WALMART_2019_10K",
+      "page_num": 140,
+      "char_count": 0
+    },
+    {
+      "doc_name": "WALMART_2019_10K",
+      "page_num": 142,
+      "char_count": 0
+    },
+    {
+      "doc_name": "WALMART_2019_10K",
+      "page_num": 144,
+      "char_count": 0
+    },
+    {
+      "doc_name": "WALMART_2019_10K",
+      "page_num": 146,
+      "char_count": 0
+    },
+    {
+      "doc_name": "WALMART_2020_10K",
+      "page_num": 54,
+      "char_count": 0
+    },
+    {
+      "doc_name": "WALMART_2020_10K",
+      "page_num": 57,
+      "char_count": 2
+    },
+    {
+      "doc_name": "WALMART_2020_10K",
+      "page_num": 71,
+      "char_count": 2
+    }
+  ],
+  "injection_flagged_pages": []
+}
