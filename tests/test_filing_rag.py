@@ -99,6 +99,15 @@ from filing_rag.retrievers import (
     vector_search_pages,
 )
 from filing_rag.text_safety import flag_prompt_injection, strip_hidden_chars
+from filing_rag.xbrl import (
+    SECAPIError,
+    SECCompanyFactsClient,
+    XBRLClaim,
+    validate_sec_url,
+    validate_sec_user_agent,
+    verify_claim_against_facts,
+    verify_claim_live,
+)
 
 
 class _WordTokenizer:
@@ -1056,3 +1065,235 @@ def test_bm25_question_filter_weighted_rrf_and_percentile() -> None:
     assert percentile_ms([10, 20, 30, 40, 50, 60, 70, 80, 90, 100], 95) == 100.0
     assert "%(doc_names)s" in KEYWORD_OR_DOCS_SQL
     assert "%(doc_names)s" in EXACT_VECTOR_DOCS_SQL
+
+
+def test_question_filter_blocks_risky_aliases_and_falls_back_when_unsure() -> None:
+    docs = [
+        "BLOCK_2020_10K",
+        "COCACOLA_2021_10K",
+        "AES_2022_10K",
+        "AMD_2022_10K",
+        "NIKE_2023_10K",
+    ]
+    # Ordinary words must NOT falsely trigger company filters.
+    for q in (
+        "How many shares were in the block of common stock issued?",
+        "What is the total square footage of warehouses?",
+        "Was there a ko punch or knockout event?",
+        "Does the filing mention aes encryption?",
+    ):
+        inferred, meta = infer_target_docs_from_question(q, docs)
+        assert inferred is None, q
+        assert meta["fallback_all"] is True
+        assert meta["fallback_reason"] == "no_company_match"
+
+    # Ambiguous multi-company question must fall back to all filings.
+    inferred_multi, meta_multi = infer_target_docs_from_question(
+        "Compare AMD and Nike revenue in 2022.", docs
+    )
+    assert inferred_multi is None
+    assert meta_multi["fallback_reason"] == "multiple_companies_ambiguous"
+
+    # Unindexed year must fall back to all filings rather than silently returning wrong year.
+    inferred_yr, meta_yr = infer_target_docs_from_question(
+        "What was Nike's revenue in FY2028?", docs
+    )
+    assert inferred_yr is None
+    assert meta_yr["fallback_reason"] == "requested_year_not_indexed"
+
+    # Proper company references still match cleanly.
+    for q, expected in (
+        ("What was Block, Inc.'s revenue in 2020?", frozenset({"BLOCK_2020_10K"})),
+        ("What was Square's 2020 10-K net income?", frozenset({"BLOCK_2020_10K"})),
+        ("What was Coca-Cola's FY2021 revenue?", frozenset({"COCACOLA_2021_10K"})),
+    ):
+        inferred_ok, meta_ok = infer_target_docs_from_question(q, docs)
+        assert inferred_ok == expected, q
+        assert meta_ok["fallback_all"] is False
+
+
+def test_xbrl_verifier_strict_dates_units_fy_trap_and_fair_access(tmp_path: Path) -> None:
+    # Fair-access validation
+    for bad_ua in ("", "filing-rag", "no-space@example.com", "App email@a.com\nInjected: 1"):
+        with pytest.raises(ConfigError):
+            validate_sec_user_agent(bad_ua)
+    with pytest.raises(SECAPIError, match="HTTPS"):
+        validate_sec_url("http://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json")
+    with pytest.raises(SECAPIError, match="allowlist"):
+        validate_sec_url("https://evil.example/CIK0000789019.json")
+
+    # Rate limit + disk cache check
+    now = [100.0]
+    sleeps: list[float] = []
+    calls = [0]
+
+    def _clock() -> float:
+        return now[0]
+
+    def _sleep(sec: float) -> None:
+        sleeps.append(sec)
+        now[0] += sec
+
+    tickers_bytes = json.dumps(
+        {"0": {"cik_str": 789019, "ticker": "MSFT", "title": "MICROSOFT CORP"}}
+    ).encode("utf-8")
+    sample_facts = {
+        "facts": {
+            "us-gaap": {
+                "RevenueFromContractWithCustomerExcludingAssessedTax": {
+                    "units": {
+                        "USD": [
+                            # Comparative FY2022 value reported inside FY2023 10-K (fy=2023, fp="FY" trap!)
+                            {
+                                "start": "2022-01-01",
+                                "end": "2022-12-31",
+                                "val": 1000000000,
+                                "fy": 2023,
+                                "fp": "FY",
+                                "form": "10-K",
+                                "filed": "2024-01-30",
+                            },
+                            # Older filing for same FY2022 period (restatement test: newer filed wins!)
+                            {
+                                "start": "2022-01-01",
+                                "end": "2022-12-31",
+                                "val": 950000000,
+                                "fy": 2022,
+                                "fp": "FY",
+                                "form": "10-K",
+                                "filed": "2023-02-01",
+                            },
+                            # Q4 2022 quarterly fact (must NOT match annual FY2022!)
+                            {
+                                "start": "2022-10-01",
+                                "end": "2022-12-31",
+                                "val": 260000000,
+                                "fy": 2022,
+                                "fp": "Q4",
+                                "form": "10-Q",
+                                "filed": "2023-02-01",
+                            },
+                        ]
+                    }
+                },
+                "Assets": {
+                    "units": {
+                        "USD": [
+                            {
+                                "end": "2023-12-31",
+                                "val": 5000000000,
+                                "fy": 2023,
+                                "fp": "FY",
+                                "form": "10-K",
+                                "filed": "2024-01-30",
+                            },
+                            # Malformed instant entry carrying start date (must be ignored!)
+                            {
+                                "start": "2023-01-01",
+                                "end": "2023-12-31",
+                                "val": 9999999999,
+                                "fy": 2023,
+                                "fp": "FY",
+                                "form": "10-K",
+                                "filed": "2024-02-15",
+                            },
+                        ]
+                    }
+                },
+            }
+        }
+    }
+    facts_bytes = json.dumps(sample_facts).encode("utf-8")
+
+    def _transport(req: Any, timeout: int) -> tuple[int, bytes]:
+        calls[0] += 1
+        assert req.get_header("User-agent") == "FilingRagTest test@example.com"
+        if "company_tickers.json" in req.full_url:
+            return 200, tickers_bytes
+        return 200, facts_bytes
+
+    client = SECCompanyFactsClient(
+        "FilingRagTest test@example.com",
+        tmp_path / "sec_cache",
+        min_interval_seconds=0.5,
+        clock=_clock,
+        sleeper=_sleep,
+        transport=_transport,
+    )
+    # Match on comparative FY2022 despite fy=2023; newer filed=2024-01-30 (1B) wins over 950M.
+    r_match = verify_claim_live(
+        XBRLClaim("microsoft", "revenue", 1_000_000_000.0, "USD", "annual", period_year=2022),
+        client,
+    )
+    assert r_match.status == "match"
+    assert r_match.sec_value == 1_000_000_000.0
+    assert r_match.period_start == "2022-01-01"
+    assert r_match.period_end == "2022-12-31"
+    assert calls[0] == 2
+    assert sleeps == [0.5]  # rate limiter enforced between tickers and companyfacts
+
+    # Second call uses cache (no new HTTP request)
+    r_mismatch = verify_claim_live(
+        XBRLClaim("MSFT", "revenue", 1_400_000_000.0, "USD", "annual", period_year=2022),
+        client,
+    )
+    assert r_mismatch.status == "mismatch"
+    assert calls[0] == 2
+
+    # FY2023 must NOT match the fy=2023 comparative FY2022 entry!
+    r_fy_trap = verify_claim_against_facts(
+        XBRLClaim("MSFT", "revenue", 1_000_000_000.0, "USD", "annual", period_year=2023),
+        sample_facts,
+    )
+    assert r_fy_trap.status == "not_checkable"
+
+    # Quarterly fact matches quarterly claim (91 days), NOT annual
+    r_q = verify_claim_against_facts(
+        XBRLClaim("MSFT", "revenue", 260_000_000.0, "USD", "quarterly", period_year=2022),
+        sample_facts,
+    )
+    assert r_q.status == "match"
+
+    # Instant ignores entry that erroneously includes start date
+    r_inst = verify_claim_against_facts(
+        XBRLClaim(
+            "MSFT", "total_assets", 5_000_000_000.0, "USD", "instant", period_end="2023-12-31"
+        ),
+        sample_facts,
+    )
+    assert r_inst.status == "match"
+
+    # Unit mismatch, unmapped metric, unknown company, and SEC error -> always not_checkable
+    assert (
+        verify_claim_against_facts(
+            XBRLClaim("MSFT", "revenue", 1_000_000_000.0, "EUR", "annual", period_year=2022),
+            sample_facts,
+        ).status
+        == "not_checkable"
+    )
+    assert (
+        verify_claim_against_facts(
+            XBRLClaim("MSFT", "ebitda_margin", 0.30, "USD", "annual", period_year=2022),
+            sample_facts,
+        ).status
+        == "not_checkable"
+    )
+    assert (
+        verify_claim_live(
+            XBRLClaim("UNKNOWNCO", "revenue", 1.0, "USD", "annual", period_year=2022),
+            client,
+        ).status
+        == "not_checkable"
+    )
+
+    fail_client = SECCompanyFactsClient(
+        "FilingRagTest test@example.com",
+        tmp_path / "sec_fail",
+        transport=lambda req, timeout: (403, b"forbidden"),
+    )
+    r_err = verify_claim_live(
+        XBRLClaim("MSFT", "revenue", 1.0, "USD", "annual", period_year=2022),
+        fail_client,
+    )
+    assert r_err.status == "not_checkable"
+    assert "sec_fetch_error" in r_err.reason

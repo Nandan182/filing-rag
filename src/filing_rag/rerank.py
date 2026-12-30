@@ -1,4 +1,9 @@
-"""Local cross-encoder reranker with token-bounded windowing (no silent 512-token truncation)."""
+"""Local cross-encoder reranker with token-bounded windowing (no silent 512-token truncation).
+
+Status: kept off by default (not wired into `answer`). On the 50 tuning questions,
+`cross-encoder/ms-marco-MiniLM-L-6-v2` lifted recall@5 modestly on 5/6 pools (+0.01 to +0.10)
+but lowered MRR@10 on 5/6 pools and increased p95 latency 20-34x (8.1-14.1 s vs ~400 ms).
+"""
 
 from __future__ import annotations
 

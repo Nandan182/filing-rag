@@ -21,47 +21,58 @@ _DOC_META_RE = re.compile(
     re.IGNORECASE,
 )
 
-# Normalized slug -> lowercase phrases a question may use to refer to that company.
-_COMPANY_ALIASES: dict[str, tuple[str, ...]] = {
-    "3m": ("3m", "mmm"),
-    "activisionblizzard": ("activision blizzard", "activision"),
-    "adobe": ("adobe",),
-    "aes": ("aes corporation", "aes corp", "aes"),
-    "amazon": ("amazon", "amzn"),
-    "amcor": ("amcor",),
-    "amd": ("advanced micro devices", "amd"),
-    "americanexpress": ("american express", "amex"),
-    "americanwaterworks": ("american water works", "american water"),
-    "bestbuy": ("best buy", "bestbuy"),
-    "block": ("block inc", "block", "square"),
-    "boeing": ("boeing",),
-    "cocacola": ("coca-cola", "coca cola", "ko"),
-    "corning": ("corning",),
-    "costco": ("costco",),
-    "cvshealth": ("cvs health", "cvs"),
-    "footlocker": ("foot locker", "footlocker"),
-    "generalmills": ("general mills",),
-    "johnsonjohnson": ("johnson & johnson", "johnson and johnson", "j&j", "jnj"),
-    "jpmorgan": (
-        "jpmorgan chase",
-        "jp morgan chase",
-        "j.p. morgan",
-        "jpmorgan",
-        "jp morgan",
-        "jpm",
+# Normalized slug -> (case_insensitive_phrases, case_sensitive_aliases).
+# Avoid bare ordinary words ("block", "square", "ko", "aes") that cause false matches.
+_COMPANY_ALIASES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+    "3m": (("3m",), ("MMM",)),
+    "activisionblizzard": (("activision blizzard", "activision"), ()),
+    "adobe": (("adobe",), ()),
+    "aes": (("aes corporation", "aes corp"), ("AES",)),
+    "amazon": (("amazon",), ("AMZN",)),
+    "amcor": (("amcor",), ()),
+    "amd": (("advanced micro devices", "amd"), ("AMD",)),
+    "americanexpress": (("american express", "amex"), ("AXP",)),
+    "americanwaterworks": (("american water works", "american water"), ("AWK",)),
+    "bestbuy": (("best buy", "bestbuy"), ("BBY",)),
+    "block": (
+        ("block inc", "block, inc", "square inc", "square, inc"),
+        (
+            "Block's",
+            "Square's",
+            "for Block",
+            "at Block",
+            "of Block",
+            "in Block",
+            "for Square",
+            "at Square",
+            "of Square",
+            "in Square",
+        ),
     ),
-    "kraftheinz": ("kraft heinz", "kraft"),
-    "lockheedmartin": ("lockheed martin", "lockheed"),
-    "mgmresorts": ("mgm resorts", "mgm"),
-    "microsoft": ("microsoft", "msft"),
-    "netflix": ("netflix", "nflx"),
-    "nike": ("nike",),
-    "paypal": ("paypal", "pypl"),
-    "pepsico": ("pepsico", "pepsi"),
-    "pfizer": ("pfizer", "pfe"),
-    "ultabeauty": ("ulta beauty", "ulta"),
-    "verizon": ("verizon",),
-    "walmart": ("walmart", "wal-mart", "wmt"),
+    "boeing": (("boeing",), ("BA",)),
+    "cocacola": (("coca-cola", "coca cola"), ()),
+    "corning": (("corning",), ("GLW",)),
+    "costco": (("costco",), ("COST",)),
+    "cvshealth": (("cvs health", "cvs"), ("CVS",)),
+    "footlocker": (("foot locker", "footlocker"), ("FL",)),
+    "generalmills": (("general mills",), ("GIS",)),
+    "johnsonjohnson": (("johnson & johnson", "johnson and johnson", "j&j"), ("JNJ",)),
+    "jpmorgan": (
+        ("jpmorgan chase", "jp morgan chase", "j.p. morgan", "jpmorgan", "jp morgan"),
+        ("JPM",),
+    ),
+    "kraftheinz": (("kraft heinz", "kraft"), ("KHC",)),
+    "lockheedmartin": (("lockheed martin", "lockheed"), ("LMT",)),
+    "mgmresorts": (("mgm resorts",), ("MGM",)),
+    "microsoft": (("microsoft",), ("MSFT",)),
+    "netflix": (("netflix",), ("NFLX",)),
+    "nike": (("nike",), ("NKE",)),
+    "paypal": (("paypal",), ("PYPL",)),
+    "pepsico": (("pepsico", "pepsi"), ("PEP",)),
+    "pfizer": (("pfizer",), ("PFE",)),
+    "ultabeauty": (("ulta beauty", "ulta"), ("ULTA",)),
+    "verizon": (("verizon",), ("VZ",)),
+    "walmart": (("walmart", "wal-mart"), ("WMT",)),
 }
 
 _STOPWORDS: frozenset[str] = frozenset(
@@ -213,33 +224,43 @@ def parse_doc_metadata(doc_name: str) -> FilingMetadata:
     return FilingMetadata(doc_name=doc_name, slug=slug, year=year, quarter=quarter, form=form)
 
 
-def _phrase_in_question(phrase: str, q_low: str) -> bool:
-    pat = r"(?<![a-z0-9])" + re.escape(phrase) + r"(?![a-z0-9])"
-    return bool(re.search(pat, q_low))
+def _phrase_in_question(phrase: str, text: str, *, case_sensitive: bool = False) -> bool:
+    pat = r"(?<![A-Za-z0-9])" + re.escape(phrase) + r"(?![A-Za-z0-9])"
+    flags = 0 if case_sensitive else re.IGNORECASE
+    return bool(re.search(pat, text, flags=flags))
 
 
 def infer_target_docs_from_question(
     question: str,
     indexed_doc_names: Sequence[str],
 ) -> tuple[frozenset[str] | None, dict[str, Any]]:
-    """Infer candidate filings strictly from question text (never from dataset metadata)."""
-    q_low = validate_query_text(question).lower()
+    """Infer candidate filings strictly from question text (never from dataset metadata).
+
+    Returns (None, metadata) to fall back to all filings whenever no company matches,
+    multiple companies match ambiguously, or a requested year is not indexed.
+    """
+    q_raw = validate_query_text(question)
+    q_low = q_raw.lower()
     metas = [parse_doc_metadata(d) for d in indexed_doc_names]
     by_slug: dict[str, list[FilingMetadata]] = defaultdict(list)
     for meta in metas:
         by_slug[meta.slug].append(meta)
 
     matched_slugs: set[str] = set()
-    # Match known aliases (longest first) and direct slug matches.
-    alias_pairs: list[tuple[str, str]] = []
+    alias_entries: list[tuple[str, str, bool]] = []
     for slug in by_slug:
-        aliases = _COMPANY_ALIASES.get(slug, (slug,))
-        for alias in aliases:
-            alias_pairs.append((alias, slug))
-    alias_pairs.sort(key=lambda pair: -len(pair[0]))
+        if slug in _COMPANY_ALIASES:
+            ci_aliases, cs_aliases = _COMPANY_ALIASES[slug]
+        else:
+            ci_aliases, cs_aliases = ((slug,), ()) if len(slug) >= 4 else ((), (slug.upper(),))
+        for alias in ci_aliases:
+            alias_entries.append((alias, slug, False))
+        for alias in cs_aliases:
+            alias_entries.append((alias, slug, True))
+    alias_entries.sort(key=lambda item: -len(item[0]))
 
-    for alias, slug in alias_pairs:
-        if _phrase_in_question(alias, q_low):
+    for alias, slug, is_cs in alias_entries:
+        if _phrase_in_question(alias, q_raw if is_cs else q_low, case_sensitive=is_cs):
             matched_slugs.add(slug)
 
     if not matched_slugs:
@@ -249,18 +270,36 @@ def infer_target_docs_from_question(
             "quarters": [],
             "forms": [],
             "fallback_all": True,
+            "fallback_reason": "no_company_match",
+        }
+
+    if len(matched_slugs) > 1:
+        return None, {
+            "matched_slugs": sorted(matched_slugs),
+            "years": [],
+            "quarters": [],
+            "forms": [],
+            "fallback_all": True,
+            "fallback_reason": "multiple_companies_ambiguous",
         }
 
     years = sorted(set(_YEAR_RE.findall(q_low)))
     quarters = sorted({f"q{q}" for q in _QUARTER_RE.findall(q_low)})
     forms = sorted({re.sub(r"[-\s]+", "", f.lower()) for f in _FORM_RE.findall(q_low)})
 
-    pool = [m for slug in matched_slugs for m in by_slug[slug]]
-    narrowed = pool
+    narrowed = [m for slug in matched_slugs for m in by_slug[slug]]
     if years:
         y_hit = [m for m in narrowed if m.year in years]
-        if y_hit:
-            narrowed = y_hit
+        if not y_hit:
+            return None, {
+                "matched_slugs": sorted(matched_slugs),
+                "years": years,
+                "quarters": quarters,
+                "forms": forms,
+                "fallback_all": True,
+                "fallback_reason": "requested_year_not_indexed",
+            }
+        narrowed = y_hit
     if quarters:
         q_hit = [m for m in narrowed if m.quarter in quarters]
         if q_hit:
@@ -278,6 +317,7 @@ def infer_target_docs_from_question(
             "quarters": quarters,
             "forms": forms,
             "fallback_all": False,
+            "fallback_reason": "",
         },
     )
 

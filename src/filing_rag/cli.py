@@ -10,6 +10,10 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
 
+from filing_rag.ablations import (
+    infer_target_docs_from_question,
+    vector_search_pages_in_docs,
+)
 from filing_rag.answers import (
     AnswerValidationError,
     GeminiAnswerClient,
@@ -59,6 +63,7 @@ from filing_rag.retrievers import (
     vector_search_pages,
 )
 from filing_rag.text_safety import flag_prompt_injection
+from filing_rag.xbrl import SECCompanyFactsClient, XBRLClaim, verify_claim_live
 
 
 def _cmd_download(args: argparse.Namespace) -> int:
@@ -575,10 +580,30 @@ def _cmd_answer(args: argparse.Namespace) -> int:
     )
     q_vec = embedder.embed_query(args.question)
 
+    retrieval_filter: dict[str, Any] = {"mode": "all", "matched_docs": None}
     conn = connect_postgres(cfg.database_url)
     try:
         check_storage_under_limit(conn)
-        hits = vector_search_pages(conn, q_vec, top_k=args.top_pages, doc_name=args.doc_name)
+        if args.doc_name:
+            retrieval_filter = {"mode": "explicit_doc", "matched_docs": [args.doc_name]}
+            hits = vector_search_pages(conn, q_vec, top_k=args.top_pages, doc_name=args.doc_name)
+        elif not args.no_question_filter:
+            with conn.cursor() as cur:
+                cur.execute("SELECT doc_name FROM documents ORDER BY doc_name")
+                indexed_docs = [str(r[0]) for r in cur.fetchall()]
+            inferred, meta = infer_target_docs_from_question(args.question, indexed_docs)
+            if inferred is not None:
+                retrieval_filter = {
+                    "mode": "question_filter",
+                    "matched_docs": sorted(inferred),
+                    **meta,
+                }
+                hits = vector_search_pages_in_docs(conn, q_vec, inferred, top_k=args.top_pages)
+            else:
+                retrieval_filter = {"mode": "fallback_all", "matched_docs": None, **meta}
+                hits = vector_search_pages(conn, q_vec, top_k=args.top_pages)
+        else:
+            hits = vector_search_pages(conn, q_vec, top_k=args.top_pages)
         pages = fetch_pages_text(conn, hits)
     finally:
         conn.close()
@@ -593,7 +618,9 @@ def _cmd_answer(args: argparse.Namespace) -> int:
         allow_fallback=not args.no_fallback,
     )
     result = client.answer(args.question, pages)
-    print(json.dumps(result.to_metadata_dict(include_answer_text=True), indent=2))
+    out = result.to_metadata_dict(include_answer_text=True)
+    out["retrieval_filter"] = retrieval_filter
+    print(json.dumps(out, indent=2))
     return 0
 
 
@@ -807,6 +834,30 @@ def _cmd_compare_models(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_verify_xbrl(args: argparse.Namespace) -> int:
+    """Verify one numeric claim against cached SEC XBRL Company Facts (match/mismatch/not_checkable)."""
+    try:
+        cfg = Config.from_env(require_db=False)
+        client = SECCompanyFactsClient(cfg.sec_user_agent, cfg.data_dir / "sec_cache")
+    except ConfigError as exc:
+        print(f"Cannot run verify-xbrl: {exc}")
+        return 2
+
+    claim = XBRLClaim(
+        company=args.company,
+        metric=args.metric,
+        value=args.value,
+        unit=args.unit,
+        period_kind=args.period_kind,
+        period_start=args.period_start,
+        period_end=args.period_end,
+        period_year=args.period_year,
+    )
+    res = verify_claim_live(claim, client, rel_tol=args.rel_tol, refresh=args.refresh)
+    print(json.dumps(res.to_dict(), indent=2))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="filing-rag Step 1 CLI (no LLM answers or UI).")
     sub = p.add_subparsers(dest="command", required=True)
@@ -853,6 +904,11 @@ def build_parser() -> argparse.ArgumentParser:
     ans.add_argument("--timeout-seconds", type=int, default=None)
     ans.add_argument("--min-similarity", type=float, default=None)
     ans.add_argument("--no-fallback", action="store_true")
+    ans.add_argument(
+        "--no-question-filter",
+        action="store_true",
+        help="Disable automatic question-only company/year filing filter.",
+    )
     ans.set_defaults(func=_cmd_answer)
 
     cm = sub.add_parser("compare-models", help="Compare Gemini models on tuning questions only.")
@@ -872,6 +928,19 @@ def build_parser() -> argparse.ArgumentParser:
     cm.add_argument("--output", type=Path, default=Path("results/model_comparison.json"))
     cm.add_argument("--table-output", type=Path, default=Path("results/model_comparison.md"))
     cm.set_defaults(func=_cmd_compare_models)
+
+    xb = sub.add_parser("verify-xbrl", help="Check a numeric claim against SEC XBRL company facts.")
+    xb.add_argument("--company", required=True)
+    xb.add_argument("--metric", required=True)
+    xb.add_argument("--value", type=float, required=True)
+    xb.add_argument("--unit", required=True)
+    xb.add_argument("--period-kind", choices=("annual", "quarterly", "instant"), required=True)
+    xb.add_argument("--period-start", default=None)
+    xb.add_argument("--period-end", default=None)
+    xb.add_argument("--period-year", type=int, default=None)
+    xb.add_argument("--rel-tol", type=float, default=0.01)
+    xb.add_argument("--refresh", action="store_true")
+    xb.set_defaults(func=_cmd_verify_xbrl)
     return p
 
 

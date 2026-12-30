@@ -112,7 +112,17 @@ Tested separately without re-embedding, schema changes, or new Python packages (
 | `own_filing` | `vector_exact` | `0.5400` | **`0.4194`** | `28/50` | `44/50` (`0.87`) | `288 / 412 ms` |
 | `own_filing` | `vector_exact+rerank` | **`0.5900`** | `0.3926` | `30/50` | `44/50` (`0.87`) | `4,717 / 8,473 ms` |
 
-- **Decision:** **Do not enable the MS MARCO reranker by default** — it lifted `recall@5` modestly on 5/6 pools (`+0.01` to `+0.10`), **but hurt `MRR@10` on 5/6 pools** (e.g., `0.2247 → 0.1472` unfiltered, `0.3417 → 0.2863` with `qfilter`) while inflating p95 latency **`20–34×`** (`~400 ms → 8–14 s`). By contrast, the **question-only company/year filter** boosted `vector_exact` by **`+0.1200` `recall@5` and `+0.1170` `MRR@10`** at zero latency cost.
+- **Retrieval default in `answer`:** uses `vector_exact` with the **question-only company/year filter** (`infer_target_docs_from_question()`, wired in `cli.py`, opt-out via `--no-question-filter`). Risky bare aliases (`"block"`, `"square"`, `"ko"`, `"aes"`) were removed or restricted to unambiguous/case-sensitive forms, and the filter falls back to all filings whenever no company matches, multiple companies match ambiguously, or the requested year is not indexed.
+- **Re-measured `vector_exact_qfilter` on the `50` tuning questions ([`results/qfilter_v2_tune.json`](results/qfilter_v2_tune.json)):** `47/50` matched, `3/50` fallback-to-all (`2` `no_company_match`, `1` `requested_year_not_indexed`), gold doc in filter `50/50`, mean `1.72` docs, **`recall@5 = 0.4200`**, **`MRR@10 = 0.3417`**, `doc@5 = 48/50`, `page@5 = 22/50`, `doc@10 = 49/50`, `page@10 = 30/50`, `434 ms` mean / `613 ms` p95.
+- **MS MARCO reranker (`src/filing_rag/rerank.py`):** **kept off by default** (not wired into `answer`) because it hurt `MRR@10` on 5/6 pools (`0.2247 → 0.1472` unfiltered, `0.3417 → 0.2863` with `qfilter`) and inflated p95 latency `20–34×` (`8.1–14.1 s`).
+
+## Feature 3: SEC XBRL Company Facts Verification
+
+- Implemented in [`src/filing_rag/xbrl.py`](src/filing_rag/xbrl.py) and CLI command `verify-xbrl` (stdlib only — zero new packages, zero schema changes).
+- **Fair access & caching:** uses only `https://www.sec.gov/files/company_tickers.json` and `https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json` with a validated `SEC_USER_AGENT` from `.env` (never printed), HTTPS allowlist, redirects disabled, response byte caps, `<= 2 req/s` (`0.5 s` min interval), and local cache in gitignored `data/sec_cache/`.
+- **Strict matching:** resolves company CIK, explicit US-GAAP concept mapping, exact unit key (`USD`, `USD/shares`, `shares`), and **exact period dates (`start` and `end`, plus day-length validation for annual/quarterly duration vs instant facts)** — **never** relies on `fy`/`fp` fields (which label the filing, not the comparative period).
+- **Explicit outcomes:** returns `"match"`, `"mismatch"`, or `"not_checkable"` (never treats unchecked or failed lookups as verified).
+- **Live check ([`results/xbrl_live_check.json`](results/xbrl_live_check.json)):** `4` `match` (Microsoft FY2023 revenue/assets, Nike FY2023 revenue, AMD 53-week FY2022 `2021-12-26`–`2022-12-31` revenue), `1` `mismatch` (intentional wrong revenue), `5` `not_checkable` (wrong AMD start date `2022-01-01`, `EUR` unit mismatch, unmapped ratio `gross_margin_pct`, unknown company `spacex`, wrong Microsoft calendar period).
 
 ## Security Controls & CI
 
@@ -129,4 +139,4 @@ Tested separately without re-embedding, schema changes, or new Python packages (
 
 ## Status
 
-Version 1 complete (`gemini-3.1-flash-lite` → `gemini-4-hydrogen`). Feature 2 ablations complete on `50` tuning questions (reranker not enabled by default; question-only filing filter is the clear winner). Features 3–5 pending approval. See [PROJECT_LOG.md](PROJECT_LOG.md).
+Version 1 complete (`gemini-3.1-flash-lite` → `gemini-4-hydrogen`, question-only filing filter wired into `answer`, `rerank.py` off by default). Feature 3 (SEC XBRL verifier) complete. Features 4–5 pending approval. See [PROJECT_LOG.md](PROJECT_LOG.md).

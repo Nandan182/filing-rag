@@ -152,3 +152,18 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
 
 ### Decision / Pending
 - **Do not enable the MS MARCO reranker by default** (not wired into `answer`). Awaiting user confirmation on whether to remove `src/filing_rag/rerank.py` or keep it as an opt-in ablation module, whether to wire `infer_target_docs_from_question()` into `answer`, and OK to start Feature 3 (SEC XBRL number verification).
+
+## 2026-12-30 — Question Filter Wired, Alias Fixes & Feature 3 (SEC XBRL Verifier)
+
+### Done
+- Hardened `infer_target_docs_from_question()` in `src/filing_rag/ablations.py`: removed risky bare aliases (`"block"`, `"square"`, `"ko"`, `"aes"`), switched tickers and `Block's`/`Square's` phrases to case-sensitive matching, and fell back to all filings (`None`) on no match, multiple ambiguous companies, or unindexed requested year.
+- Wired the question-only filing filter into `cli.py` `answer` (using `vector_exact`, opt-out `--no-question-filter`) and kept `src/filing_rag/rerank.py` off by default (documented in module docstring and `README.md`).
+- Re-measured `vector_exact_qfilter` on the `50` tuning questions (`results/qfilter_v2_tune.json`; `100` test questions untouched): `47/50` matched, `3/50` fallback-to-all (`2` `no_company_match`, `1` `requested_year_not_indexed`), gold doc in filter `50/50`, mean `1.72` docs, `recall@5=0.4200`, `MRR@10=0.3417`, `doc@5=48/50`, `page@5=22/50`, `doc@10=49/50`, `page@10=30/50`, `433.85 ms` mean / `612.56 ms` p95.
+- Implemented Feature 3 (`src/filing_rag/xbrl.py` + `verify-xbrl` CLI command; zero new packages, zero schema changes):
+  - Free SEC API only (`www.sec.gov`, `data.sec.gov`), HTTPS allowlist, redirects disabled, compliant `SEC_USER_AGENT` from `.env`, `<= 2 req/s` rate limit, cached in gitignored `data/sec_cache/`.
+  - Matches strictly on company CIK, explicit US-GAAP concept map, exact unit key, and exact `start`/`end` dates + day-length bounds (never relies on `fy`/`fp`). Explicit outcomes: `match`, `mismatch`, `not_checkable`.
+- Added unit and failure-case tests (`23` total passing, including with `pgvector` blocked): risky alias rejections, ambiguous multi-company/unindexed-year fallbacks, `fy`/`fp` comparative-period trap, quarterly vs annual duration, instant w/ stray `start`, unit mismatch, unmapped metric, unknown company, rate limiter, cache reuse, and SEC HTTP error -> `not_checkable`.
+- Live SEC XBRL check (`results/xbrl_live_check.json`): `4` `match`, `1` `mismatch`, `5` `not_checkable` (correctly rejected wrong `2022-01-01` start date for AMD's 53-week `2021-12-26`–`2022-12-31` FY2022).
+
+### Pending
+- Awaiting approval before Features 4 (newer SEC EDGAR filings) and 5 (year-to-year risk comparison).
