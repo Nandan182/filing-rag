@@ -70,6 +70,27 @@ All runs queried Neon Postgres (`84` documents, `26,086` chunks, `146.41 MB`, `f
 
 **Key finding from the baseline:** `hybrid_rrf_k60` trailed `vector_exact` on both splits and scopes because `keyword_or` uses content-only `ts_rank(..., 32)` without IDF weighting or `doc_name` (company/period) indexing, so frequent filing words dilute rare terms and pull wrong pages into top RRF ranks. Restricting search to the question's own filing raises `vector_exact` `recall@5` from `0.3000` to `0.5400` (`MRR@10` from `0.2247` to `0.4194`), showing that both document selection and within-filing page ranking have clear headroom.
 
+## Version 1: Cited Answers, Verification & Refusal
+
+- **Tool-free Gemini REST client** (`src/filing_rag/answers.py`, stdlib `urllib.request`, `x-goog-api-key` header, redirects disabled, zero new packages).
+- **Prompt isolation:** filing text is stripped of hidden/control/bidi chars, tag-escaped, wrapped in `<filing_page>` delimiters as untrusted data, and scanned for injection rules (rule IDs only).
+- **Weak-evidence gate & citation verification:** refuses pre-LLM when top vector similarity `< 0.50`, validates strict JSON schema output, verifies every cited quote against its exact supplied 1-based page (`exact_substring` or `token_overlap >= 0.85`), and downgrades non-refusals with zero verified citations to refusal.
+- **Default model order (configurable via `GEMINI_MODEL_ORDER`):** **`gemini-3.1-flash-lite` → `gemini-4-hydrogen`** (`gemini-helium` removed). Every fallback event and `model_used` is logged.
+
+### Model Selection — Small-Sample, Own-Filing, Automatically Scored Comparison
+
+Evaluated `18` stratified tuning questions (`2` per company, `9` companies, `seed=42`, `own_filing` top-5; `11/18` had all gold evidence pages in top-5, `7/18` did not) with identical retrieved pages and prompt, fallback disabled (`0` fallbacks, `0` model mismatches). Results are automatically scored (numeric w/ scale tolerance, leading yes/no, token F1); full details in [`results/model_comparison.md`](results/model_comparison.md) and [`results/model_comparison.json`](results/model_comparison.json).
+
+| Model | Attempted | Succeeded | Correct (of 18) | Citations Verified (all) | Refusals (Model / Citation Check) | Mean / Median Latency | Errors (`429` / `503` / Timeout / Other) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `gemini-helium` (removed) | `18` | `10` (`55.6%`) | `4/18` (`22.2%`) | `8/8` | `2` / `0` | `45,957 / 45,206 ms` | `0` / `4` / `3` / `1` |
+| `gemini-4-hydrogen` (fallback) | `18` | `10` (`55.6%`) | `6/18` (`33.3%`) | `7/7` | `3` / `0` | `59,572 / 75,716 ms` | `0` / `3` / `5` / `0` |
+| `gemini-3.1-flash-lite` (default) | `18` | **`18` (`100%`)** | **`8/18` (`44.4%`)** | **`15/15`** | `3` / `0` | **`1,967 / 1,704 ms`** | **`0` / `0` / `0` / `0`** |
+
+- Head-to-head on the `10` shared succeeded questions: `gemini-helium` vs `gemini-3.1-flash-lite` = `4 vs 5` (`gold_present(6)`: `4 vs 4`); `gemini-4-hydrogen` vs `gemini-3.1-flash-lite` = `6 vs 4` (`gold_present(6)`: `5 vs 3`).
+- `gemini-3.1-flash-lite` was chosen as primary because both higher models hit a `44.4%` error rate (`503`/timeout), `45–76 s` median latency, and a `20 RPD` free-tier cap (vs `500 RPD` for `flash-lite`). `gemini-4-hydrogen` is kept as fallback; `gemini-helium` was removed.
+- **Unanswerable refusal evaluation (`10` synthetic questions, [`results/refusal_eval.json`](results/refusal_eval.json)):** `1/10` blocked by `similarity_threshold` (`< 0.50`), `9/10` refused by `gemini-3.1-flash-lite`, `0/10` downgraded by `citation_check`, `0/10` not refused.
+
 ## Security Controls & CI
 
 - Secrets (`DATABASE_URL`) only from environment / gitignored `.env`; SSL (`sslmode=require`) enforced for Neon.
@@ -85,4 +106,4 @@ All runs queried Neon Postgres (`84` documents, `26,086` chunks, `146.41 MB`, `f
 
 ## Status
 
-Step 1 complete (ingest, baseline evaluation, own-filing tune evaluation, page health audit, hash-locked deps, and CI; no LLM answers or UI yet). See [PROJECT_LOG.md](PROJECT_LOG.md).
+Version 1 complete (Step 1 retrieval/eval + cited verified answers, refusal gates, and default model order `gemini-3.1-flash-lite` → `gemini-4-hydrogen`). Feature 2 (local reranker + retrieval ablations) next. See [PROJECT_LOG.md](PROJECT_LOG.md).

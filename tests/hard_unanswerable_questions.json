@@ -1,0 +1,72 @@
+[
+  {
+    "id": "hard_unans_01",
+    "category": "unreported_plant_metric",
+    "doc_name": "AMCOR_2023_10K",
+    "question": "According to Amcor's FY2023 10-K, what was the average net sales per individual manufacturing plant in Brazil?",
+    "absence_check_terms": ["per plant", "per manufacturing plant", "plant in brazil", "brazil plants"]
+  },
+  {
+    "id": "hard_unans_02",
+    "category": "unreported_unit_shipment",
+    "doc_name": "AMD_2022_10K",
+    "question": "In AMD's FY2022 10-K, how many Ryzen 7000 desktop CPU units were shipped through retail channels in Q4 2022?",
+    "absence_check_terms": ["ryzen 7000", "units shipped", "desktop cpu", "unit shipment"]
+  },
+  {
+    "id": "hard_unans_03",
+    "category": "unreported_unit_economics",
+    "doc_name": "BLOCK_2020_10K",
+    "question": "What was Cash App's monthly customer acquisition cost (CAC) broken down by U.S. state in Block's 2020 10-K?",
+    "absence_check_terms": ["customer acquisition cost", "cac", "by state", "monthly customer acquisition"]
+  },
+  {
+    "id": "hard_unans_04",
+    "category": "unreported_site_cost",
+    "doc_name": "BOEING_2022_10K",
+    "question": "How much overtime payroll expense did Boeing pay specifically to assembly workers at its Everett, Washington facility in 2022?",
+    "absence_check_terms": ["overtime payroll", "overtime expense", "everett overtime", "overtime pay"]
+  },
+  {
+    "id": "hard_unans_05",
+    "category": "unreported_daily_volume",
+    "doc_name": "CVSHEALTH_2022_10K",
+    "question": "According to CVS Health's 2022 10-K, how many retail prescriptions were dispensed specifically on Mondays during Q4 2022?",
+    "absence_check_terms": ["monday", "mondays", "day of week", "by weekday"]
+  },
+  {
+    "id": "hard_unans_06",
+    "category": "unreported_branch_metric",
+    "doc_name": "JPMORGAN_2022_10K",
+    "question": "What was the average customer wait time in minutes at Chase retail branches in California during 2022 per JPMorgan's 2022 10-K?",
+    "absence_check_terms": ["wait time", "queue time", "minutes per customer", "branch wait"]
+  },
+  {
+    "id": "hard_unans_07",
+    "category": "unreported_denomination_split",
+    "doc_name": "MGMRESORTS_2022_10K",
+    "question": "In MGM Resorts' 2022 10-K, what exact revenue came from penny slot machines compared to quarter slot machines in Las Vegas?",
+    "absence_check_terms": ["penny slot", "quarter slot", "slot denomination", "by denomination"]
+  },
+  {
+    "id": "hard_unans_08",
+    "category": "unreported_app_cohort",
+    "doc_name": "NIKE_2023_10K",
+    "question": "What was the customer lifetime value (LTV) for Nike SNKRS app users in Japan during fiscal 2023 per Nike's 2023 10-K?",
+    "absence_check_terms": ["lifetime value", "ltv", "snkrs app users", "snkrs japan"]
+  },
+  {
+    "id": "hard_unans_09",
+    "category": "unreported_infra_utilization",
+    "doc_name": "MICROSOFT_2023_10K",
+    "question": "According to Microsoft's FY2023 10-K, what was the average Azure GPU utilization percentage by individual datacenter building?",
+    "absence_check_terms": ["gpu utilization", "utilization percentage", "datacenter building", "per datacenter"]
+  },
+  {
+    "id": "hard_unans_10",
+    "category": "unreported_product_margin",
+    "doc_name": "COSTCO_2021_10K",
+    "question": "What was Costco's exact gross margin in dollars per rotisserie chicken sold in fiscal 2021 according to its 2021 10-K?",
+    "absence_check_terms": ["rotisserie", "chicken margin", "per chicken", "chicken gross"]
+  }
+]

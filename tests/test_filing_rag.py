@@ -10,6 +10,14 @@ from unittest.mock import patch
 
 import pytest
 
+from filing_rag.ablations import (
+    EXACT_VECTOR_DOCS_SQL,
+    KEYWORD_OR_DOCS_SQL,
+    BM25PageIndex,
+    infer_target_docs_from_question,
+    percentile_ms,
+    weighted_reciprocal_rank_fusion,
+)
 from filing_rag.answers import (
     AnswerValidationError,
     Citation,
@@ -73,6 +81,11 @@ from filing_rag.pdf_chunker import (
     chunk_page_tokens,
     parse_pdf_pages,
     verify_evidence_page_alignment,
+)
+from filing_rag.rerank import (
+    LocalReranker,
+    build_chunk_windows,
+    rerank_pages_with_scorer,
 )
 from filing_rag.retrievers import (
     EXACT_VECTOR_DOC_SQL,
@@ -748,21 +761,33 @@ def test_answer_payload_has_no_tools_and_fallback_logging_works() -> None:
         calls.append(req.full_url)
         assert fake_key not in req.full_url
         assert req.get_header("X-goog-api-key") == fake_key
-        if "gemini-helium" in req.full_url:
+        if "gemini-3.1-flash-lite" in req.full_url:
             return 503, b"service unavailable"
-        if "gemini-4-hydrogen" in req.full_url:
-            raise LLMAPIError("Timeout", is_timeout=True)
         return 200, ok_body
 
     client = GeminiAnswerClient(fake_key, transport=_transport)
+    assert client.models == ("gemini-3.1-flash-lite", "gemini-4-hydrogen")
     res = client.answer("What was fiscal 2023 revenue?", pages)
     assert res.refused is False
-    assert res.model_used == "gemini-3.1-flash-lite"
+    assert res.model_used == "gemini-4-hydrogen"
     assert res.fallback_used is True
-    assert len(res.fallback_events) == 2
+    assert len(res.fallback_events) == 1
+    assert res.fallback_events[0].from_model == "gemini-3.1-flash-lite"
+    assert res.fallback_events[0].to_model == "gemini-4-hydrogen"
     assert res.fallback_events[0].reason == "http_503"
-    assert res.fallback_events[1].reason == "timeout"
     assert res.all_citations_verified is True
+
+    # Timeout fallback works across configured order too
+    def _timeout_transport(req: Any, timeout: int) -> tuple[int, bytes]:
+        if "gemini-3.1-flash-lite" in req.full_url:
+            raise LLMAPIError("Timeout", is_timeout=True)
+        return 200, ok_body
+
+    res_to = GeminiAnswerClient(fake_key, transport=_timeout_transport).answer(
+        "What was fiscal 2023 revenue?", pages
+    )
+    assert res_to.model_used == "gemini-4-hydrogen"
+    assert res_to.fallback_events[0].reason == "timeout"
     meta = res.to_metadata_dict(include_answer_text=False)
     assert "answer" not in meta
     assert fake_key not in json.dumps(meta)
@@ -888,3 +913,146 @@ def test_answer_correctness_scorer_and_compare_cli_blocks_test_split(
 
     assert cli_main(["compare-models", "--split", "test"]) == 2
     assert "non-tune" in capsys.readouterr().out
+
+
+def test_reranker_windows_long_chunks_without_silent_512_truncation() -> None:
+    class _WordPairTokenizer:
+        _re = re.compile(r"\S+")
+
+        def encode_offsets(self, text: str) -> list[tuple[int, int]]:
+            return [(m.start(), m.end()) for m in self._re.finditer(text)]
+
+        def count_query_tokens(self, query: str) -> int:
+            return len(self.encode_offsets(query))
+
+        def special_pair_tokens(self) -> int:
+            return 3
+
+        def count_pair_tokens(self, query: str, text: str) -> int:
+            return self.count_query_tokens(query) + len(self.encode_offsets(text)) + 3
+
+    tok = _WordPairTokenizer()
+    query = "what was deferred tax asset"
+    # 700-word chunk with decisive answer phrase ONLY after token 680 (well past 512!)
+    long_tail_chunk = " ".join(
+        [f"filler{i}" for i in range(685)] + ["deferred", "tax", "asset", "999"]
+    )
+    unrelated_chunk = " ".join([f"other{i}" for i in range(80)])
+
+    windows = build_chunk_windows(
+        query, long_tail_chunk, tok, max_seq_length=512, window_overlap_tokens=64
+    )
+    assert len(windows) >= 2
+    assert all(tok_cnt <= 512 for _, tok_cnt in windows)
+    assert any("deferred tax asset 999" in w for w, _ in windows)
+
+    # Query exceeding budget must fail explicitly rather than truncate
+    with pytest.raises(ValueError, match="no token budget"):
+        build_chunk_windows(" ".join(["q"] * 520), "short text", tok, max_seq_length=512)
+
+    candidates = [PageHit("D1", 1, 0.9, 1), PageHit("D1", 2, 0.8, 2)]
+    chunks_by_page = {
+        ("D1", 1): [unrelated_chunk],
+        ("D1", 2): [long_tail_chunk],
+    }
+
+    def _scorer(pairs: list[tuple[str, str]]) -> list[float]:
+        return [10.0 if "deferred tax asset 999" in passage else 0.1 for _, passage in pairs]
+
+    reranked, stats = rerank_pages_with_scorer(
+        query,
+        candidates,
+        chunks_by_page,
+        tok,
+        _scorer,
+        max_seq_length=512,
+        window_overlap_tokens=64,
+        top_k=2,
+    )
+    assert (reranked[0].doc_name, reranked[0].page_num) == ("D1", 2)
+    assert stats["chunks_split"] == 1
+    assert stats["max_pair_tokens"] <= 512
+    assert stats["pairs_scored"] >= 3
+
+    # Verify pinned SHA, safetensors, and trust_remote_code=False passed to transformers
+    with pytest.raises(ValueError, match="40-char"):
+        LocalReranker(revision="main")
+    calls: dict[str, Any] = {}
+
+    class _FakeAutoTok:
+        @staticmethod
+        def from_pretrained(name: str, **kwargs: Any) -> object:
+            calls["tok"] = (name, kwargs)
+            return object()
+
+    class _FakeAutoModel:
+        @staticmethod
+        def from_pretrained(name: str, **kwargs: Any) -> Any:
+            calls["model"] = (name, kwargs)
+
+            class _M:
+                def eval(self) -> None:
+                    return None
+
+            return _M()
+
+    import sys
+    import types
+
+    fake_tf = types.ModuleType("transformers")
+    fake_tf.AutoTokenizer = _FakeAutoTok  # type: ignore[attr-defined]
+    fake_tf.AutoModelForSequenceClassification = _FakeAutoModel  # type: ignore[attr-defined]
+    with patch.dict(sys.modules, {"transformers": fake_tf}):
+        rr = LocalReranker()
+        rr._ensure_loaded()
+    assert calls["tok"][1]["trust_remote_code"] is False
+    assert calls["model"][1]["trust_remote_code"] is False
+    assert calls["model"][1]["use_safetensors"] is True
+    assert len(calls["model"][1]["revision"]) == 40
+
+
+def test_bm25_question_filter_weighted_rrf_and_percentile() -> None:
+    idx = BM25PageIndex(
+        [
+            ("AMD_2022_10K", 1, "million year revenue million year fiscal report"),
+            ("AMD_2022_10K", 2, "goodwill impairment charge million"),
+            ("NIKE_2023_10K", 1, "goodwill impairment footwear brand"),
+        ]
+    )
+    hits = idx.search("goodwill impairment", top_k=5)
+    assert hits[0].doc_name in ("AMD_2022_10K", "NIKE_2023_10K")
+    filtered = idx.search("goodwill impairment", top_k=5, doc_names=frozenset({"AMD_2022_10K"}))
+    assert len(filtered) == 1 and filtered[0].doc_name == "AMD_2022_10K"
+
+    docs = [
+        "AMD_2021_10K",
+        "AMD_2022_10K",
+        "JPMORGAN_2022Q2_10Q",
+        "JPMORGAN_2022_10K",
+        "3M_2022_10K",
+    ]
+    inferred, meta = infer_target_docs_from_question(
+        "What was JPMorgan's Q2 2022 10-Q revenue?", docs
+    )
+    assert inferred == frozenset({"JPMORGAN_2022Q2_10Q"})
+    assert meta["fallback_all"] is False
+    inferred_none, meta_none = infer_target_docs_from_question(
+        "What was unknowncorp revenue?", docs
+    )
+    assert inferred_none is None and meta_none["fallback_all"] is True
+
+    # Weighted RRF gives vec rank-1 (weight=3) priority over lex rank-1 (weight=1)
+    fused = weighted_reciprocal_rank_fusion(
+        [[PageHit("A", 1, 0.9, 1)], [PageHit("B", 2, 0.8, 1)]],
+        [3.0, 1.0],
+        k=60,
+        top_k=2,
+    )
+    assert (fused[0].doc_name, fused[0].page_num) == ("A", 1)
+    assert fused[0].score == pytest.approx(3.0 / 61.0)
+    with pytest.raises(ValueError, match="non-negative"):
+        weighted_reciprocal_rank_fusion([[PageHit("A", 1, 0.9, 1)]], [-1.0])
+
+    assert percentile_ms([10, 20, 30, 40, 50, 60, 70, 80, 90, 100], 95) == 100.0
+    assert "%(doc_names)s" in KEYWORD_OR_DOCS_SQL
+    assert "%(doc_names)s" in EXACT_VECTOR_DOCS_SQL

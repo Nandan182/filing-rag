@@ -1,6 +1,6 @@
-# Gemini Small-Sample Model Comparison (Tuning Split Only)
+# Gemini Small-Sample, Own-Filing, Automatically Scored Comparison
 
-Small-sample comparison: `18` stratified tuning questions (`2` per company, `9` companies, `own_filing` top-5; `11/18` have all gold evidence pages in top-5, `7/18` do not). Identical retrieved pages and prompt per model; fallback disabled (`0` fallbacks, `0` model mismatches).
+Small-sample, own-filing, automatically scored comparison: `18` stratified tuning questions (`2` per company, `9` companies, `own_filing` top-5; `11/18` have all gold evidence pages in top-5, `7/18` do not). Identical retrieved pages and prompt per model; fallback disabled (`0` fallbacks, `0` model mismatches).
 No question text, evidence text, answer text, or secrets are stored here.
 
 | Model | Attempted | Succeeded | Correct | Citation Verified (all) | Refusals | Mean Latency | Errors (429 / 503 / Timeout / Other) |
