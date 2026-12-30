@@ -586,11 +586,16 @@ def verify_claim_against_facts(
         )
     entry = payload
     sec_val = float(entry["val"])
-    denom = max(abs(sec_val), 1e-9)
-    rel_diff = abs(claim.value - sec_val) / denom
-    is_match = rel_diff <= rel_tol or (
-        claim.unit == "USD/shares" and abs(claim.value - sec_val) <= 0.01
-    )
+    if abs(sec_val) == 0.0:
+        rel_diff = 0.0 if abs(claim.value) <= 1e-6 else float("inf")
+        is_match = abs(claim.value) <= 1e-6
+    else:
+        rel_diff = abs(claim.value - sec_val) / abs(sec_val)
+        is_match = rel_diff <= rel_tol or (
+            claim.unit == "USD/shares"
+            and abs(sec_val) >= 0.50
+            and abs(claim.value - sec_val) <= 0.005
+        )
 
     return XBRLCheckResult(
         status="match" if is_match else "mismatch",

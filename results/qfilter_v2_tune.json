@@ -8,8 +8,8 @@
   "page_at_5": 22,
   "doc_at_10": 49,
   "page_at_10": 30,
-  "mean_latency_ms": 433.85,
-  "p95_latency_ms": 612.56,
+  "mean_latency_ms": 432.04,
+  "p95_latency_ms": 775.84,
   "filter_stats": {
     "matched_questions": 47,
     "fallback_all": 3,

@@ -126,6 +126,28 @@ Tested separately without re-embedding, schema changes, or new Python packages (
 - **Scope warning:** a **`"match"`** means only that the stated number agrees with SEC XBRL Company Facts for that exact company, concept, unit, and period — **not** that the whole answer (reasoning, narrative, comparisons, or other figures) is correct.
 - **Live check ([`results/xbrl_live_check.json`](results/xbrl_live_check.json)):** `4` `match` (Microsoft FY2023 revenue/assets, Nike FY2023 revenue, AMD 53-week FY2022 `2021-12-26`–`2022-12-31` revenue), `1` `mismatch` (intentional wrong revenue), `5` `not_checkable` (wrong AMD start date `2022-01-01`, `EUR` unit mismatch, unmapped ratio `gross_margin_pct`, unknown company `spacex`, wrong Microsoft calendar period).
 
+## Citation Rules: PDF vs HTML Filings
+
+- **PDF filings (existing `84`-filing FinanceBench corpus in `documents` / `chunks`):** cite **1-based PDF page numbers** (`doc_name`, `page_num`, verbatim `quote`).
+- **HTML (iXBRL) filings (newer SEC EDGAR filings in separate `edgar_documents` / `edgar_chunks` tables):** cite **sections** (`doc_name`, `section_id`, `section_heading`, `anchor_id`, `block_index`, `char_start`–`char_end`, verbatim `quote`) — **never invented page numbers**.
+
+## Feature 3 Close-Out
+
+- **MGM live claim re-check (`0` model calls):** `financebench_id_00407` claimed `MGM Resorts International` `total_assets = $416,420,000` (`instant` `2023-06-30`). After fixing `resolve_cik()` to match exact normalized SEC legal titles (`CIK 0000789570`), SEC XBRL `Assets` (Form `10-Q`, filed `2023-08-02`) reports **`$42,905,829,000`** → **`mismatch` (`rel_diff = 0.9903`, `99.03%` off)**. The claimed figure is wrong for consolidated total assets.
+- **Tightened small-value matching:** removed loose blanket epsilons (`0.05` in `answers.py` `_numbers_match()` and `0.01` for `USD/shares` in `xbrl.py`). Now uses strict relative tolerance (`1.5%` / `1.0%`), allowing `<= 0.005` half-cent rounding only when magnitude `>= 0.50`.
+- **Full `answer` CLI live `match` (`1/5` attempts used, `gemini-3.1-flash-lite`):** Microsoft FY2023 revenue (`2022-07-01`–`2023-06-30`) returned **`"match"`** (`$211,915,000,000`, `rel_diff = 0.0`, `MICROSOFT_2023_10K` p.`95` `exact_substring`, `1.36 s`).
+
+## Feature 4: Newer SEC EDGAR HTML Filings (Isolated Tables)
+
+- Downloaded and ingested the latest `10-K` and `10-Q` HTML (iXBRL) filings for **Microsoft (`MSFT`), AMD (`AMD`), and Nike (`NKE`)** (`6` filings, `1,087` chunks, SHA-256 recorded, cached in gitignored `data/edgar_cache/`).
+- Stored in **separate** `edgar_documents` and `edgar_chunks` tables (no `page_num` column). Original `84`-filing tables are untouched (`documents = 84`, `chunks = 26,086`). Actual Neon DB size: **`153.59 MB`** (`+7.18 MB`, `21.9%` of the `700 MB` stop guard).
+- **Untrusted HTML safety:** drops `<script>`, `<style>`, `<noscript>`, `<template>`, `<svg>`, `<iframe>`, `<object>`, `<embed>`, `<head>`, iXBRL `<ix:header>`/`<ix:hidden>`, `hidden`/`aria-hidden`/`display:none`/`visibility:hidden`/`opacity:0`/`font-size:0` elements, and comments; strips hidden Unicode chars; flags injection-like text by rule ID only (`0` flagged across the `6` filings); enforces `30 MB` size cap and `60 s` parse-time limit. Every section quote is verified against its cited section; zero verified citations forces refusal.
+- **Heading spot-check ([`results/edgar_ingest_report.json`](results/edgar_ingest_report.json)):**
+  - `NKE_20260531_10K_EDGAR` (`23` sections), `NKE_20260831_10Q_EDGAR` (`11` sections): parsed cleanly.
+  - `AMD_20251227_10K_EDGAR` (`24` sections): mostly clean (`1` stray `item_6` = `981` chars before `PART I`).
+  - `AMD_20260926_10Q_EDGAR` (`5` sections): **parsed poorly** — `Part I` Items `1–4` headings were missed (`101 KB` merged under a stray `item_5`).
+  - `MSFT_20260630_10K_EDGAR` (`137` sections, `30` `< 150` chars) and `MSFT_20260930_10Q_EDGAR` (`75` sections, `13` `< 150` chars): **parsed poorly** — non-link TOC rows and repeated running `Item` headers over-split sections (`p4_item_15_7`, `p2_item_6_2`).
+
 ## Security Controls & CI
 
 - Secrets (`DATABASE_URL`) only from environment / gitignored `.env`; SSL (`sslmode=require`) enforced for Neon.
@@ -141,4 +163,4 @@ Tested separately without re-embedding, schema changes, or new Python packages (
 
 ## Status
 
-Version 1 complete (`gemini-3.1-flash-lite` → `gemini-4-hydrogen`, question-only filing filter wired into `answer`, `rerank.py` off by default). Feature 3 (SEC XBRL verifier) complete. Features 4–5 pending approval. See [PROJECT_LOG.md](PROJECT_LOG.md).
+Features 1–4 implemented (`documents=84`, `chunks=26,086` untouched; `edgar_documents=6`, `edgar_chunks=1,087`, `153.59 MB`). MSFT/AMD 10-Q HTML heading-splitter refinements and Feature 5 (year-to-year risk comparison) pending approval. See [PROJECT_LOG.md](PROJECT_LOG.md).

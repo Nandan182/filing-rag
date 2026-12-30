@@ -48,6 +48,17 @@ from filing_rag.db import (
     upsert_document_and_chunks,
 )
 from filing_rag.downloader import download_financebench, verify_manifest
+from filing_rag.edgar import (
+    MAX_HTML_PARSE_SECONDS,
+    TARGET_EDGAR_COMPANIES,
+    SECSubmissionsClient,
+    answer_edgar_sections,
+    chunk_section_tokens,
+    init_edgar_schema,
+    parse_edgar_html,
+    search_edgar_sections,
+    upsert_edgar_document_and_chunks,
+)
 from filing_rag.embeddings import LocalEmbedder
 from filing_rag.evaluate import evaluate_retriever_detailed, render_results_table_md
 from filing_rag.pdf_chunker import (
@@ -875,6 +886,196 @@ def _cmd_verify_xbrl(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_edgar_ingest(args: argparse.Namespace) -> int:
+    """Download, audit headings, embed, and ingest latest 10-K/10-Q HTML into separate tables."""
+    try:
+        cfg = Config.from_env(require_db=True)
+        sub_client = SECSubmissionsClient(cfg.sec_user_agent, cfg.data_dir / "edgar_cache")
+        xbrl_client = SECCompanyFactsClient(cfg.sec_user_agent, cfg.data_dir / "sec_cache")
+    except ConfigError as exc:
+        print(f"Cannot run edgar-ingest: {exc}")
+        return 2
+
+    filings = []
+    for comp, ticker in TARGET_EDGAR_COMPANIES:
+        cik = xbrl_client.resolve_cik(ticker)
+        if not cik:
+            raise RuntimeError(f"Could not resolve CIK for {ticker}.")
+        found = sub_client.fetch_latest_filings(comp, ticker, cik, forms=("10-K", "10-Q"))
+        filings.extend(found)
+        print(f"Fetched {len(found)} filing(s) for {ticker} ({cik}).", flush=True)
+
+    embedder = LocalEmbedder(
+        cfg.embedding_model,
+        revision=cfg.embedding_revision,
+        expected_dim=cfg.embedding_dim,
+        max_model_tokens=cfg.max_model_tokens,
+    )
+    tok = embedder.tokenizer
+
+    conn = connect_postgres(cfg.database_url, ensure_vector_extension=True)
+    try:
+        init_edgar_schema(conn, embedding_dim=cfg.embedding_dim)
+    finally:
+        conn.close()
+
+    heading_report: list[dict[str, Any]] = []
+    total_chunks = 0
+    for filing in filings:
+        raw_html = filing.local_path.read_bytes()
+        parsed = parse_edgar_html(
+            filing.doc_name,
+            raw_html,
+            max_parse_seconds=args.max_parse_seconds,
+        )
+        all_chunks = []
+        chunk_counts: dict[str, int] = {}
+        for sec in parsed.sections:
+            sec_chunks = chunk_section_tokens(
+                sec,
+                tok,
+                max_content_tokens=cfg.chunk_content_tokens,
+                overlap_tokens=cfg.chunk_overlap_tokens,
+                max_model_tokens=cfg.max_model_tokens,
+            )
+            chunk_counts[sec.section_id] = len(sec_chunks)
+            all_chunks.extend(sec_chunks)
+
+        texts = [c.text for c in all_chunks]
+        vectors: list[list[float]] = []
+        if texts:
+            model = embedder._ensure_loaded()
+            arr = model.encode(  # type: ignore[attr-defined]
+                texts,
+                batch_size=args.batch_size,
+                normalize_embeddings=True,
+                show_progress_bar=False,
+            )
+            vectors = [[float(x) for x in row] for row in arr]
+
+        conn = connect_postgres(cfg.database_url)
+        try:
+            inserted = upsert_edgar_document_and_chunks(
+                conn,
+                filing,
+                parsed,
+                all_chunks,
+                vectors,
+                expected_dim=cfg.embedding_dim,
+            )
+            db_bytes = check_storage_under_limit(conn)
+        finally:
+            conn.close()
+        total_chunks += inserted
+
+        heading_report.append(
+            {
+                "doc_name": filing.doc_name,
+                "ticker": filing.ticker,
+                "form": filing.form,
+                "filing_date": filing.filing_date,
+                "report_date": filing.report_date,
+                "sha256": filing.sha256,
+                "size_bytes": filing.size_bytes,
+                "status": parsed.status,
+                "error": parsed.error,
+                "hidden_chars_removed": parsed.hidden_chars_removed,
+                "ignored_hidden_blocks": parsed.ignored_hidden_blocks,
+                "flagged_sections": [
+                    {"section_id": sid, "rules": list(rules)}
+                    for sid, rules in parsed.flagged_sections
+                ],
+                "section_count": len(parsed.sections),
+                "chunk_count": inserted,
+                "sections": [
+                    {
+                        "section_id": s.section_id,
+                        "section_heading": s.section_heading,
+                        "anchor_id": s.anchor_id,
+                        "block_index": s.block_index,
+                        "char_count": len(s.text),
+                        "chunk_count": chunk_counts.get(s.section_id, 0),
+                    }
+                    for s in parsed.sections
+                ],
+            }
+        )
+        print(
+            f"Ingested {filing.doc_name}: status={parsed.status} "
+            f"sections={len(parsed.sections)} chunks={inserted} db_mb={db_bytes / (1024 * 1024):.2f}",
+            flush=True,
+        )
+
+    conn = connect_postgres(cfg.database_url)
+    try:
+        db_bytes = check_storage_under_limit(conn)
+        orig_counts = get_corpus_counts(conn)
+        with conn.cursor() as cur:
+            cur.execute("SELECT COUNT(*) FROM edgar_documents")
+            ed_docs = int(cur.fetchone()[0])
+            cur.execute("SELECT COUNT(*) FROM edgar_chunks")
+            ed_chunks = int(cur.fetchone()[0])
+    finally:
+        conn.close()
+
+    summary = {
+        "status": "ok",
+        "edgar_documents": ed_docs,
+        "edgar_chunks": ed_chunks,
+        "chunks_ingested_this_run": total_chunks,
+        "original_corpus_counts": orig_counts,
+        "db_size_mb": round(db_bytes / (1024 * 1024), 2),
+        "filings": heading_report,
+    }
+    if args.report_output is not None:
+        args.report_output.parent.mkdir(parents=True, exist_ok=True)
+        args.report_output.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({k: v for k, v in summary.items() if k != "filings"}, indent=2))
+    return 0
+
+
+def _cmd_edgar_answer(args: argparse.Namespace) -> int:
+    """Answer from newer SEC HTML filings using section citations (never page numbers)."""
+    try:
+        cfg = Config.from_env(require_db=True, require_gemini=True)
+        models = validate_model_order(args.models.split(",")) if args.models else cfg.gemini_models
+    except ConfigError as exc:
+        print(f"Cannot run edgar-answer: {exc}")
+        return 2
+
+    embedder = LocalEmbedder(
+        cfg.embedding_model,
+        revision=cfg.embedding_revision,
+        expected_dim=cfg.embedding_dim,
+        max_model_tokens=cfg.max_model_tokens,
+    )
+    q_vec = embedder.embed_query(args.question)
+    conn = connect_postgres(cfg.database_url)
+    try:
+        check_storage_under_limit(conn)
+        found = search_edgar_sections(
+            conn, q_vec, ticker=args.ticker, form=args.form, top_k=args.top_sections
+        )
+    finally:
+        conn.close()
+
+    sections = [s for s, _ in found]
+    top_sim = max((sc for _, sc in found), default=0.0)
+    res = answer_edgar_sections(
+        args.question,
+        sections,
+        cfg.gemini_api_key,
+        models=models,
+        timeout_seconds=args.timeout_seconds or cfg.gemini_timeout_seconds,
+        top_similarity=top_sim,
+        min_vector_similarity=args.min_similarity
+        if args.min_similarity is not None
+        else cfg.min_vector_similarity,
+    )
+    print(json.dumps(res, indent=2))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="filing-rag Step 1 CLI (no LLM answers or UI).")
     sub = p.add_subparsers(dest="command", required=True)
@@ -963,6 +1164,22 @@ def build_parser() -> argparse.ArgumentParser:
     xb.add_argument("--rel-tol", type=float, default=0.01)
     xb.add_argument("--refresh", action="store_true")
     xb.set_defaults(func=_cmd_verify_xbrl)
+
+    ei = sub.add_parser("edgar-ingest", help="Fetch and ingest latest MSFT/AMD/NKE 10-K/10-Q HTML.")
+    ei.add_argument("--batch-size", type=int, default=16)
+    ei.add_argument("--max-parse-seconds", type=float, default=MAX_HTML_PARSE_SECONDS)
+    ei.add_argument("--report-output", type=Path, default=Path("results/edgar_ingest_report.json"))
+    ei.set_defaults(func=_cmd_edgar_ingest)
+
+    ea = sub.add_parser("edgar-answer", help="Answer from EDGAR HTML filings citing sections.")
+    ea.add_argument("--question", required=True)
+    ea.add_argument("--ticker", default=None)
+    ea.add_argument("--form", choices=("10-K", "10-Q"), default=None)
+    ea.add_argument("--top-sections", type=int, default=4)
+    ea.add_argument("--models", default=None)
+    ea.add_argument("--timeout-seconds", type=int, default=None)
+    ea.add_argument("--min-similarity", type=float, default=None)
+    ea.set_defaults(func=_cmd_edgar_answer)
     return p
 
 

@@ -185,3 +185,21 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
 
 ### Pending
 - Awaiting user approval on Feature 4 design decisions (HTML citation format and corpus isolation approach) before writing any Feature 4 code or downloading filings.
+
+## 2026-12-30 — Feature 3 Close-Out & Feature 4 (EDGAR HTML Filings, Separate Tables)
+
+### Done
+- **Feature 3 close-out:**
+  - Re-checked MGM claim (`financebench_id_00407`, `$416,420,000`, `total_assets`, `instant` `2023-06-30`) with `0` model calls: SEC XBRL `Assets` (`CIK 0000789570`, `10-Q` filed `2023-08-02`) = **`$42,905,829,000`** → **`mismatch` (`rel_diff = 0.9903`)**. Claimed figure was wrong for consolidated total assets.
+  - Tightened `_numbers_match()` in `answers.py` and `verify_claim_against_facts()` in `xbrl.py`: removed loose `0.05` / `0.01` absolute epsilons; enforced strict relative tolerance (`1.5%` / `1.0%`), allowing `<= 0.005` rounding only when magnitude `>= 0.50`. Added failing unit tests for tiny EPS and ratios.
+  - Ran full `answer` CLI on Microsoft FY2023 revenue (`1/5` calls used, `gemini-3.1-flash-lite`): `question_filter -> ["MICROSOFT_2023_10K"]`, p.`95` `exact_substring` verified, XBRL **`status: "match"`** (`$211,915,000,000`, `rel_diff = 0.0`, `1.36 s`).
+- **Feature 4 (`src/filing_rag/edgar.py`, `edgar-ingest`, `edgar-answer`, zero new packages):**
+  - Separate `edgar_documents` and `edgar_chunks` tables (no `page_num` column; cites `section_id`, `section_heading`, `anchor_id`, `block_index`, `char_start`, `char_end`, verbatim `quote`).
+  - Untrusted HTML parser ignores scripts/styles/iXBRL `<ix:header>`/`<ix:hidden>`, CSS/ARIA hidden elements, and comments; strips hidden Unicode chars; flags injection-like text by rule ID only; enforces `30 MB` size cap and `60 s` parse-time limit; records SHA-256 hashes; verifies section quotes (zero verified → refusal).
+  - Downloaded and ingested latest `10-K`/`10-Q` HTML filings for `MSFT`, `AMD`, `NKE` (`6` docs, `1,087` chunks, `0` flagged sections, `3–5` hidden blocks ignored/filing, DB `146.41 → 153.59 MB`, `+7.18 MB`). Original `documents = 84`, `chunks = 26,086` untouched.
+  - Spot-checked headings across all `6` filings (`results/edgar_ingest_report.json`): Nike `10-K` (`23`) and `10-Q` (`11`) clean; AMD `10-K` (`24`) mostly clean (`1` stray `item_6`); AMD `10-Q` (`5`) missed `Part I` Items `1–4`; MSFT `10-K` (`137`, `30` `< 150` chars) and `10-Q` (`75`, `13` `< 150` chars) over-split on non-link TOC rows and running `Item` headers.
+  - Updated `README.md` (`PDF filings cite pages; HTML filings cite sections`).
+  - Added unit/failure tests (`26` total passing with `pgvector` blocked).
+
+### Pending
+- Awaiting user OK on fixing the MSFT/AMD 10-Q HTML heading splitter (before re-ingesting `edgar_chunks`) and starting Feature 5 (year-to-year risk comparison).

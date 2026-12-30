@@ -952,12 +952,18 @@ def _extract_scaled_numbers(text: str) -> list[tuple[float, bool]]:
     return results
 
 
-def _numbers_match(pred: float, gold: float, *, rel_tol: float = 0.02) -> bool:
-    # Accept exact-magnitude match or common FinanceBench scale equivalence (e.g. $1,234 vs $1.234B).
+def _numbers_match(pred: float, gold: float, *, rel_tol: float = 0.015) -> bool:
+    """Compare numbers with strict relative tolerance (no loose blanket epsilon for small values)."""
+    if abs(gold) == 0.0:
+        return abs(pred) <= 1e-6
+    denom = abs(gold)
+    # Accept exact-magnitude match or standard scale equivalence (e.g. $1,234M vs $1.234B).
     for scale in (1.0, 1e3, 1e6, 1e9, 1e-3, 1e-6, 1e-9):
         scaled = pred * scale
-        denom = max(abs(gold), 1e-9)
-        if abs(scaled - gold) / denom <= rel_tol or abs(scaled - gold) <= 0.05:
+        if abs(scaled - gold) / denom <= rel_tol:
+            return True
+        # Allow half-cent display rounding only when magnitude is >= 0.50 (never tiny ratios/EPS).
+        if denom >= 0.50 and abs(scaled - gold) <= 0.005:
             return True
     return False
 
