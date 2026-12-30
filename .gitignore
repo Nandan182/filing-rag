@@ -28,9 +28,8 @@ data/
 *.sqlite
 *.sqlite3
 
-# Local threat model / reports
+# Local threat model / build artifacts (results/ is tracked: IDs, page numbers, and scores only)
 threat-model/
-results/
 *.egg-info/
 dist/
 build/
