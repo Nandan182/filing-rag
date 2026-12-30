@@ -1,0 +1,60 @@
+{
+  "split": "tune",
+  "scope": "own_filing",
+  "sample_count": 18,
+  "top_pages": 5,
+  "min_vector_similarity": 0.5,
+  "models": [
+    {
+      "model": "gemini-helium",
+      "attempted": 18,
+      "succeeded": 10,
+      "answered_count": 8,
+      "refusal_count": 2,
+      "correct_count": 4,
+      "correct_rate": 0.2222,
+      "all_citations_verified_count": 8,
+      "mean_latency_ms": 45956.89,
+      "errors": {
+        "http_429": 0,
+        "http_503": 4,
+        "timeout": 3,
+        "other": 1
+      }
+    },
+    {
+      "model": "gemini-4-hydrogen",
+      "attempted": 18,
+      "succeeded": 10,
+      "answered_count": 7,
+      "refusal_count": 3,
+      "correct_count": 6,
+      "correct_rate": 0.3333,
+      "all_citations_verified_count": 7,
+      "mean_latency_ms": 59572.17,
+      "errors": {
+        "http_429": 0,
+        "http_503": 3,
+        "timeout": 5,
+        "other": 0
+      }
+    },
+    {
+      "model": "gemini-3.1-flash-lite",
+      "attempted": 18,
+      "succeeded": 18,
+      "answered_count": 15,
+      "refusal_count": 3,
+      "correct_count": 8,
+      "correct_rate": 0.4444,
+      "all_citations_verified_count": 15,
+      "mean_latency_ms": 1966.53,
+      "errors": {
+        "http_429": 0,
+        "http_503": 0,
+        "timeout": 0,
+        "other": 0
+      }
+    }
+  ]
+}

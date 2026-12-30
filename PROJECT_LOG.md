@@ -117,5 +117,20 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
 - Updated `config.py`, `dataset.py` (in-memory `answer` field only, never logged/committed), and `cli.py` (`answer` and resumable `compare-models` subcommands; blocks non-`tune` splits).
 - Added unit and failure-case tests (`19` total passing, including with `pgvector` blocked).
 
-### Pending
-- Awaiting user OK on live Gemini comparison plan: `50` calls/model (`150` total) exceeds the `~20 RPD` free-tier limit on `gemini-helium` and `gemini-4-hydrogen` (requires either a smaller shared sample such as `18` tuning questions in 1 day or a resumable 3-day run for all `50`). No generation calls made yet.
+## 2026-12-30 — Small-Sample 3-Model Comparison & Unanswerable Refusal Eval
+
+### Done
+- Selected deterministic `18`-question stratified tune sample (`results/sample_18_tune_ids.json`, `2` per company across all `9` tuning companies, `seed=42`, `own_filing` top-5): **`11/18`** had all gold evidence pages in top-5, **`7/18`** did not.
+- Ran **small-sample comparison** (`allow_fallback=False`, identical retrieved pages/prompt, checkpointed after every call in `results/model_compare_ckpt.json`, `0` fallbacks, `0` model mismatches):
+  - `gemini-helium` (`18` attempted): `10` ok, **`8` err** (`4` HTTP `503`, `3` timeouts, `1` `AnswerValidationError`), `4/18` correct (`22.2%`), `8/8` citations verified, `2` model refusals (`0` citation-check downgrades), `45,957 ms` mean / `45,206 ms` median. Head-to-head vs `flash-lite` on `10` shared ok: **`4 vs 5`** (`gold_present(6)`: **`4 vs 4`**).
+  - `gemini-4-hydrogen` (`18` attempted): `10` ok, **`8` err** (`3` HTTP `503`, `5` timeouts), `6/18` correct (`33.3%`), `7/7` citations verified, `3` model refusals (`0` citation-check downgrades), `59,572 ms` mean / `75,716 ms` median. Head-to-head vs `flash-lite` on `10` shared ok: **`6 vs 4`** (`gold_present(6)`: **`5 vs 3`**).
+  - `gemini-3.1-flash-lite` (`18` attempted): **`18` ok, `0` err**, **`8/18` correct (`44.4%`)**, **`15/15` citations verified**, `3` model refusals (`0` citation-check downgrades), **`1,967 ms` mean / `1,704 ms` median**.
+- Added `10` original synthetic unanswerable questions (`tests/unanswerable_questions.json`) and evaluated refusal breakdown separately (`results/refusal_eval.json`, `min_vector_similarity=0.50`; `9` passing questions tested on `gemini-3.1-flash-lite` only so `helium`/`hydrogen` stay at `18/20 RPD`):
+  - `similarity_threshold`: **`1/10`** (`unans_01`, `0.4651`)
+  - `model`: **`9/10`** (`unans_02`–`unans_10`, `1.0–3.3 s`, `0` errors)
+  - `citation_check`: **`0/10`**
+  - `not_refused`: **`0/10`**
+- Note: `gemini-helium` and `gemini-4-hydrogen` were NOT called on the unanswerable suite yet (already at `18/20 RPD`). First unanswerable LLM run hit an idle Neon SSL drop during model load; fixed script to pre-embed before opening short-lived Neon connections and resumed from checkpoint without repeating finished calls.
+
+### Pending Approval
+- Awaiting user approval on chosen default model order (`gemini-3.1-flash-lite` recommended primary due to `100%` reliability, `1.7 s` median, `500 RPD` vs `44.4%` error rate / `45–76 s` median / `20 RPD` on `helium` and `hydrogen`; optional alternative `gemini-4-hydrogen` → `gemini-3.1-flash-lite`) before updating `DEFAULT_GEMINI_MODELS` and starting Feature 2 (local reranker).

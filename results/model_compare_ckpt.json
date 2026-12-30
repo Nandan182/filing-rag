@@ -1,0 +1,3152 @@
+{
+  "gemini-helium": {
+    "financebench_id_00206": {
+      "financebench_id": "financebench_id_00206",
+      "scope": "own_filing",
+      "model_used": "gemini-helium",
+      "refused": false,
+      "refusal_reason": "",
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "all_citations_verified": false,
+      "latency_ms": 76277.12,
+      "error_type": "AnswerValidationError",
+      "error_status_code": null,
+      "is_timeout": false,
+      "correctness": {
+        "correct": false,
+        "method": "error",
+        "score": 0.0
+      }
+    },
+    "financebench_id_00407": {
+      "refused": false,
+      "refusal_reason": "",
+      "model_used": "gemini-helium",
+      "attempted_models": [
+        "gemini-helium"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 8,
+      "verified_citation_count": 8,
+      "all_citations_verified": true,
+      "citations": [
+        {
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page_num": 1,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page_num": 11,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page_num": 11,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page_num": 11,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page_num": 11,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page_num": 11,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page_num": 11,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page_num": 11,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        }
+      ],
+      "flagged_context_pages": [],
+      "latency_ms": 66460.75,
+      "usage": {
+        "prompt_tokens": 6447,
+        "output_tokens": 733,
+        "thought_tokens": 2053,
+        "total_tokens": 9233
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_00407",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page_num": 11,
+          "score": 0.6956
+        },
+        {
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page_num": 18,
+          "score": 0.6629
+        },
+        {
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page_num": 1,
+          "score": 0.6483
+        },
+        {
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page_num": 37,
+          "score": 0.6441
+        },
+        {
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page_num": 35,
+          "score": 0.6391
+        }
+      ],
+      "correctness": {
+        "correct": false,
+        "method": "numeric",
+        "score": 0.0
+      }
+    },
+    "financebench_id_00494": {
+      "refused": false,
+      "refusal_reason": "",
+      "model_used": "gemini-helium",
+      "attempted_models": [
+        "gemini-helium"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 4,
+      "verified_citation_count": 4,
+      "all_citations_verified": true,
+      "citations": [
+        {
+          "doc_name": "BOEING_2022_10K",
+          "page_num": 9,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "BOEING_2022_10K",
+          "page_num": 35,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "BOEING_2022_10K",
+          "page_num": 35,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "BOEING_2022_10K",
+          "page_num": 81,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        }
+      ],
+      "flagged_context_pages": [],
+      "latency_ms": 32326.73,
+      "usage": {
+        "prompt_tokens": 5858,
+        "output_tokens": 594,
+        "thought_tokens": 1634,
+        "total_tokens": 8086
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_00494",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "BOEING_2022_10K",
+          "page_num": 35,
+          "score": 0.7403
+        },
+        {
+          "doc_name": "BOEING_2022_10K",
+          "page_num": 9,
+          "score": 0.7392
+        },
+        {
+          "doc_name": "BOEING_2022_10K",
+          "page_num": 55,
+          "score": 0.738
+        },
+        {
+          "doc_name": "BOEING_2022_10K",
+          "page_num": 43,
+          "score": 0.7371
+        },
+        {
+          "doc_name": "BOEING_2022_10K",
+          "page_num": 81,
+          "score": 0.7311
+        }
+      ],
+      "correctness": {
+        "correct": true,
+        "method": "numeric",
+        "score": 1.0
+      }
+    },
+    "financebench_id_00563": {
+      "refused": false,
+      "refusal_reason": "",
+      "model_used": "gemini-helium",
+      "attempted_models": [
+        "gemini-helium"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 2,
+      "verified_citation_count": 2,
+      "all_citations_verified": true,
+      "citations": [
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 43,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 67,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        }
+      ],
+      "flagged_context_pages": [],
+      "latency_ms": 67907.08,
+      "usage": {
+        "prompt_tokens": 5143,
+        "output_tokens": 373,
+        "thought_tokens": 1085,
+        "total_tokens": 6601
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_00563",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 67,
+          "score": 0.6707
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 42,
+          "score": 0.6595
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 60,
+          "score": 0.6555
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 43,
+          "score": 0.65
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 101,
+          "score": 0.6453
+        }
+      ],
+      "correctness": {
+        "correct": false,
+        "method": "token_f1",
+        "score": 0.1176
+      }
+    },
+    "financebench_id_00684": {
+      "refused": false,
+      "refusal_reason": "",
+      "model_used": "gemini-helium",
+      "attempted_models": [
+        "gemini-helium"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 3,
+      "verified_citation_count": 3,
+      "all_citations_verified": true,
+      "citations": [
+        {
+          "doc_name": "AMCOR_2023_10K",
+          "page_num": 50,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "AMCOR_2023_10K",
+          "page_num": 30,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "AMCOR_2023_10K",
+          "page_num": 30,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        }
+      ],
+      "flagged_context_pages": [],
+      "latency_ms": 40138.2,
+      "usage": {
+        "prompt_tokens": 5356,
+        "output_tokens": 629,
+        "thought_tokens": 2065,
+        "total_tokens": 8050
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_00684",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "AMCOR_2023_10K",
+          "page_num": 30,
+          "score": 0.6773
+        },
+        {
+          "doc_name": "AMCOR_2023_10K",
+          "page_num": 147,
+          "score": 0.6711
+        },
+        {
+          "doc_name": "AMCOR_2023_10K",
+          "page_num": 50,
+          "score": 0.6687
+        },
+        {
+          "doc_name": "AMCOR_2023_10K",
+          "page_num": 149,
+          "score": 0.6644
+        },
+        {
+          "doc_name": "AMCOR_2023_10K",
+          "page_num": 98,
+          "score": 0.663
+        }
+      ],
+      "correctness": {
+        "correct": false,
+        "method": "numeric",
+        "score": 0.0
+      }
+    },
+    "financebench_id_00790": {
+      "refused": true,
+      "refusal_reason": "The provided filing excerpts do not contain FY2022 financial statement data\u2014such as capital expenditures, revenue, property and equipment, depreciation and amortization, or total assets\u2014needed to determine whether CVS Health is a capital-intensive business.",
+      "model_used": "gemini-helium",
+      "attempted_models": [
+        "gemini-helium"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "all_citations_verified": false,
+      "citations": [],
+      "flagged_context_pages": [],
+      "latency_ms": 39320.23,
+      "usage": {
+        "prompt_tokens": 6292,
+        "output_tokens": 82,
+        "thought_tokens": 503,
+        "total_tokens": 6877
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_00790",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "CVSHEALTH_2022_10K",
+          "page_num": 4,
+          "score": 0.754
+        },
+        {
+          "doc_name": "CVSHEALTH_2022_10K",
+          "page_num": 114,
+          "score": 0.7308
+        },
+        {
+          "doc_name": "CVSHEALTH_2022_10K",
+          "page_num": 19,
+          "score": 0.7271
+        },
+        {
+          "doc_name": "CVSHEALTH_2022_10K",
+          "page_num": 3,
+          "score": 0.7256
+        },
+        {
+          "doc_name": "CVSHEALTH_2022_10K",
+          "page_num": 71,
+          "score": 0.7212
+        }
+      ],
+      "correctness": {
+        "correct": false,
+        "method": "refused",
+        "score": 0.0
+      }
+    },
+    "financebench_id_00799": {
+      "refused": true,
+      "refusal_reason": "The provided filing page excerpts do not contain Amcor plc's Consolidated Balance Sheets or the necessary liquidity line items (such as cash and cash equivalents, short-term investments, accounts receivable, inventories, and total current liabilities) as of June 30, 2023 and June 30, 2022, so AMCOR's quick ratio cannot be calculated or compared between FY2023 and FY2022.",
+      "model_used": "gemini-helium",
+      "attempted_models": [
+        "gemini-helium"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "all_citations_verified": false,
+      "citations": [],
+      "flagged_context_pages": [],
+      "latency_ms": 9798.52,
+      "usage": {
+        "prompt_tokens": 5524,
+        "output_tokens": 141,
+        "thought_tokens": 823,
+        "total_tokens": 6488
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_00799",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "AMCOR_2023_10K",
+          "page_num": 147,
+          "score": 0.6975
+        },
+        {
+          "doc_name": "AMCOR_2023_10K",
+          "page_num": 48,
+          "score": 0.683
+        },
+        {
+          "doc_name": "AMCOR_2023_10K",
+          "page_num": 46,
+          "score": 0.6787
+        },
+        {
+          "doc_name": "AMCOR_2023_10K",
+          "page_num": 54,
+          "score": 0.6779
+        },
+        {
+          "doc_name": "AMCOR_2023_10K",
+          "page_num": 98,
+          "score": 0.6762
+        }
+      ],
+      "correctness": {
+        "correct": false,
+        "method": "refused",
+        "score": 0.0
+      }
+    },
+    "financebench_id_00822": {
+      "refused": false,
+      "refusal_reason": "",
+      "model_used": "gemini-helium",
+      "attempted_models": [
+        "gemini-helium"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 8,
+      "verified_citation_count": 8,
+      "all_citations_verified": true,
+      "citations": [
+        {
+          "doc_name": "FOOTLOCKER_2022_8K_dated-2022-05-20",
+          "page_num": 2,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "FOOTLOCKER_2022_8K_dated-2022-05-20",
+          "page_num": 2,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "FOOTLOCKER_2022_8K_dated-2022-05-20",
+          "page_num": 2,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "FOOTLOCKER_2022_8K_dated-2022-05-20",
+          "page_num": 2,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "FOOTLOCKER_2022_8K_dated-2022-05-20",
+          "page_num": 2,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "FOOTLOCKER_2022_8K_dated-2022-05-20",
+          "page_num": 2,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "FOOTLOCKER_2022_8K_dated-2022-05-20",
+          "page_num": 2,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "FOOTLOCKER_2022_8K_dated-2022-05-20",
+          "page_num": 2,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        }
+      ],
+      "flagged_context_pages": [],
+      "latency_ms": 50272.88,
+      "usage": {
+        "prompt_tokens": 3177,
+        "output_tokens": 1017,
+        "thought_tokens": 3160,
+        "total_tokens": 7354
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_00822",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "FOOTLOCKER_2022_8K_dated-2022-05-20",
+          "page_num": 2,
+          "score": 0.5793
+        },
+        {
+          "doc_name": "FOOTLOCKER_2022_8K_dated-2022-05-20",
+          "page_num": 3,
+          "score": 0.5263
+        },
+        {
+          "doc_name": "FOOTLOCKER_2022_8K_dated-2022-05-20",
+          "page_num": 4,
+          "score": 0.4929
+        },
+        {
+          "doc_name": "FOOTLOCKER_2022_8K_dated-2022-05-20",
+          "page_num": 1,
+          "score": 0.4417
+        }
+      ],
+      "correctness": {
+        "correct": true,
+        "method": "yes_no",
+        "score": 1.0
+      }
+    },
+    "financebench_id_00839": {
+      "refused": false,
+      "refusal_reason": "",
+      "model_used": "gemini-helium",
+      "attempted_models": [
+        "gemini-helium"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 4,
+      "verified_citation_count": 4,
+      "all_citations_verified": true,
+      "citations": [
+        {
+          "doc_name": "FOOTLOCKER_2022_8K_dated_2022-08-19",
+          "page_num": 2,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "FOOTLOCKER_2022_8K_dated_2022-08-19",
+          "page_num": 29,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "FOOTLOCKER_2022_8K_dated_2022-08-19",
+          "page_num": 30,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "FOOTLOCKER_2022_8K_dated_2022-08-19",
+          "page_num": 30,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        }
+      ],
+      "flagged_context_pages": [],
+      "latency_ms": 27636.17,
+      "usage": {
+        "prompt_tokens": 5420,
+        "output_tokens": 724,
+        "thought_tokens": 2766,
+        "total_tokens": 8910
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_00839",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "FOOTLOCKER_2022_8K_dated_2022-08-19",
+          "page_num": 29,
+          "score": 0.7253
+        },
+        {
+          "doc_name": "FOOTLOCKER_2022_8K_dated_2022-08-19",
+          "page_num": 30,
+          "score": 0.6602
+        },
+        {
+          "doc_name": "FOOTLOCKER_2022_8K_dated_2022-08-19",
+          "page_num": 5,
+          "score": 0.6356
+        },
+        {
+          "doc_name": "FOOTLOCKER_2022_8K_dated_2022-08-19",
+          "page_num": 2,
+          "score": 0.6225
+        },
+        {
+          "doc_name": "FOOTLOCKER_2022_8K_dated_2022-08-19",
+          "page_num": 12,
+          "score": 0.6051
+        }
+      ],
+      "correctness": {
+        "correct": true,
+        "method": "yes_no",
+        "score": 1.0
+      }
+    },
+    "financebench_id_00995": {
+      "refused": false,
+      "refusal_reason": "",
+      "model_used": "gemini-helium",
+      "attempted_models": [
+        "gemini-helium"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 8,
+      "verified_citation_count": 8,
+      "all_citations_verified": true,
+      "citations": [
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 60,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 60,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 6,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 6,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 11,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 11,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 11,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 9,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        }
+      ],
+      "flagged_context_pages": [],
+      "latency_ms": 55032.6,
+      "usage": {
+        "prompt_tokens": 5420,
+        "output_tokens": 1430,
+        "thought_tokens": 3231,
+        "total_tokens": 10081
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_00995",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 11,
+          "score": 0.7451
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 60,
+          "score": 0.6764
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 6,
+          "score": 0.6754
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 9,
+          "score": 0.6721
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 14,
+          "score": 0.6693
+        }
+      ],
+      "correctness": {
+        "correct": false,
+        "method": "token_f1",
+        "score": 0.4
+      }
+    },
+    "financebench_id_01091": {
+      "financebench_id": "financebench_id_01091",
+      "scope": "own_filing",
+      "model_used": "gemini-helium",
+      "refused": false,
+      "refusal_reason": "",
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "all_citations_verified": false,
+      "latency_ms": 2733.23,
+      "error_type": "LLMAPIError",
+      "error_status_code": 503,
+      "is_timeout": false,
+      "correctness": {
+        "correct": false,
+        "method": "error",
+        "score": 0.0
+      }
+    },
+    "financebench_id_01163": {
+      "financebench_id": "financebench_id_01163",
+      "scope": "own_filing",
+      "model_used": "gemini-helium",
+      "refused": false,
+      "refusal_reason": "",
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "all_citations_verified": false,
+      "latency_ms": 4478.16,
+      "error_type": "LLMAPIError",
+      "error_status_code": 503,
+      "is_timeout": false,
+      "correctness": {
+        "correct": false,
+        "method": "error",
+        "score": 0.0
+      }
+    },
+    "financebench_id_01244": {
+      "financebench_id": "financebench_id_01244",
+      "scope": "own_filing",
+      "model_used": "gemini-helium",
+      "refused": false,
+      "refusal_reason": "",
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "all_citations_verified": false,
+      "latency_ms": 90167.87,
+      "error_type": "LLMAPIError",
+      "error_status_code": null,
+      "is_timeout": true,
+      "correctness": {
+        "correct": false,
+        "method": "error",
+        "score": 0.0
+      }
+    },
+    "financebench_id_02119": {
+      "financebench_id": "financebench_id_02119",
+      "scope": "own_filing",
+      "model_used": "gemini-helium",
+      "refused": false,
+      "refusal_reason": "",
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "all_citations_verified": false,
+      "latency_ms": 3123.7,
+      "error_type": "LLMAPIError",
+      "error_status_code": 503,
+      "is_timeout": false,
+      "correctness": {
+        "correct": false,
+        "method": "error",
+        "score": 0.0
+      }
+    },
+    "financebench_id_03838": {
+      "refused": false,
+      "refusal_reason": "",
+      "model_used": "gemini-helium",
+      "attempted_models": [
+        "gemini-helium"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 2,
+      "verified_citation_count": 2,
+      "all_citations_verified": true,
+      "citations": [
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 86,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 86,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        }
+      ],
+      "flagged_context_pages": [],
+      "latency_ms": 74230.29,
+      "usage": {
+        "prompt_tokens": 12461,
+        "output_tokens": 383,
+        "thought_tokens": 2909,
+        "total_tokens": 15753
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_03838",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 86,
+          "score": 0.7378
+        },
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 17,
+          "score": 0.7106
+        },
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 118,
+          "score": 0.7038
+        },
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 63,
+          "score": 0.7012
+        },
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 85,
+          "score": 0.6962
+        }
+      ],
+      "correctness": {
+        "correct": true,
+        "method": "numeric",
+        "score": 1.0
+      }
+    },
+    "financebench_id_04080": {
+      "financebench_id": "financebench_id_04080",
+      "scope": "own_filing",
+      "model_used": "gemini-helium",
+      "refused": false,
+      "refusal_reason": "",
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "all_citations_verified": false,
+      "latency_ms": 90129.71,
+      "error_type": "LLMAPIError",
+      "error_status_code": null,
+      "is_timeout": true,
+      "correctness": {
+        "correct": false,
+        "method": "error",
+        "score": 0.0
+      }
+    },
+    "financebench_id_04171": {
+      "financebench_id": "financebench_id_04171",
+      "scope": "own_filing",
+      "model_used": "gemini-helium",
+      "refused": false,
+      "refusal_reason": "",
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "all_citations_verified": false,
+      "latency_ms": 7049.7,
+      "error_type": "LLMAPIError",
+      "error_status_code": 503,
+      "is_timeout": false,
+      "correctness": {
+        "correct": false,
+        "method": "error",
+        "score": 0.0
+      }
+    },
+    "financebench_id_07661": {
+      "financebench_id": "financebench_id_07661",
+      "scope": "own_filing",
+      "model_used": "gemini-helium",
+      "refused": false,
+      "refusal_reason": "",
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "all_citations_verified": false,
+      "latency_ms": 90141.11,
+      "error_type": "LLMAPIError",
+      "error_status_code": null,
+      "is_timeout": true,
+      "correctness": {
+        "correct": false,
+        "method": "error",
+        "score": 0.0
+      }
+    }
+  },
+  "gemini-4-hydrogen": {
+    "financebench_id_00206": {
+      "refused": true,
+      "refusal_reason": "The provided filing excerpts do not contain JPMorgan Chase's Consolidated Statements of Income, historical margin data, or any discussion of gross margins or their relevance to the firm.",
+      "model_used": "gemini-4-hydrogen",
+      "attempted_models": [
+        "gemini-4-hydrogen"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "all_citations_verified": false,
+      "citations": [],
+      "flagged_context_pages": [],
+      "latency_ms": 77484.11,
+      "usage": {
+        "prompt_tokens": 7471,
+        "output_tokens": 69,
+        "thought_tokens": 1043,
+        "total_tokens": 8583
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_00206",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "JPMORGAN_2022_10K",
+          "page_num": 152,
+          "score": 0.6799
+        },
+        {
+          "doc_name": "JPMORGAN_2022_10K",
+          "page_num": 167,
+          "score": 0.6748
+        },
+        {
+          "doc_name": "JPMORGAN_2022_10K",
+          "page_num": 345,
+          "score": 0.6733
+        },
+        {
+          "doc_name": "JPMORGAN_2022_10K",
+          "page_num": 257,
+          "score": 0.6674
+        },
+        {
+          "doc_name": "JPMORGAN_2022_10K",
+          "page_num": 28,
+          "score": 0.6665
+        }
+      ],
+      "correctness": {
+        "correct": false,
+        "method": "refused",
+        "score": 0.0
+      }
+    },
+    "financebench_id_00407": {
+      "refused": false,
+      "refusal_reason": "",
+      "model_used": "gemini-4-hydrogen",
+      "attempted_models": [
+        "gemini-4-hydrogen"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 8,
+      "verified_citation_count": 8,
+      "all_citations_verified": true,
+      "citations": [
+        {
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page_num": 11,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page_num": 11,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page_num": 11,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page_num": 11,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page_num": 11,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page_num": 11,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page_num": 11,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page_num": 11,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        }
+      ],
+      "flagged_context_pages": [],
+      "latency_ms": 10122.96,
+      "usage": {
+        "prompt_tokens": 6447,
+        "output_tokens": 595,
+        "thought_tokens": 1878,
+        "total_tokens": 8920
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_00407",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page_num": 11,
+          "score": 0.6956
+        },
+        {
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page_num": 18,
+          "score": 0.6629
+        },
+        {
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page_num": 1,
+          "score": 0.6483
+        },
+        {
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page_num": 37,
+          "score": 0.6441
+        },
+        {
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page_num": 35,
+          "score": 0.6391
+        }
+      ],
+      "correctness": {
+        "correct": false,
+        "method": "numeric",
+        "score": 0.0
+      }
+    },
+    "financebench_id_00494": {
+      "financebench_id": "financebench_id_00494",
+      "scope": "own_filing",
+      "model_used": "gemini-4-hydrogen",
+      "refused": false,
+      "refusal_reason": "",
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "all_citations_verified": false,
+      "latency_ms": 90185.76,
+      "error_type": "LLMAPIError",
+      "error_status_code": null,
+      "is_timeout": true,
+      "correctness": {
+        "correct": false,
+        "method": "error",
+        "score": 0.0
+      }
+    },
+    "financebench_id_00563": {
+      "financebench_id": "financebench_id_00563",
+      "scope": "own_filing",
+      "model_used": "gemini-4-hydrogen",
+      "refused": false,
+      "refusal_reason": "",
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "all_citations_verified": false,
+      "latency_ms": 90170.92,
+      "error_type": "LLMAPIError",
+      "error_status_code": null,
+      "is_timeout": true,
+      "correctness": {
+        "correct": false,
+        "method": "error",
+        "score": 0.0
+      }
+    },
+    "financebench_id_00684": {
+      "financebench_id": "financebench_id_00684",
+      "scope": "own_filing",
+      "model_used": "gemini-4-hydrogen",
+      "refused": false,
+      "refusal_reason": "",
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "all_citations_verified": false,
+      "latency_ms": 5000.88,
+      "error_type": "LLMAPIError",
+      "error_status_code": 503,
+      "is_timeout": false,
+      "correctness": {
+        "correct": false,
+        "method": "error",
+        "score": 0.0
+      }
+    },
+    "financebench_id_00790": {
+      "financebench_id": "financebench_id_00790",
+      "scope": "own_filing",
+      "model_used": "gemini-4-hydrogen",
+      "refused": false,
+      "refusal_reason": "",
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "all_citations_verified": false,
+      "latency_ms": 90201.0,
+      "error_type": "LLMAPIError",
+      "error_status_code": null,
+      "is_timeout": true,
+      "correctness": {
+        "correct": false,
+        "method": "error",
+        "score": 0.0
+      }
+    },
+    "financebench_id_00799": {
+      "financebench_id": "financebench_id_00799",
+      "scope": "own_filing",
+      "model_used": "gemini-4-hydrogen",
+      "refused": false,
+      "refusal_reason": "",
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "all_citations_verified": false,
+      "latency_ms": 3710.67,
+      "error_type": "LLMAPIError",
+      "error_status_code": 503,
+      "is_timeout": false,
+      "correctness": {
+        "correct": false,
+        "method": "error",
+        "score": 0.0
+      }
+    },
+    "financebench_id_00822": {
+      "financebench_id": "financebench_id_00822",
+      "scope": "own_filing",
+      "model_used": "gemini-4-hydrogen",
+      "refused": false,
+      "refusal_reason": "",
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "all_citations_verified": false,
+      "latency_ms": 90112.42,
+      "error_type": "LLMAPIError",
+      "error_status_code": null,
+      "is_timeout": true,
+      "correctness": {
+        "correct": false,
+        "method": "error",
+        "score": 0.0
+      }
+    },
+    "financebench_id_00839": {
+      "financebench_id": "financebench_id_00839",
+      "scope": "own_filing",
+      "model_used": "gemini-4-hydrogen",
+      "refused": false,
+      "refusal_reason": "",
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "all_citations_verified": false,
+      "latency_ms": 2836.37,
+      "error_type": "LLMAPIError",
+      "error_status_code": 503,
+      "is_timeout": false,
+      "correctness": {
+        "correct": false,
+        "method": "error",
+        "score": 0.0
+      }
+    },
+    "financebench_id_00995": {
+      "refused": false,
+      "refusal_reason": "",
+      "model_used": "gemini-4-hydrogen",
+      "attempted_models": [
+        "gemini-4-hydrogen"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 4,
+      "verified_citation_count": 4,
+      "all_citations_verified": true,
+      "citations": [
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 60,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 60,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 6,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 11,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        }
+      ],
+      "flagged_context_pages": [],
+      "latency_ms": 86533.26,
+      "usage": {
+        "prompt_tokens": 5420,
+        "output_tokens": 675,
+        "thought_tokens": 1352,
+        "total_tokens": 7447
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_00995",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 11,
+          "score": 0.7451
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 60,
+          "score": 0.6764
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 6,
+          "score": 0.6754
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 9,
+          "score": 0.6721
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 14,
+          "score": 0.6693
+        }
+      ],
+      "correctness": {
+        "correct": true,
+        "method": "token_f1",
+        "score": 0.5667
+      }
+    },
+    "financebench_id_01091": {
+      "refused": true,
+      "refusal_reason": "The provided filing page excerpts do not include Boeing's Legal Proceedings section (Item 3) or Contingencies/Legal Proceedings footnote, and therefore do not contain enough evidence to determine whether Boeing reported any materially important ongoing legal battles from FY2022.",
+      "model_used": "gemini-4-hydrogen",
+      "attempted_models": [
+        "gemini-4-hydrogen"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "all_citations_verified": false,
+      "citations": [],
+      "flagged_context_pages": [],
+      "latency_ms": 38380.66,
+      "usage": {
+        "prompt_tokens": 5390,
+        "output_tokens": 86,
+        "thought_tokens": 581,
+        "total_tokens": 6057
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_01091",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "BOEING_2022_10K",
+          "page_num": 132,
+          "score": 0.7005
+        },
+        {
+          "doc_name": "BOEING_2022_10K",
+          "page_num": 37,
+          "score": 0.7
+        },
+        {
+          "doc_name": "BOEING_2022_10K",
+          "page_num": 43,
+          "score": 0.6982
+        },
+        {
+          "doc_name": "BOEING_2022_10K",
+          "page_num": 119,
+          "score": 0.6973
+        },
+        {
+          "doc_name": "BOEING_2022_10K",
+          "page_num": 63,
+          "score": 0.6964
+        }
+      ],
+      "correctness": {
+        "correct": false,
+        "method": "refused",
+        "score": 0.0
+      }
+    },
+    "financebench_id_01163": {
+      "refused": false,
+      "refusal_reason": "",
+      "model_used": "gemini-4-hydrogen",
+      "attempted_models": [
+        "gemini-4-hydrogen"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 4,
+      "verified_citation_count": 4,
+      "all_citations_verified": true,
+      "citations": [
+        {
+          "doc_name": "NIKE_2023_10K",
+          "page_num": 62,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "NIKE_2023_10K",
+          "page_num": 62,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "NIKE_2023_10K",
+          "page_num": 62,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "NIKE_2023_10K",
+          "page_num": 62,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        }
+      ],
+      "flagged_context_pages": [],
+      "latency_ms": 60493.56,
+      "usage": {
+        "prompt_tokens": 6079,
+        "output_tokens": 389,
+        "thought_tokens": 323,
+        "total_tokens": 6791
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_01163",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "NIKE_2023_10K",
+          "page_num": 62,
+          "score": 0.7261
+        },
+        {
+          "doc_name": "NIKE_2023_10K",
+          "page_num": 49,
+          "score": 0.7132
+        },
+        {
+          "doc_name": "NIKE_2023_10K",
+          "page_num": 61,
+          "score": 0.6877
+        },
+        {
+          "doc_name": "NIKE_2023_10K",
+          "page_num": 32,
+          "score": 0.6861
+        },
+        {
+          "doc_name": "NIKE_2023_10K",
+          "page_num": 74,
+          "score": 0.6798
+        }
+      ],
+      "correctness": {
+        "correct": true,
+        "method": "numeric",
+        "score": 1.0
+      }
+    },
+    "financebench_id_01244": {
+      "refused": false,
+      "refusal_reason": "",
+      "model_used": "gemini-4-hydrogen",
+      "attempted_models": [
+        "gemini-4-hydrogen"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 3,
+      "verified_citation_count": 3,
+      "all_citations_verified": true,
+      "citations": [
+        {
+          "doc_name": "CVSHEALTH_2022_10K",
+          "page_num": 68,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "CVSHEALTH_2022_10K",
+          "page_num": 68,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "CVSHEALTH_2022_10K",
+          "page_num": 113,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        }
+      ],
+      "flagged_context_pages": [],
+      "latency_ms": 47300.63,
+      "usage": {
+        "prompt_tokens": 5900,
+        "output_tokens": 340,
+        "thought_tokens": 1344,
+        "total_tokens": 7584
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_01244",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "CVSHEALTH_2022_10K",
+          "page_num": 68,
+          "score": 0.8431
+        },
+        {
+          "doc_name": "CVSHEALTH_2022_10K",
+          "page_num": 92,
+          "score": 0.8352
+        },
+        {
+          "doc_name": "CVSHEALTH_2022_10K",
+          "page_num": 113,
+          "score": 0.8007
+        },
+        {
+          "doc_name": "CVSHEALTH_2022_10K",
+          "page_num": 70,
+          "score": 0.7902
+        },
+        {
+          "doc_name": "CVSHEALTH_2022_10K",
+          "page_num": 167,
+          "score": 0.7875
+        }
+      ],
+      "correctness": {
+        "correct": true,
+        "method": "numeric",
+        "score": 1.0
+      }
+    },
+    "financebench_id_02119": {
+      "refused": true,
+      "refusal_reason": "The provided filing excerpts do not contain enough evidence to determine how much each shareholder would receive in a hypothetical bankruptcy and liquidation at the end of Q1 2021. The excerpts only report GAAP balance sheet carrying amounts as of March 31, 2021, and do not provide asset liquidation values, bankruptcy costs, preferred stock liquidation preferences, or the number of shareholders.",
+      "model_used": "gemini-4-hydrogen",
+      "attempted_models": [
+        "gemini-4-hydrogen"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "all_citations_verified": false,
+      "citations": [],
+      "flagged_context_pages": [],
+      "latency_ms": 74230.24,
+      "usage": {
+        "prompt_tokens": 7716,
+        "output_tokens": 113,
+        "thought_tokens": 1131,
+        "total_tokens": 8960
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_02119",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "JPMORGAN_2021Q1_10Q",
+          "page_num": 81,
+          "score": 0.7272
+        },
+        {
+          "doc_name": "JPMORGAN_2021Q1_10Q",
+          "page_num": 31,
+          "score": 0.7253
+        },
+        {
+          "doc_name": "JPMORGAN_2021Q1_10Q",
+          "page_num": 155,
+          "score": 0.7199
+        },
+        {
+          "doc_name": "JPMORGAN_2021Q1_10Q",
+          "page_num": 83,
+          "score": 0.7192
+        },
+        {
+          "doc_name": "JPMORGAN_2021Q1_10Q",
+          "page_num": 33,
+          "score": 0.7165
+        }
+      ],
+      "correctness": {
+        "correct": false,
+        "method": "refused",
+        "score": 0.0
+      }
+    },
+    "financebench_id_03838": {
+      "refused": false,
+      "refusal_reason": "",
+      "model_used": "gemini-4-hydrogen",
+      "attempted_models": [
+        "gemini-4-hydrogen"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 4,
+      "verified_citation_count": 4,
+      "all_citations_verified": true,
+      "citations": [
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 86,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 86,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 86,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 86,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        }
+      ],
+      "flagged_context_pages": [],
+      "latency_ms": 89818.8,
+      "usage": {
+        "prompt_tokens": 12461,
+        "output_tokens": 393,
+        "thought_tokens": 2070,
+        "total_tokens": 14924
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_03838",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 86,
+          "score": 0.7378
+        },
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 17,
+          "score": 0.7106
+        },
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 118,
+          "score": 0.7038
+        },
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 63,
+          "score": 0.7012
+        },
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 85,
+          "score": 0.6962
+        }
+      ],
+      "correctness": {
+        "correct": true,
+        "method": "numeric",
+        "score": 1.0
+      }
+    },
+    "financebench_id_04080": {
+      "refused": false,
+      "refusal_reason": "",
+      "model_used": "gemini-4-hydrogen",
+      "attempted_models": [
+        "gemini-4-hydrogen"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 2,
+      "verified_citation_count": 2,
+      "all_citations_verified": true,
+      "citations": [
+        {
+          "doc_name": "NIKE_2021_10K",
+          "page_num": 59,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "NIKE_2021_10K",
+          "page_num": 61,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        }
+      ],
+      "flagged_context_pages": [],
+      "latency_ms": 77202.71,
+      "usage": {
+        "prompt_tokens": 4074,
+        "output_tokens": 366,
+        "thought_tokens": 1350,
+        "total_tokens": 5790
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_04080",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "NIKE_2021_10K",
+          "page_num": 62,
+          "score": 0.7715
+        },
+        {
+          "doc_name": "NIKE_2021_10K",
+          "page_num": 61,
+          "score": 0.7684
+        },
+        {
+          "doc_name": "NIKE_2021_10K",
+          "page_num": 59,
+          "score": 0.7626
+        },
+        {
+          "doc_name": "NIKE_2021_10K",
+          "page_num": 63,
+          "score": 0.7512
+        },
+        {
+          "doc_name": "NIKE_2021_10K",
+          "page_num": 55,
+          "score": 0.7442
+        }
+      ],
+      "correctness": {
+        "correct": true,
+        "method": "numeric",
+        "score": 1.0
+      }
+    },
+    "financebench_id_04171": {
+      "financebench_id": "financebench_id_04171",
+      "scope": "own_filing",
+      "model_used": "gemini-4-hydrogen",
+      "refused": false,
+      "refusal_reason": "",
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "all_citations_verified": false,
+      "latency_ms": 90145.26,
+      "error_type": "LLMAPIError",
+      "error_status_code": null,
+      "is_timeout": true,
+      "correctness": {
+        "correct": false,
+        "method": "error",
+        "score": 0.0
+      }
+    },
+    "financebench_id_07661": {
+      "refused": false,
+      "refusal_reason": "",
+      "model_used": "gemini-4-hydrogen",
+      "attempted_models": [
+        "gemini-4-hydrogen"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 4,
+      "verified_citation_count": 4,
+      "all_citations_verified": true,
+      "citations": [
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 90,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 90,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 90,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 74,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        }
+      ],
+      "flagged_context_pages": [],
+      "latency_ms": 48368.94,
+      "usage": {
+        "prompt_tokens": 12776,
+        "output_tokens": 401,
+        "thought_tokens": 1912,
+        "total_tokens": 15089
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_07661",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 90,
+          "score": 0.7691
+        },
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 86,
+          "score": 0.7453
+        },
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 22,
+          "score": 0.7336
+        },
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 74,
+          "score": 0.7232
+        },
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 59,
+          "score": 0.7226
+        }
+      ],
+      "correctness": {
+        "correct": true,
+        "method": "numeric",
+        "score": 1.0
+      }
+    }
+  },
+  "gemini-3.1-flash-lite": {
+    "financebench_id_00206": {
+      "refused": false,
+      "refusal_reason": "",
+      "model_used": "gemini-3.1-flash-lite",
+      "attempted_models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 3,
+      "verified_citation_count": 3,
+      "all_citations_verified": true,
+      "citations": [
+        {
+          "doc_name": "JPMORGAN_2022_10K",
+          "page_num": 167,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "JPMORGAN_2022_10K",
+          "page_num": 167,
+          "verified": true,
+          "match_type": "token_overlap",
+          "token_overlap": 0.9048
+        },
+        {
+          "doc_name": "JPMORGAN_2022_10K",
+          "page_num": 167,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        }
+      ],
+      "flagged_context_pages": [],
+      "latency_ms": 2655.71,
+      "usage": {
+        "prompt_tokens": 7114,
+        "output_tokens": 332,
+        "thought_tokens": 0,
+        "total_tokens": 7446
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_00206",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "JPMORGAN_2022_10K",
+          "page_num": 152,
+          "score": 0.6799
+        },
+        {
+          "doc_name": "JPMORGAN_2022_10K",
+          "page_num": 167,
+          "score": 0.6748
+        },
+        {
+          "doc_name": "JPMORGAN_2022_10K",
+          "page_num": 345,
+          "score": 0.6733
+        },
+        {
+          "doc_name": "JPMORGAN_2022_10K",
+          "page_num": 257,
+          "score": 0.6674
+        },
+        {
+          "doc_name": "JPMORGAN_2022_10K",
+          "page_num": 28,
+          "score": 0.6665
+        }
+      ],
+      "correctness": {
+        "correct": false,
+        "method": "token_f1",
+        "score": 0.2963
+      }
+    },
+    "financebench_id_00407": {
+      "refused": false,
+      "refusal_reason": "",
+      "model_used": "gemini-3.1-flash-lite",
+      "attempted_models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 1,
+      "verified_citation_count": 1,
+      "all_citations_verified": true,
+      "citations": [
+        {
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page_num": 11,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        }
+      ],
+      "flagged_context_pages": [],
+      "latency_ms": 3141.16,
+      "usage": {
+        "prompt_tokens": 6174,
+        "output_tokens": 142,
+        "thought_tokens": 0,
+        "total_tokens": 6316
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_00407",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page_num": 11,
+          "score": 0.6956
+        },
+        {
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page_num": 18,
+          "score": 0.6629
+        },
+        {
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page_num": 1,
+          "score": 0.6483
+        },
+        {
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page_num": 37,
+          "score": 0.6441
+        },
+        {
+          "doc_name": "MGMRESORTS_2023Q2_10Q",
+          "page_num": 35,
+          "score": 0.6391
+        }
+      ],
+      "correctness": {
+        "correct": false,
+        "method": "numeric",
+        "score": 0.0
+      }
+    },
+    "financebench_id_00494": {
+      "refused": false,
+      "refusal_reason": "",
+      "model_used": "gemini-3.1-flash-lite",
+      "attempted_models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 2,
+      "verified_citation_count": 2,
+      "all_citations_verified": true,
+      "citations": [
+        {
+          "doc_name": "BOEING_2022_10K",
+          "page_num": 9,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "BOEING_2022_10K",
+          "page_num": 81,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        }
+      ],
+      "flagged_context_pages": [],
+      "latency_ms": 2543.61,
+      "usage": {
+        "prompt_tokens": 5533,
+        "output_tokens": 336,
+        "thought_tokens": 0,
+        "total_tokens": 5869
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_00494",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "BOEING_2022_10K",
+          "page_num": 35,
+          "score": 0.7403
+        },
+        {
+          "doc_name": "BOEING_2022_10K",
+          "page_num": 9,
+          "score": 0.7392
+        },
+        {
+          "doc_name": "BOEING_2022_10K",
+          "page_num": 55,
+          "score": 0.738
+        },
+        {
+          "doc_name": "BOEING_2022_10K",
+          "page_num": 43,
+          "score": 0.7371
+        },
+        {
+          "doc_name": "BOEING_2022_10K",
+          "page_num": 81,
+          "score": 0.7311
+        }
+      ],
+      "correctness": {
+        "correct": true,
+        "method": "numeric",
+        "score": 1.0
+      }
+    },
+    "financebench_id_00563": {
+      "refused": false,
+      "refusal_reason": "",
+      "model_used": "gemini-3.1-flash-lite",
+      "attempted_models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 1,
+      "verified_citation_count": 1,
+      "all_citations_verified": true,
+      "citations": [
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 43,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        }
+      ],
+      "flagged_context_pages": [],
+      "latency_ms": 1834.51,
+      "usage": {
+        "prompt_tokens": 4844,
+        "output_tokens": 252,
+        "thought_tokens": 0,
+        "total_tokens": 5096
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_00563",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 67,
+          "score": 0.6707
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 42,
+          "score": 0.6595
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 60,
+          "score": 0.6555
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 43,
+          "score": 0.65
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 101,
+          "score": 0.6453
+        }
+      ],
+      "correctness": {
+        "correct": false,
+        "method": "token_f1",
+        "score": 0.1429
+      }
+    },
+    "financebench_id_00684": {
+      "refused": false,
+      "refusal_reason": "",
+      "model_used": "gemini-3.1-flash-lite",
+      "attempted_models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 1,
+      "verified_citation_count": 1,
+      "all_citations_verified": true,
+      "citations": [
+        {
+          "doc_name": "AMCOR_2023_10K",
+          "page_num": 50,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        }
+      ],
+      "flagged_context_pages": [],
+      "latency_ms": 1779.72,
+      "usage": {
+        "prompt_tokens": 5048,
+        "output_tokens": 261,
+        "thought_tokens": 0,
+        "total_tokens": 5309
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_00684",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "AMCOR_2023_10K",
+          "page_num": 30,
+          "score": 0.6773
+        },
+        {
+          "doc_name": "AMCOR_2023_10K",
+          "page_num": 147,
+          "score": 0.6711
+        },
+        {
+          "doc_name": "AMCOR_2023_10K",
+          "page_num": 50,
+          "score": 0.6687
+        },
+        {
+          "doc_name": "AMCOR_2023_10K",
+          "page_num": 149,
+          "score": 0.6644
+        },
+        {
+          "doc_name": "AMCOR_2023_10K",
+          "page_num": 98,
+          "score": 0.663
+        }
+      ],
+      "correctness": {
+        "correct": false,
+        "method": "numeric",
+        "score": 0.0
+      }
+    },
+    "financebench_id_00790": {
+      "refused": true,
+      "refusal_reason": "The provided filing pages do not contain an explicit statement or financial analysis characterizing CVS Health as a 'capital-intensive' business for FY2022.",
+      "model_used": "gemini-3.1-flash-lite",
+      "attempted_models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "all_citations_verified": false,
+      "citations": [],
+      "flagged_context_pages": [],
+      "latency_ms": 1470.96,
+      "usage": {
+        "prompt_tokens": 5996,
+        "output_tokens": 63,
+        "thought_tokens": 0,
+        "total_tokens": 6059
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_00790",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "CVSHEALTH_2022_10K",
+          "page_num": 4,
+          "score": 0.754
+        },
+        {
+          "doc_name": "CVSHEALTH_2022_10K",
+          "page_num": 114,
+          "score": 0.7308
+        },
+        {
+          "doc_name": "CVSHEALTH_2022_10K",
+          "page_num": 19,
+          "score": 0.7271
+        },
+        {
+          "doc_name": "CVSHEALTH_2022_10K",
+          "page_num": 3,
+          "score": 0.7256
+        },
+        {
+          "doc_name": "CVSHEALTH_2022_10K",
+          "page_num": 71,
+          "score": 0.7212
+        }
+      ],
+      "correctness": {
+        "correct": false,
+        "method": "refused",
+        "score": 0.0
+      }
+    },
+    "financebench_id_00799": {
+      "refused": true,
+      "refusal_reason": "The provided filing pages do not contain the consolidated balance sheets or the specific line items (such as cash, cash equivalents, marketable securities, and current liabilities) required to calculate the quick ratio for fiscal years 2023 and 2022.",
+      "model_used": "gemini-3.1-flash-lite",
+      "attempted_models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "all_citations_verified": false,
+      "citations": [],
+      "flagged_context_pages": [],
+      "latency_ms": 2441.88,
+      "usage": {
+        "prompt_tokens": 5211,
+        "output_tokens": 84,
+        "thought_tokens": 0,
+        "total_tokens": 5295
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_00799",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "AMCOR_2023_10K",
+          "page_num": 147,
+          "score": 0.6975
+        },
+        {
+          "doc_name": "AMCOR_2023_10K",
+          "page_num": 48,
+          "score": 0.683
+        },
+        {
+          "doc_name": "AMCOR_2023_10K",
+          "page_num": 46,
+          "score": 0.6787
+        },
+        {
+          "doc_name": "AMCOR_2023_10K",
+          "page_num": 54,
+          "score": 0.6779
+        },
+        {
+          "doc_name": "AMCOR_2023_10K",
+          "page_num": 98,
+          "score": 0.6762
+        }
+      ],
+      "correctness": {
+        "correct": false,
+        "method": "refused",
+        "score": 0.0
+      }
+    },
+    "financebench_id_00822": {
+      "refused": false,
+      "refusal_reason": "",
+      "model_used": "gemini-3.1-flash-lite",
+      "attempted_models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 1,
+      "verified_citation_count": 1,
+      "all_citations_verified": true,
+      "citations": [
+        {
+          "doc_name": "FOOTLOCKER_2022_8K_dated-2022-05-20",
+          "page_num": 2,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        }
+      ],
+      "flagged_context_pages": [],
+      "latency_ms": 1329.94,
+      "usage": {
+        "prompt_tokens": 2843,
+        "output_tokens": 192,
+        "thought_tokens": 0,
+        "total_tokens": 3035
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_00822",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "FOOTLOCKER_2022_8K_dated-2022-05-20",
+          "page_num": 2,
+          "score": 0.5793
+        },
+        {
+          "doc_name": "FOOTLOCKER_2022_8K_dated-2022-05-20",
+          "page_num": 3,
+          "score": 0.5263
+        },
+        {
+          "doc_name": "FOOTLOCKER_2022_8K_dated-2022-05-20",
+          "page_num": 4,
+          "score": 0.4929
+        },
+        {
+          "doc_name": "FOOTLOCKER_2022_8K_dated-2022-05-20",
+          "page_num": 1,
+          "score": 0.4417
+        }
+      ],
+      "correctness": {
+        "correct": true,
+        "method": "yes_no",
+        "score": 1.0
+      }
+    },
+    "financebench_id_00839": {
+      "refused": false,
+      "refusal_reason": "",
+      "model_used": "gemini-3.1-flash-lite",
+      "attempted_models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 1,
+      "verified_citation_count": 1,
+      "all_citations_verified": true,
+      "citations": [
+        {
+          "doc_name": "FOOTLOCKER_2022_8K_dated_2022-08-19",
+          "page_num": 30,
+          "verified": true,
+          "match_type": "token_overlap",
+          "token_overlap": 1.0
+        }
+      ],
+      "flagged_context_pages": [],
+      "latency_ms": 1412.52,
+      "usage": {
+        "prompt_tokens": 5095,
+        "output_tokens": 248,
+        "thought_tokens": 0,
+        "total_tokens": 5343
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_00839",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "FOOTLOCKER_2022_8K_dated_2022-08-19",
+          "page_num": 29,
+          "score": 0.7253
+        },
+        {
+          "doc_name": "FOOTLOCKER_2022_8K_dated_2022-08-19",
+          "page_num": 30,
+          "score": 0.6602
+        },
+        {
+          "doc_name": "FOOTLOCKER_2022_8K_dated_2022-08-19",
+          "page_num": 5,
+          "score": 0.6356
+        },
+        {
+          "doc_name": "FOOTLOCKER_2022_8K_dated_2022-08-19",
+          "page_num": 2,
+          "score": 0.6225
+        },
+        {
+          "doc_name": "FOOTLOCKER_2022_8K_dated_2022-08-19",
+          "page_num": 12,
+          "score": 0.6051
+        }
+      ],
+      "correctness": {
+        "correct": true,
+        "method": "yes_no",
+        "score": 1.0
+      }
+    },
+    "financebench_id_00995": {
+      "refused": false,
+      "refusal_reason": "",
+      "model_used": "gemini-3.1-flash-lite",
+      "attempted_models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 1,
+      "verified_citation_count": 1,
+      "all_citations_verified": true,
+      "citations": [
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 60,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        }
+      ],
+      "flagged_context_pages": [],
+      "latency_ms": 1885.35,
+      "usage": {
+        "prompt_tokens": 5068,
+        "output_tokens": 298,
+        "thought_tokens": 0,
+        "total_tokens": 5366
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_00995",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 11,
+          "score": 0.7451
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 60,
+          "score": 0.6764
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 6,
+          "score": 0.6754
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 9,
+          "score": 0.6721
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 14,
+          "score": 0.6693
+        }
+      ],
+      "correctness": {
+        "correct": true,
+        "method": "token_f1",
+        "score": 0.617
+      }
+    },
+    "financebench_id_01091": {
+      "refused": true,
+      "refusal_reason": "The provided filing pages do not contain information regarding ongoing legal battles or litigation for the fiscal year 2022.",
+      "model_used": "gemini-3.1-flash-lite",
+      "attempted_models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "all_citations_verified": false,
+      "citations": [],
+      "flagged_context_pages": [],
+      "latency_ms": 2796.41,
+      "usage": {
+        "prompt_tokens": 5058,
+        "output_tokens": 56,
+        "thought_tokens": 0,
+        "total_tokens": 5114
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_01091",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "BOEING_2022_10K",
+          "page_num": 132,
+          "score": 0.7005
+        },
+        {
+          "doc_name": "BOEING_2022_10K",
+          "page_num": 37,
+          "score": 0.7
+        },
+        {
+          "doc_name": "BOEING_2022_10K",
+          "page_num": 43,
+          "score": 0.6982
+        },
+        {
+          "doc_name": "BOEING_2022_10K",
+          "page_num": 119,
+          "score": 0.6973
+        },
+        {
+          "doc_name": "BOEING_2022_10K",
+          "page_num": 63,
+          "score": 0.6964
+        }
+      ],
+      "correctness": {
+        "correct": false,
+        "method": "refused",
+        "score": 0.0
+      }
+    },
+    "financebench_id_01163": {
+      "refused": false,
+      "refusal_reason": "",
+      "model_used": "gemini-3.1-flash-lite",
+      "attempted_models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 1,
+      "verified_citation_count": 1,
+      "all_citations_verified": true,
+      "citations": [
+        {
+          "doc_name": "NIKE_2023_10K",
+          "page_num": 62,
+          "verified": true,
+          "match_type": "token_overlap",
+          "token_overlap": 1.0
+        }
+      ],
+      "flagged_context_pages": [],
+      "latency_ms": 1522.97,
+      "usage": {
+        "prompt_tokens": 5784,
+        "output_tokens": 223,
+        "thought_tokens": 0,
+        "total_tokens": 6007
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_01163",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "NIKE_2023_10K",
+          "page_num": 62,
+          "score": 0.7261
+        },
+        {
+          "doc_name": "NIKE_2023_10K",
+          "page_num": 49,
+          "score": 0.7132
+        },
+        {
+          "doc_name": "NIKE_2023_10K",
+          "page_num": 61,
+          "score": 0.6877
+        },
+        {
+          "doc_name": "NIKE_2023_10K",
+          "page_num": 32,
+          "score": 0.6861
+        },
+        {
+          "doc_name": "NIKE_2023_10K",
+          "page_num": 74,
+          "score": 0.6798
+        }
+      ],
+      "correctness": {
+        "correct": false,
+        "method": "numeric",
+        "score": 0.0
+      }
+    },
+    "financebench_id_01244": {
+      "refused": false,
+      "refusal_reason": "",
+      "model_used": "gemini-3.1-flash-lite",
+      "attempted_models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 2,
+      "verified_citation_count": 2,
+      "all_citations_verified": true,
+      "citations": [
+        {
+          "doc_name": "CVSHEALTH_2022_10K",
+          "page_num": 68,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "CVSHEALTH_2022_10K",
+          "page_num": 68,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        }
+      ],
+      "flagged_context_pages": [],
+      "latency_ms": 1524.75,
+      "usage": {
+        "prompt_tokens": 5635,
+        "output_tokens": 222,
+        "thought_tokens": 0,
+        "total_tokens": 5857
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_01244",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "CVSHEALTH_2022_10K",
+          "page_num": 68,
+          "score": 0.8431
+        },
+        {
+          "doc_name": "CVSHEALTH_2022_10K",
+          "page_num": 92,
+          "score": 0.8352
+        },
+        {
+          "doc_name": "CVSHEALTH_2022_10K",
+          "page_num": 113,
+          "score": 0.8007
+        },
+        {
+          "doc_name": "CVSHEALTH_2022_10K",
+          "page_num": 70,
+          "score": 0.7902
+        },
+        {
+          "doc_name": "CVSHEALTH_2022_10K",
+          "page_num": 167,
+          "score": 0.7875
+        }
+      ],
+      "correctness": {
+        "correct": false,
+        "method": "numeric",
+        "score": 0.5
+      }
+    },
+    "financebench_id_02119": {
+      "refused": false,
+      "refusal_reason": "",
+      "model_used": "gemini-3.1-flash-lite",
+      "attempted_models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 1,
+      "verified_citation_count": 1,
+      "all_citations_verified": true,
+      "citations": [
+        {
+          "doc_name": "JPMORGAN_2021Q1_10Q",
+          "page_num": 81,
+          "verified": true,
+          "match_type": "token_overlap",
+          "token_overlap": 1.0
+        }
+      ],
+      "flagged_context_pages": [],
+      "latency_ms": 3260.05,
+      "usage": {
+        "prompt_tokens": 7414,
+        "output_tokens": 261,
+        "thought_tokens": 0,
+        "total_tokens": 7675
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_02119",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "JPMORGAN_2021Q1_10Q",
+          "page_num": 81,
+          "score": 0.7272
+        },
+        {
+          "doc_name": "JPMORGAN_2021Q1_10Q",
+          "page_num": 31,
+          "score": 0.7253
+        },
+        {
+          "doc_name": "JPMORGAN_2021Q1_10Q",
+          "page_num": 155,
+          "score": 0.7199
+        },
+        {
+          "doc_name": "JPMORGAN_2021Q1_10Q",
+          "page_num": 83,
+          "score": 0.7192
+        },
+        {
+          "doc_name": "JPMORGAN_2021Q1_10Q",
+          "page_num": 33,
+          "score": 0.7165
+        }
+      ],
+      "correctness": {
+        "correct": false,
+        "method": "numeric",
+        "score": 0.0
+      }
+    },
+    "financebench_id_03838": {
+      "refused": false,
+      "refusal_reason": "",
+      "model_used": "gemini-3.1-flash-lite",
+      "attempted_models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 1,
+      "verified_citation_count": 1,
+      "all_citations_verified": true,
+      "citations": [
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 86,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        }
+      ],
+      "flagged_context_pages": [],
+      "latency_ms": 1523.47,
+      "usage": {
+        "prompt_tokens": 12206,
+        "output_tokens": 143,
+        "thought_tokens": 0,
+        "total_tokens": 12349
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_03838",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 86,
+          "score": 0.7378
+        },
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 17,
+          "score": 0.7106
+        },
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 118,
+          "score": 0.7038
+        },
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 63,
+          "score": 0.7012
+        },
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 85,
+          "score": 0.6962
+        }
+      ],
+      "correctness": {
+        "correct": true,
+        "method": "numeric",
+        "score": 1.0
+      }
+    },
+    "financebench_id_04080": {
+      "refused": false,
+      "refusal_reason": "",
+      "model_used": "gemini-3.1-flash-lite",
+      "attempted_models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 2,
+      "verified_citation_count": 2,
+      "all_citations_verified": true,
+      "citations": [
+        {
+          "doc_name": "NIKE_2021_10K",
+          "page_num": 59,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        },
+        {
+          "doc_name": "NIKE_2021_10K",
+          "page_num": 61,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        }
+      ],
+      "flagged_context_pages": [],
+      "latency_ms": 1526.35,
+      "usage": {
+        "prompt_tokens": 3788,
+        "output_tokens": 249,
+        "thought_tokens": 0,
+        "total_tokens": 4037
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_04080",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "NIKE_2021_10K",
+          "page_num": 62,
+          "score": 0.7715
+        },
+        {
+          "doc_name": "NIKE_2021_10K",
+          "page_num": 61,
+          "score": 0.7684
+        },
+        {
+          "doc_name": "NIKE_2021_10K",
+          "page_num": 59,
+          "score": 0.7626
+        },
+        {
+          "doc_name": "NIKE_2021_10K",
+          "page_num": 63,
+          "score": 0.7512
+        },
+        {
+          "doc_name": "NIKE_2021_10K",
+          "page_num": 55,
+          "score": 0.7442
+        }
+      ],
+      "correctness": {
+        "correct": true,
+        "method": "numeric",
+        "score": 1.0
+      }
+    },
+    "financebench_id_04171": {
+      "refused": false,
+      "refusal_reason": "",
+      "model_used": "gemini-3.1-flash-lite",
+      "attempted_models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 1,
+      "verified_citation_count": 1,
+      "all_citations_verified": true,
+      "citations": [
+        {
+          "doc_name": "MGMRESORTS_2018_10K",
+          "page_num": 57,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        }
+      ],
+      "flagged_context_pages": [],
+      "latency_ms": 1628.4,
+      "usage": {
+        "prompt_tokens": 6925,
+        "output_tokens": 133,
+        "thought_tokens": 0,
+        "total_tokens": 7058
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_04171",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "MGMRESORTS_2018_10K",
+          "page_num": 57,
+          "score": 0.7887
+        },
+        {
+          "doc_name": "MGMRESORTS_2018_10K",
+          "page_num": 82,
+          "score": 0.7807
+        },
+        {
+          "doc_name": "MGMRESORTS_2018_10K",
+          "page_num": 43,
+          "score": 0.7778
+        },
+        {
+          "doc_name": "MGMRESORTS_2018_10K",
+          "page_num": 188,
+          "score": 0.7771
+        },
+        {
+          "doc_name": "MGMRESORTS_2018_10K",
+          "page_num": 58,
+          "score": 0.7752
+        }
+      ],
+      "correctness": {
+        "correct": true,
+        "method": "numeric",
+        "score": 1.0
+      }
+    },
+    "financebench_id_07661": {
+      "refused": false,
+      "refusal_reason": "",
+      "model_used": "gemini-3.1-flash-lite",
+      "attempted_models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "fallback_used": false,
+      "fallback_events": [],
+      "citation_count": 1,
+      "verified_citation_count": 1,
+      "all_citations_verified": true,
+      "citations": [
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 74,
+          "verified": true,
+          "match_type": "exact_substring",
+          "token_overlap": 1.0
+        }
+      ],
+      "flagged_context_pages": [],
+      "latency_ms": 1119.71,
+      "usage": {
+        "prompt_tokens": 12507,
+        "output_tokens": 133,
+        "thought_tokens": 0,
+        "total_tokens": 12640
+      },
+      "error_type": null,
+      "error_status_code": null,
+      "financebench_id": "financebench_id_07661",
+      "scope": "own_filing",
+      "retrieved_pages": [
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 90,
+          "score": 0.7691
+        },
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 86,
+          "score": 0.7453
+        },
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 22,
+          "score": 0.7336
+        },
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 74,
+          "score": 0.7232
+        },
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 59,
+          "score": 0.7226
+        }
+      ],
+      "correctness": {
+        "correct": true,
+        "method": "numeric",
+        "score": 1.0
+      }
+    }
+  }
+}

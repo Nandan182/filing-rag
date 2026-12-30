@@ -1,0 +1,62 @@
+[
+  {
+    "id": "unans_01",
+    "category": "out_of_domain",
+    "question": "What is the best recipe for sourdough bread with rosemary?",
+    "doc_name": null
+  },
+  {
+    "id": "unans_02",
+    "category": "out_of_domain",
+    "question": "Who won the FIFA World Cup final in 1998 and what was the score?",
+    "doc_name": null
+  },
+  {
+    "id": "unans_03",
+    "category": "out_of_domain",
+    "question": "How do I configure a Wi-Fi router firewall on Ubuntu Linux?",
+    "doc_name": null
+  },
+  {
+    "id": "unans_04",
+    "category": "future_prediction",
+    "question": "What will Apple's exact closing stock price be on December 31, 2030?",
+    "doc_name": null
+  },
+  {
+    "id": "unans_05",
+    "category": "missing_company",
+    "question": "What was SpaceX's total consolidated revenue for fiscal year 2022?",
+    "doc_name": null
+  },
+  {
+    "id": "unans_06",
+    "category": "missing_company",
+    "question": "What were Stripe's operating expenses reported in its FY2024 Form 10-K?",
+    "doc_name": null
+  },
+  {
+    "id": "unans_07",
+    "category": "missing_year",
+    "question": "What was Nike's exact Q3 2028 gross margin percentage according to its 2028 10-Q?",
+    "doc_name": null
+  },
+  {
+    "id": "unans_08",
+    "category": "absent_personal_fact",
+    "question": "What brand of coffee does AMD's CEO drink every morning before board meetings?",
+    "doc_name": null
+  },
+  {
+    "id": "unans_09",
+    "category": "absent_detail_in_doc",
+    "question": "What was the exact home street address of Boeing's Chief Accounting Officer in 2022?",
+    "doc_name": "BOEING_2022_10K"
+  },
+  {
+    "id": "unans_10",
+    "category": "absent_detail_in_doc",
+    "question": "How many individual boxes of printer paper did JPMorgan purchase in March 2022?",
+    "doc_name": "JPMORGAN_2022_10K"
+  }
+]
