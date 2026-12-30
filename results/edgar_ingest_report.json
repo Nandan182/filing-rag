@@ -1,13 +1,13 @@
 {
   "status": "ok",
   "edgar_documents": 6,
-  "edgar_chunks": 1087,
+  "edgar_chunks": 1010,
   "chunks_ingested_this_run": 1087,
   "original_corpus_counts": {
     "documents": 84,
     "chunks": 26086
   },
-  "db_size_mb": 153.59,
+  "db_size_mb": 156.66,
   "filings": [
     {
       "doc_name": "MSFT_20260630_10K_EDGAR",
@@ -22,416 +22,32 @@
       "hidden_chars_removed": 0,
       "ignored_hidden_blocks": 3,
       "flagged_sections": [],
-      "section_count": 137,
-      "chunk_count": 281,
+      "section_count": 24,
+      "chunk_count": 230,
       "sections": [
         {
           "section_id": "preamble",
           "section_heading": "Cover / Preamble",
           "anchor_id": null,
           "block_index": 0,
-          "char_count": 4363,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p1_item_1",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 174,
-          "char_count": 110,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p1_item_1a",
-          "section_heading": "P1 Item 1A",
-          "anchor_id": null,
-          "block_index": 203,
-          "char_count": 48,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p1_item_1b",
-          "section_heading": "P1 Item 1B",
-          "anchor_id": null,
-          "block_index": 218,
-          "char_count": 61,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p1_item_1c",
-          "section_heading": "P1 Item 1C",
-          "anchor_id": null,
-          "block_index": 233,
-          "char_count": 57,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p1_item_2",
-          "section_heading": "P1 Item 2",
-          "anchor_id": null,
-          "block_index": 252,
-          "char_count": 45,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p1_item_3",
-          "section_heading": "P1 Item 3",
-          "anchor_id": null,
-          "block_index": 267,
-          "char_count": 52,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p1_item_4",
-          "section_heading": "P1 Item 4",
-          "anchor_id": null,
-          "block_index": 282,
-          "char_count": 86,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p2_item_5",
-          "section_heading": "P2 Item 5",
-          "anchor_id": null,
-          "block_index": 308,
-          "char_count": 144,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p2_item_6",
-          "section_heading": "P2 Item 6",
-          "anchor_id": null,
-          "block_index": 323,
-          "char_count": 45,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p2_item_7",
-          "section_heading": "P2 Item 7",
-          "anchor_id": null,
-          "block_index": 338,
-          "char_count": 120,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p2_item_7a",
-          "section_heading": "P2 Item 7A",
-          "anchor_id": null,
-          "block_index": 353,
-          "char_count": 94,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p2_item_8",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 368,
-          "char_count": 78,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p2_item_9",
-          "section_heading": "P2 Item 9",
-          "anchor_id": null,
-          "block_index": 383,
-          "char_count": 119,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p2_item_9a",
-          "section_heading": "P2 Item 9A",
-          "anchor_id": null,
-          "block_index": 398,
-          "char_count": 235,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p2_item_9b",
-          "section_heading": "P2 Item 9B",
-          "anchor_id": null,
-          "block_index": 441,
-          "char_count": 55,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p2_item_9c",
-          "section_heading": "P2 Item 9C",
-          "anchor_id": null,
-          "block_index": 457,
-          "char_count": 132,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p3_item_10",
-          "section_heading": "P3 Item 10",
-          "anchor_id": null,
-          "block_index": 483,
-          "char_count": 91,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p3_item_11",
-          "section_heading": "P3 Item 11",
-          "anchor_id": null,
-          "block_index": 498,
-          "char_count": 58,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p3_item_12",
-          "section_heading": "P3 Item 12",
-          "anchor_id": null,
-          "block_index": 513,
-          "char_count": 130,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p3_item_13",
-          "section_heading": "P3 Item 13",
-          "anchor_id": null,
-          "block_index": 528,
-          "char_count": 109,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p3_item_14",
-          "section_heading": "P3 Item 14",
-          "anchor_id": null,
-          "block_index": 543,
-          "char_count": 102,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p4_item_15",
-          "section_heading": "P4 Item 15",
-          "anchor_id": null,
-          "block_index": 569,
-          "char_count": 174,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p1_item_1_2",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 612,
-          "char_count": 1786,
-          "chunk_count": 1
+          "char_count": 8121,
+          "chunk_count": 6
         },
         {
           "section_id": "p1_item_1_business",
           "section_heading": "P1 Item 1 \u2014 BUSINESS",
           "anchor_id": "item_1_business",
           "block_index": 616,
-          "char_count": 2182,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p1_item_1_3",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 629,
-          "char_count": 3929,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p1_item_1_4",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 663,
-          "char_count": 4248,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p1_item_1_5",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 686,
-          "char_count": 3753,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p1_item_1_6",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 705,
-          "char_count": 4792,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p1_item_1_7",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 720,
-          "char_count": 3541,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p1_item_1_8",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 756,
-          "char_count": 4978,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p1_item_1_9",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 771,
-          "char_count": 4669,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p1_item_1_10",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 787,
-          "char_count": 3023,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p1_item_1_11",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 799,
-          "char_count": 3841,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p1_item_1_12",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 884,
-          "char_count": 2312,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p1_item_1a_2",
-          "section_heading": "P1 Item 1A",
-          "anchor_id": null,
-          "block_index": 905,
-          "char_count": 7,
-          "chunk_count": 1
+          "char_count": 41208,
+          "chunk_count": 19
         },
         {
           "section_id": "p1_item_1a_risk_factors",
           "section_heading": "P1 Item 1A \u2014 RISK FACTORS",
           "anchor_id": "item_1a_risk_factors",
           "block_index": 906,
-          "char_count": 4816,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p1_item_1a_3",
-          "section_heading": "P1 Item 1A",
-          "anchor_id": null,
-          "block_index": 922,
-          "char_count": 4902,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p1_item_1a_4",
-          "section_heading": "P1 Item 1A",
-          "anchor_id": null,
-          "block_index": 940,
-          "char_count": 5066,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p1_item_1a_5",
-          "section_heading": "P1 Item 1A",
-          "anchor_id": null,
-          "block_index": 961,
-          "char_count": 5731,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p1_item_1a_6",
-          "section_heading": "P1 Item 1A",
-          "anchor_id": null,
-          "block_index": 971,
-          "char_count": 5907,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p1_item_1a_7",
-          "section_heading": "P1 Item 1A",
-          "anchor_id": null,
-          "block_index": 978,
-          "char_count": 5711,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p1_item_1a_8",
-          "section_heading": "P1 Item 1A",
-          "anchor_id": null,
-          "block_index": 988,
-          "char_count": 5186,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p1_item_1a_9",
-          "section_heading": "P1 Item 1A",
-          "anchor_id": null,
-          "block_index": 996,
-          "char_count": 5814,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p1_item_1a_10",
-          "section_heading": "P1 Item 1A",
-          "anchor_id": null,
-          "block_index": 1006,
-          "char_count": 5870,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p1_item_1a_11",
-          "section_heading": "P1 Item 1A",
-          "anchor_id": null,
-          "block_index": 1016,
-          "char_count": 5489,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p1_item_1a_12",
-          "section_heading": "P1 Item 1A",
-          "anchor_id": null,
-          "block_index": 1028,
-          "char_count": 5218,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p1_item_1a_13",
-          "section_heading": "P1 Item 1A",
-          "anchor_id": null,
-          "block_index": 1041,
-          "char_count": 5668,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p1_item_1a_14",
-          "section_heading": "P1 Item 1A",
-          "anchor_id": null,
-          "block_index": 1053,
-          "char_count": 5428,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p1_item_1a_15",
-          "section_heading": "P1 Item 1A",
-          "anchor_id": null,
-          "block_index": 1065,
-          "char_count": 5084,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p1_item_1a_16",
-          "section_heading": "P1 Item 1A",
-          "anchor_id": null,
-          "block_index": 1082,
-          "char_count": 5291,
-          "chunk_count": 3
+          "char_count": 81083,
+          "chunk_count": 38
         },
         {
           "section_id": "p1_item_1b_unresolved_staff_comments",
@@ -446,16 +62,8 @@
           "section_heading": "P1 Item 1C \u2014 CYBERSECURITY",
           "anchor_id": "item_1c_cybersecurity",
           "block_index": 1093,
-          "char_count": 4167,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p1_item_1c_2",
-          "section_heading": "P1 Item 1C",
-          "anchor_id": null,
-          "block_index": 1103,
-          "char_count": 4071,
-          "chunk_count": 2
+          "char_count": 8231,
+          "chunk_count": 4
         },
         {
           "section_id": "p1_item_2_properties",
@@ -478,15 +86,7 @@
           "section_heading": "P1 Item 4 \u2014 MINE SAFETY DISCLOSURES",
           "anchor_id": "item_4_mine_safety_disclosures",
           "block_index": 1230,
-          "char_count": 58,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p2_item_5_2",
-          "section_heading": "P2 Item 5",
-          "anchor_id": null,
-          "block_index": 1234,
-          "char_count": 14,
+          "char_count": 66,
           "chunk_count": 1
         },
         {
@@ -498,19 +98,11 @@
           "chunk_count": 2
         },
         {
-          "section_id": "p2_item_6_2",
-          "section_heading": "P2 Item 6",
-          "anchor_id": null,
-          "block_index": 1579,
-          "char_count": 36,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p2_item_7_2",
-          "section_heading": "P2 Item 7",
-          "anchor_id": null,
-          "block_index": 1583,
-          "char_count": 6,
+          "section_id": "p2_item_6_reserved",
+          "section_heading": "P2 Item 6 \u2014 [RESERVED]",
+          "anchor_id": "item_6_reserved",
+          "block_index": 1580,
+          "char_count": 29,
           "chunk_count": 1
         },
         {
@@ -518,128 +110,8 @@
           "section_heading": "P2 Item 7 \u2014 MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
           "anchor_id": "item_7_managements_discussion_analysis_f",
           "block_index": 1584,
-          "char_count": 3587,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p2_item_7_3",
-          "section_heading": "P2 Item 7",
-          "anchor_id": null,
-          "block_index": 1615,
-          "char_count": 3917,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p2_item_7_4",
-          "section_heading": "P2 Item 7",
-          "anchor_id": null,
-          "block_index": 1630,
-          "char_count": 3599,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p2_item_7_5",
-          "section_heading": "P2 Item 7",
-          "anchor_id": null,
-          "block_index": 1706,
-          "char_count": 3430,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p2_item_7_6",
-          "section_heading": "P2 Item 7",
-          "anchor_id": null,
-          "block_index": 1940,
-          "char_count": 3401,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p2_item_7_7",
-          "section_heading": "P2 Item 7",
-          "anchor_id": null,
-          "block_index": 2568,
-          "char_count": 3162,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p2_item_7_8",
-          "section_heading": "P2 Item 7",
-          "anchor_id": null,
-          "block_index": 2601,
-          "char_count": 3127,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p2_item_7_9",
-          "section_heading": "P2 Item 7",
-          "anchor_id": null,
-          "block_index": 2866,
-          "char_count": 3349,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p2_item_7_10",
-          "section_heading": "P2 Item 7",
-          "anchor_id": null,
-          "block_index": 3035,
-          "char_count": 3894,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p2_item_7_11",
-          "section_heading": "P2 Item 7",
-          "anchor_id": null,
-          "block_index": 3533,
-          "char_count": 4868,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p2_item_7_12",
-          "section_heading": "P2 Item 7",
-          "anchor_id": null,
-          "block_index": 3545,
-          "char_count": 3270,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p2_item_7_13",
-          "section_heading": "P2 Item 7",
-          "anchor_id": null,
-          "block_index": 3825,
-          "char_count": 4409,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p2_item_7_14",
-          "section_heading": "P2 Item 7",
-          "anchor_id": null,
-          "block_index": 3841,
-          "char_count": 4826,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p2_item_7_15",
-          "section_heading": "P2 Item 7",
-          "anchor_id": null,
-          "block_index": 3852,
-          "char_count": 3804,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p2_item_7_16",
-          "section_heading": "P2 Item 7",
-          "anchor_id": null,
-          "block_index": 3863,
-          "char_count": 1945,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p2_item_7a_2",
-          "section_heading": "P2 Item 7A",
-          "anchor_id": null,
-          "block_index": 3885,
-          "char_count": 7,
-          "chunk_count": 1
+          "char_count": 54504,
+          "chunk_count": 30
         },
         {
           "section_id": "p2_item_7a_quantitative_and_qualitative_disclosu",
@@ -650,324 +122,12 @@
           "chunk_count": 2
         },
         {
-          "section_id": "p2_item_8_2",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 4046,
-          "char_count": 6,
-          "chunk_count": 1
-        },
-        {
           "section_id": "p2_item_8_financial_statements_and_supplementary",
           "section_heading": "P2 Item 8 \u2014 FINANCIAL STATEMENTS AND SUPPLEMENTARY DATA",
           "anchor_id": "item_8_financial_statements_and_supplem",
           "block_index": 4047,
-          "char_count": 2012,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p2_item_8_3",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 4653,
-          "char_count": 862,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p2_item_8_4",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 4904,
-          "char_count": 2720,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p2_item_8_5",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 5528,
-          "char_count": 3588,
-          "chunk_count": 4
-        },
-        {
-          "section_id": "p2_item_8_6",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 6470,
-          "char_count": 1892,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p2_item_8_7",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 7006,
-          "char_count": 3089,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p2_item_8_8",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 7025,
-          "char_count": 4464,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p2_item_8_9",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 7039,
-          "char_count": 4975,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p2_item_8_10",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 7054,
-          "char_count": 4339,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p2_item_8_11",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 7071,
-          "char_count": 4613,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p2_item_8_12",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 7082,
-          "char_count": 5195,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p2_item_8_13",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 7099,
-          "char_count": 3987,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p2_item_8_14",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 7118,
-          "char_count": 3611,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p2_item_8_15",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 7622,
-          "char_count": 1190,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p2_item_8_16",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 7925,
-          "char_count": 3805,
-          "chunk_count": 5
-        },
-        {
-          "section_id": "p2_item_8_17",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 9332,
-          "char_count": 4521,
-          "chunk_count": 5
-        },
-        {
-          "section_id": "p2_item_8_18",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 10740,
-          "char_count": 4031,
-          "chunk_count": 4
-        },
-        {
-          "section_id": "p2_item_8_19",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 11758,
-          "char_count": 3348,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p2_item_8_20",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 11937,
-          "char_count": 3310,
-          "chunk_count": 4
-        },
-        {
-          "section_id": "p2_item_8_21",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 12942,
-          "char_count": 3280,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p2_item_8_22",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 13454,
-          "char_count": 3457,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p2_item_8_23",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 14103,
-          "char_count": 3365,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p2_item_8_24",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 14654,
-          "char_count": 3745,
-          "chunk_count": 4
-        },
-        {
-          "section_id": "p2_item_8_25",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 15532,
-          "char_count": 2032,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p2_item_8_26",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 16142,
-          "char_count": 3343,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p2_item_8_27",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 16616,
-          "char_count": 3782,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p2_item_8_28",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 17119,
-          "char_count": 4023,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p2_item_8_29",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 17432,
-          "char_count": 2742,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p2_item_8_30",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 17814,
-          "char_count": 3418,
-          "chunk_count": 4
-        },
-        {
-          "section_id": "p2_item_8_31",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 18652,
-          "char_count": 3639,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p2_item_8_32",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 19100,
-          "char_count": 2222,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p2_item_8_33",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 19539,
-          "char_count": 4006,
-          "chunk_count": 4
-        },
-        {
-          "section_id": "p2_item_8_34",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 20286,
-          "char_count": 3027,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p2_item_8_35",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 20573,
-          "char_count": 3691,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p2_item_8_36",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 20603,
-          "char_count": 4198,
-          "chunk_count": 4
-        },
-        {
-          "section_id": "p2_item_8_37",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 21376,
-          "char_count": 2444,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p2_item_8_38",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 21765,
-          "char_count": 3468,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p2_item_8_39",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 21778,
-          "char_count": 2973,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p2_item_8_40",
-          "section_heading": "P2 Item 8",
-          "anchor_id": null,
-          "block_index": 21812,
-          "char_count": 2435,
-          "chunk_count": 1
+          "char_count": 130614,
+          "chunk_count": 97
         },
         {
           "section_id": "p2_item_9_changes_in_and_disagreements_with_acco",
@@ -982,16 +142,8 @@
           "section_heading": "P2 Item 9A \u2014 CONTROLS AND PROCEDURES",
           "anchor_id": "item_9a_controls_procedures",
           "block_index": 21838,
-          "char_count": 2594,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p2_item_9a_2",
-          "section_heading": "P2 Item 9A",
-          "anchor_id": null,
-          "block_index": 21845,
-          "char_count": 4068,
-          "chunk_count": 2
+          "char_count": 6655,
+          "chunk_count": 3
         },
         {
           "section_id": "p2_item_9b_other_information",
@@ -1046,15 +198,7 @@
           "section_heading": "P3 Item 14 \u2014 PRINCIPAL ACCOUNTANT FEES AND SERVICES",
           "anchor_id": "item_14_principal_accounting_fees_servic",
           "block_index": 21885,
-          "char_count": 416,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p4_item_15_2",
-          "section_heading": "P4 Item 15",
-          "anchor_id": null,
-          "block_index": 21889,
-          "char_count": 15,
+          "char_count": 424,
           "chunk_count": 1
         },
         {
@@ -1062,56 +206,8 @@
           "section_heading": "P4 Item 15 \u2014 EXHIBIT AND FINANCIAL STATEMENT SCHEDULES",
           "anchor_id": "item_15_exhibits_financial_statement_sch",
           "block_index": 21891,
-          "char_count": 2170,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p4_item_15_3",
-          "section_heading": "P4 Item 15",
-          "anchor_id": null,
-          "block_index": 22157,
-          "char_count": 2314,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p4_item_15_4",
-          "section_heading": "P4 Item 15",
-          "anchor_id": null,
-          "block_index": 22351,
-          "char_count": 2171,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p4_item_15_5",
-          "section_heading": "P4 Item 15",
-          "anchor_id": null,
-          "block_index": 22518,
-          "char_count": 2473,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p4_item_15_6",
-          "section_heading": "P4 Item 15",
-          "anchor_id": null,
-          "block_index": 22752,
-          "char_count": 3072,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p4_item_15_7",
-          "section_heading": "P4 Item 15",
-          "anchor_id": null,
-          "block_index": 23208,
-          "char_count": 3209,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p4_item_15_8",
-          "section_heading": "P4 Item 15",
-          "anchor_id": null,
-          "block_index": 23872,
-          "char_count": 805,
-          "chunk_count": 1
+          "char_count": 16172,
+          "chunk_count": 14
         },
         {
           "section_id": "signatures",
@@ -1136,416 +232,32 @@
       "hidden_chars_removed": 0,
       "ignored_hidden_blocks": 5,
       "flagged_sections": [],
-      "section_count": 75,
-      "chunk_count": 169,
+      "section_count": 10,
+      "chunk_count": 140,
       "sections": [
         {
           "section_id": "preamble",
           "section_heading": "Cover / Preamble",
           "anchor_id": null,
           "block_index": 0,
-          "char_count": 2866,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p1_item_1",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 145,
-          "char_count": 690,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p1_item_2",
-          "section_heading": "P1 Item 2",
-          "anchor_id": null,
-          "block_index": 247,
-          "char_count": 114,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p1_item_3",
-          "section_heading": "P1 Item 3",
-          "anchor_id": null,
-          "block_index": 259,
-          "char_count": 87,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p1_item_4",
-          "section_heading": "P1 Item 4",
-          "anchor_id": null,
-          "block_index": 271,
-          "char_count": 95,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p2_item_1",
-          "section_heading": "P2 Item 1",
-          "anchor_id": null,
-          "block_index": 293,
-          "char_count": 46,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p2_item_1a",
-          "section_heading": "P2 Item 1A",
-          "anchor_id": null,
-          "block_index": 305,
-          "char_count": 42,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p2_item_2",
-          "section_heading": "P2 Item 2",
-          "anchor_id": null,
-          "block_index": 317,
-          "char_count": 88,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p2_item_5",
-          "section_heading": "P2 Item 5",
-          "anchor_id": null,
-          "block_index": 329,
-          "char_count": 44,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p2_item_6",
-          "section_heading": "P2 Item 6",
-          "anchor_id": null,
-          "block_index": 340,
-          "char_count": 59,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p1_item_1_2",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 356,
-          "char_count": 36,
-          "chunk_count": 1
+          "char_count": 4097,
+          "chunk_count": 3
         },
         {
           "section_id": "p1_item_1_financial_statements",
           "section_heading": "P1 Item 1 \u2014 FINANCIAL STATEMENTS",
           "anchor_id": "item_1_financial_statements",
           "block_index": 358,
-          "char_count": 1553,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p1_item_1_3",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 798,
-          "char_count": 737,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p1_item_1_4",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 985,
-          "char_count": 2769,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p1_item_1_5",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 1621,
-          "char_count": 2728,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p1_item_1_6",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 2281,
-          "char_count": 1581,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p1_item_1_7",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 2692,
-          "char_count": 4068,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p1_item_1_8",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 2710,
-          "char_count": 5478,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p1_item_1_9",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 2721,
-          "char_count": 4686,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p1_item_1_10",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 2740,
-          "char_count": 3067,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p1_item_1_11",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 3112,
-          "char_count": 1066,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p1_item_1_12",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 3354,
-          "char_count": 3606,
-          "chunk_count": 4
-        },
-        {
-          "section_id": "p1_item_1_13",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 4664,
-          "char_count": 4400,
-          "chunk_count": 5
-        },
-        {
-          "section_id": "p1_item_1_14",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 6000,
-          "char_count": 4457,
-          "chunk_count": 4
-        },
-        {
-          "section_id": "p1_item_1_15",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 7099,
-          "char_count": 3149,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p1_item_1_16",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 7294,
-          "char_count": 3287,
-          "chunk_count": 4
-        },
-        {
-          "section_id": "p1_item_1_17",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 8288,
-          "char_count": 2989,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p1_item_1_18",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 8976,
-          "char_count": 3068,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p1_item_1_19",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 9425,
-          "char_count": 4184,
-          "chunk_count": 4
-        },
-        {
-          "section_id": "p1_item_1_20",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 10361,
-          "char_count": 3495,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p1_item_1_21",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 10578,
-          "char_count": 3368,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p1_item_1_22",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 11359,
-          "char_count": 3529,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p1_item_1_23",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 11678,
-          "char_count": 3327,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p1_item_1_24",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 12230,
-          "char_count": 3899,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p1_item_1_25",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 12256,
-          "char_count": 3080,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p1_item_1_26",
-          "section_heading": "P1 Item 1",
-          "anchor_id": null,
-          "block_index": 12808,
-          "char_count": 2507,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p1_item_2_2",
-          "section_heading": "P1 Item 2",
-          "anchor_id": null,
-          "block_index": 12822,
-          "char_count": 6,
-          "chunk_count": 1
+          "char_count": 79934,
+          "chunk_count": 62
         },
         {
           "section_id": "p1_item_2_management_s_discussion_and_analysis_o",
           "section_heading": "P1 Item 2 \u2014 MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
           "anchor_id": "item_2_managements_discussion_analysis_f",
           "block_index": 12823,
-          "char_count": 3707,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p1_item_2_3",
-          "section_heading": "P1 Item 2",
-          "anchor_id": null,
-          "block_index": 12851,
-          "char_count": 4404,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p1_item_2_4",
-          "section_heading": "P1 Item 2",
-          "anchor_id": null,
-          "block_index": 12866,
-          "char_count": 2494,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p1_item_2_5",
-          "section_heading": "P1 Item 2",
-          "anchor_id": null,
-          "block_index": 12876,
-          "char_count": 2985,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p1_item_2_6",
-          "section_heading": "P1 Item 2",
-          "anchor_id": null,
-          "block_index": 12965,
-          "char_count": 2658,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p1_item_2_7",
-          "section_heading": "P1 Item 2",
-          "anchor_id": null,
-          "block_index": 13192,
-          "char_count": 3564,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p1_item_2_8",
-          "section_heading": "P1 Item 2",
-          "anchor_id": null,
-          "block_index": 13718,
-          "char_count": 3265,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p1_item_2_9",
-          "section_heading": "P1 Item 2",
-          "anchor_id": null,
-          "block_index": 13945,
-          "char_count": 2908,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p1_item_2_10",
-          "section_heading": "P1 Item 2",
-          "anchor_id": null,
-          "block_index": 14216,
-          "char_count": 3833,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p1_item_2_11",
-          "section_heading": "P1 Item 2",
-          "anchor_id": null,
-          "block_index": 14605,
-          "char_count": 4653,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p1_item_2_12",
-          "section_heading": "P1 Item 2",
-          "anchor_id": null,
-          "block_index": 14617,
-          "char_count": 3711,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p1_item_2_13",
-          "section_heading": "P1 Item 2",
-          "anchor_id": null,
-          "block_index": 14704,
-          "char_count": 4237,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p1_item_2_14",
-          "section_heading": "P1 Item 2",
-          "anchor_id": null,
-          "block_index": 14718,
-          "char_count": 4656,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p1_item_2_15",
-          "section_heading": "P1 Item 2",
-          "anchor_id": null,
-          "block_index": 14729,
-          "char_count": 2805,
-          "chunk_count": 2
+          "char_count": 49802,
+          "chunk_count": 28
         },
         {
           "section_id": "p1_item_3_quantitative_and_qualitative_disclosur",
@@ -1576,128 +288,8 @@
           "section_heading": "P2 Item 1A \u2014 RISK FACTORS",
           "anchor_id": "item_1a_risk_factors",
           "block_index": 14902,
-          "char_count": 4171,
-          "chunk_count": 2
-        },
-        {
-          "section_id": "p2_item_1a_2",
-          "section_heading": "P2 Item 1A",
-          "anchor_id": null,
-          "block_index": 14918,
-          "char_count": 5312,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p2_item_1a_3",
-          "section_heading": "P2 Item 1A",
-          "anchor_id": null,
-          "block_index": 14937,
-          "char_count": 4897,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p2_item_1a_4",
-          "section_heading": "P2 Item 1A",
-          "anchor_id": null,
-          "block_index": 14957,
-          "char_count": 5564,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p2_item_1a_5",
-          "section_heading": "P2 Item 1A",
-          "anchor_id": null,
-          "block_index": 14968,
-          "char_count": 6414,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p2_item_1a_6",
-          "section_heading": "P2 Item 1A",
-          "anchor_id": null,
-          "block_index": 14975,
-          "char_count": 5665,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p2_item_1a_7",
-          "section_heading": "P2 Item 1A",
-          "anchor_id": null,
-          "block_index": 14984,
-          "char_count": 5893,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p2_item_1a_8",
-          "section_heading": "P2 Item 1A",
-          "anchor_id": null,
-          "block_index": 14993,
-          "char_count": 5705,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p2_item_1a_9",
-          "section_heading": "P2 Item 1A",
-          "anchor_id": null,
-          "block_index": 15004,
-          "char_count": 5887,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p2_item_1a_10",
-          "section_heading": "P2 Item 1A",
-          "anchor_id": null,
-          "block_index": 15014,
-          "char_count": 5381,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p2_item_1a_11",
-          "section_heading": "P2 Item 1A",
-          "anchor_id": null,
-          "block_index": 15024,
-          "char_count": 5719,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p2_item_1a_12",
-          "section_heading": "P2 Item 1A",
-          "anchor_id": null,
-          "block_index": 15038,
-          "char_count": 5187,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p2_item_1a_13",
-          "section_heading": "P2 Item 1A",
-          "anchor_id": null,
-          "block_index": 15051,
-          "char_count": 5495,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p2_item_1a_14",
-          "section_heading": "P2 Item 1A",
-          "anchor_id": null,
-          "block_index": 15061,
-          "char_count": 5713,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p2_item_1a_15",
-          "section_heading": "P2 Item 1A",
-          "anchor_id": null,
-          "block_index": 15072,
-          "char_count": 5167,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "p2_item_2_2",
-          "section_heading": "P2 Item 2",
-          "anchor_id": null,
-          "block_index": 15081,
-          "char_count": 6,
-          "chunk_count": 1
+          "char_count": 82072,
+          "chunk_count": 38
         },
         {
           "section_id": "p2_item_2_unregistered_sales_of_equity_securitie",
@@ -1708,27 +300,11 @@
           "chunk_count": 2
         },
         {
-          "section_id": "p2_item_5_2",
-          "section_heading": "P2 Item 5",
-          "anchor_id": null,
-          "block_index": 15478,
-          "char_count": 6,
-          "chunk_count": 1
-        },
-        {
           "section_id": "p2_item_5_other_information",
           "section_heading": "P2 Item 5 \u2014 OTHER INFORMATION",
           "anchor_id": "item_5",
           "block_index": 15479,
           "char_count": 373,
-          "chunk_count": 1
-        },
-        {
-          "section_id": "p2_item_6_2",
-          "section_heading": "P2 Item 6",
-          "anchor_id": null,
-          "block_index": 15484,
-          "char_count": 6,
           "chunk_count": 1
         },
         {
@@ -1964,32 +540,72 @@
       "hidden_chars_removed": 0,
       "ignored_hidden_blocks": 3,
       "flagged_sections": [],
-      "section_count": 5,
-      "chunk_count": 135,
+      "section_count": 10,
+      "chunk_count": 138,
       "sections": [
         {
           "section_id": "preamble",
           "section_heading": "Cover / Preamble",
           "anchor_id": null,
           "block_index": 0,
-          "char_count": 3579,
+          "char_count": 3682,
           "chunk_count": 2
         },
         {
-          "section_id": "item_5",
-          "section_heading": "Item 5",
+          "section_id": "p1_item_1_condensed_consolidated_financial_state",
+          "section_heading": "P1 Item 1 \u2014 CONDENSED CONSOLIDATED FINANCIAL STATEMENTS",
+          "anchor_id": "ia1cdacd5fff44b5aad67340f8e79515d_13",
+          "block_index": 93,
+          "char_count": 62487,
+          "chunk_count": 39
+        },
+        {
+          "section_id": "p1_item_2_management_s_discussion_and_analysis_o",
+          "section_heading": "P1 Item 2 \u2014 MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
           "anchor_id": null,
-          "block_index": 82,
-          "char_count": 101325,
-          "chunk_count": 60
+          "block_index": 773,
+          "char_count": 35859,
+          "chunk_count": 20
+        },
+        {
+          "section_id": "p1_item_3_quantitative_and_qualitative_disclosur",
+          "section_heading": "P1 Item 3 \u2014 QUANTITATIVE AND QUALITATIVE DISCLOSURES ABOUT MARKET RISK",
+          "anchor_id": "ia1cdacd5fff44b5aad67340f8e79515d_133",
+          "block_index": 943,
+          "char_count": 981,
+          "chunk_count": 1
+        },
+        {
+          "section_id": "p1_item_4_controls_and_procedures",
+          "section_heading": "P1 Item 4 \u2014 CONTROLS AND PROCEDURES",
+          "anchor_id": "ia1cdacd5fff44b5aad67340f8e79515d_136",
+          "block_index": 947,
+          "char_count": 1669,
+          "chunk_count": 1
+        },
+        {
+          "section_id": "p2_item_1_legal_proceedings",
+          "section_heading": "P2 Item 1 \u2014 LEGAL PROCEEDINGS",
+          "anchor_id": "ia1cdacd5fff44b5aad67340f8e79515d_142",
+          "block_index": 954,
+          "char_count": 215,
+          "chunk_count": 1
         },
         {
           "section_id": "p2_item_1a_risk_factors",
           "section_heading": "P2 Item 1A \u2014 RISK FACTORS",
           "anchor_id": "ia1cdacd5fff44b5aad67340f8e79515d_145",
           "block_index": 956,
-          "char_count": 147856,
+          "char_count": 147362,
           "chunk_count": 70
+        },
+        {
+          "section_id": "p2_item_2_unregistered_sales_of_equity_securitie",
+          "section_heading": "P2 Item 2 \u2014 UNREGISTERED SALES OF EQUITY SECURITIES AND USE OF PROCEEDS",
+          "anchor_id": "ia1cdacd5fff44b5aad67340f8e79515d_151",
+          "block_index": 1221,
+          "char_count": 493,
+          "chunk_count": 1
         },
         {
           "section_id": "p2_item_5",

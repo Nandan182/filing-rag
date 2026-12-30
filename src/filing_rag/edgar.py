@@ -107,7 +107,7 @@ _HIDDEN_STYLE_RE = re.compile(
 _PART_RE = re.compile(r"^PART\s+(I|II|III|IV)\b", re.IGNORECASE)
 _ITEM_RE = re.compile(
     r"^ITEM\s+(1[A-C]?|2|3|4|5|6|7A?|8|9[A-C]?|10|11|12|13|14|15)\b\.?\s*"
-    r"(?:[—–:\-]\s*)?([A-Za-z][^\n]{0,140})?$",
+    r"(?:[—–:\-|]\s*)?([A-Za-z\[][^\n]{0,160})?$",
     re.IGNORECASE,
 )
 _SIGNATURES_RE = re.compile(r"^SIGNATURES$", re.IGNORECASE)
@@ -357,6 +357,7 @@ def parse_edgar_html(
     current_part = ""
     current_heading = "Cover / Preamble"
     current_id_base = "preamble"
+    current_part_item: tuple[str, str] | None = None
     current_anchor: str | None = None
     current_block_start = 0
     current_lines: list[str] = []
@@ -406,7 +407,7 @@ def parse_edgar_html(
         if not cleaned:
             continue
 
-        # Ignore Table-of-Contents internal link rows when detecting section body headings.
+        # Ignore Table-of-Contents rows (internal jump links or trailing page numbers).
         is_toc = (
             is_internal_link
             or bool(_TOC_TRAILING_PAGE_RE.search(cleaned))
@@ -419,27 +420,44 @@ def parse_edgar_html(
             current_lines.append(cleaned)
             continue
 
-        m_item = _ITEM_RE.match(cleaned) if (not is_toc and len(cleaned) <= 160) else None
+        m_item = _ITEM_RE.match(cleaned) if (not is_toc and len(cleaned) <= 180) else None
         m_sig = _SIGNATURES_RE.match(cleaned) if not is_toc else None
-        if m_item or m_sig:
-            # Flush previous section (even short ones are kept faithfully if non-empty).
+        if m_item:
+            item_num = m_item.group(1).lower()
+            item_title = re.sub(r"\s*\|\s*", " ", (m_item.group(2) or "")).strip()
+            part_item = (current_part, item_num)
+            # Bare "Item X" / "Item X." without a title or anchor is a TOC row or running header.
+            if not item_title and not anchor_id:
+                continue
+            # Ignore repeated running headers matching the currently active (part, item).
+            if part_item == current_part_item:
+                continue
+            # Ignore trailing inline prose sentences starting with "Item 1 ...".
+            if item_title and item_title.endswith(".") and len(item_title.split()) > 10:
+                current_lines.append(cleaned)
+                continue
             _emit_section()
             current_lines = [cleaned]
             current_block_start = b_idx
             current_anchor = anchor_id
-            if m_item:
-                item_num = m_item.group(1).lower()
-                item_title = (m_item.group(2) or "").strip()
-                item_title = re.sub(r"\s*\|\s*", " ", item_title).strip()
-                part_label = f"{current_part.upper()} " if current_part else ""
-                current_heading = f"{part_label}Item {item_num.upper()}" + (
-                    f" — {item_title}" if item_title else ""
-                )
-                prefix = f"{current_part}_" if current_part else ""
-                current_id_base = _slugify(f"{prefix}item_{item_num}_{item_title}")
-            else:
-                current_heading = "Signatures"
-                current_id_base = "signatures"
+            current_part_item = part_item
+            part_label = f"{current_part.upper()} " if current_part else ""
+            current_heading = f"{part_label}Item {item_num.upper()}" + (
+                f" — {item_title}" if item_title else ""
+            )
+            prefix = f"{current_part}_" if current_part else ""
+            current_id_base = _slugify(f"{prefix}item_{item_num}_{item_title}")
+            continue
+        if m_sig:
+            if current_id_base == "signatures":
+                continue
+            _emit_section()
+            current_lines = [cleaned]
+            current_block_start = b_idx
+            current_anchor = anchor_id
+            current_part_item = ("", "signatures")
+            current_heading = "Signatures"
+            current_id_base = "signatures"
             continue
 
         current_lines.append(cleaned)

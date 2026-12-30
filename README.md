@@ -148,6 +148,21 @@ Tested separately without re-embedding, schema changes, or new Python packages (
   - `AMD_20260926_10Q_EDGAR` (`5` sections): **parsed poorly** — `Part I` Items `1–4` headings were missed (`101 KB` merged under a stray `item_5`).
   - `MSFT_20260630_10K_EDGAR` (`137` sections, `30` `< 150` chars) and `MSFT_20260930_10Q_EDGAR` (`75` sections, `13` `< 150` chars): **parsed poorly** — non-link TOC rows and repeated running `Item` headers over-split sections (`p4_item_15_7`, `p2_item_6_2`).
 
+- **Heading fix & previous-year `10-K` ingestion:**
+  - Tightened the HTML heading splitter in `src/filing_rag/edgar.py` (rejects bare non-link TOC rows and repeated running headers, handles pipe-separated table-cell headings and `[RESERVED]` titles, and deduplicates repeated `Signatures`).
+  - Re-ingested and re-embedded **only** the three filings that previously parsed badly (`results/edgar_ingest_report.json`): `MSFT_20260630_10K_EDGAR` (`137 → 24` sections, `230` chunks), `MSFT_20260930_10Q_EDGAR` (`75 → 10` sections, `140` chunks), and `AMD_20260926_10Q_EDGAR` (`5 → 10` sections, `138` chunks) — `edgar_chunks = 1,010` across the `6` latest filings.
+  - Downloaded and ingested the previous year's `10-K` for all three companies (`results/edgar_prev_10k_report.json`, `24` clean sections each, `0` flagged): `MSFT_20250630_10K_EDGAR` (`225` chunks, `Item 1A = 68,858` chars), `AMD_20241228_10K_EDGAR` (`215` chunks, `Item 1A = 125,989` chars), and `NKE_20250531_10K_EDGAR` (`216` chunks, `Item 1A = 96,805` chars).
+  - Current isolated totals: `edgar_documents = 9`, `edgar_chunks = 1,666`, Neon DB size **`157.55 MB`** (`22.5%` of the `700 MB` stop guard). Original `documents = 84` and `chunks = 26,086` remain untouched.
+
+## Feature 5: Year-to-Year Item 1A Risk Factor Comparison (Local Matching Complete)
+
+- Implemented [`src/filing_rag/risk_diff.py`](src/filing_rag/risk_diff.py) with order-invariant whole-section matching against the entire other `Item 1A`, strict quote verification (`exact_substring` or single-passage containment, never whole-document bag-of-words), whole-other-`Item 1A` absence guards for `added`/`removed`, `<prev_risk>`/`<curr_risk>` tag escaping, and rule-ID-only injection flagging.
+- Ran **local matching only** (`results/risk_diff_local_summary.json`, pinned `BAAI/bge-small-en-v1.5`, zero Gemini calls made yet):
+  - `MSFT` (`MSFT_20250630_10K_EDGAR` vs `MSFT_20260630_10K_EDGAR`): `81 / 98` passages (`67 / 67` unchanged), **`34` candidates** (`11` added, `3` removed, `20` materially changed).
+  - `AMD` (`AMD_20241228_10K_EDGAR` vs `AMD_20251227_10K_EDGAR`): `141 / 145` passages (`120 / 121` unchanged), **`33` candidates** (`10` added, `9` removed, `14` materially changed).
+  - `NKE` (`NKE_20250531_10K_EDGAR` vs `NKE_20260531_10K_EDGAR`): `121 / 118` passages (`103 / 104` unchanged), **`18` candidates** (`4` added, `4` removed, `10` materially changed).
+- **Paused before calling `gemini-3.1-flash-lite`:** **`85` total candidate calls** exceeds the `50`-call approval threshold. Waiting for approval before running the LLM classification step and generating gitignored `data/risk_review_items.json`.
+
 ## Security Controls & CI
 
 - Secrets (`DATABASE_URL`) only from environment / gitignored `.env`; SSL (`sslmode=require`) enforced for Neon.
@@ -163,4 +178,4 @@ Tested separately without re-embedding, schema changes, or new Python packages (
 
 ## Status
 
-Features 1–4 implemented (`documents=84`, `chunks=26,086` untouched; `edgar_documents=6`, `edgar_chunks=1,087`, `153.59 MB`). MSFT/AMD 10-Q HTML heading-splitter refinements and Feature 5 (year-to-year risk comparison) pending approval. See [PROJECT_LOG.md](PROJECT_LOG.md).
+Features 1–4 complete (`documents=84`, `chunks=26,086` untouched; `edgar_documents=9`, `edgar_chunks=1,666`, `157.55 MB`). Feature 5 code, tests, and local Item 1A matching complete (`85` candidate calls; paused awaiting approval before calling `gemini-3.1-flash-lite`). See [PROJECT_LOG.md](PROJECT_LOG.md).

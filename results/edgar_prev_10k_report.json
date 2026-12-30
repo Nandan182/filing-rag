@@ -1,0 +1,59 @@
+{
+  "edgar_documents": 9,
+  "edgar_chunks": 1666,
+  "original_corpus_counts": {
+    "documents": 84,
+    "chunks": 26086
+  },
+  "db_size_mb": 157.55,
+  "prev_10ks": [
+    {
+      "doc_name": "MSFT_20250630_10K_EDGAR",
+      "ticker": "MSFT",
+      "form": "10-K",
+      "filing_date": "2025-07-30",
+      "report_date": "2025-06-30",
+      "sha256": "3a32d4ff8deea3987fc001689124c70a216c1dff95af295a33d7d71be7d1cea5",
+      "size_bytes": 8158182,
+      "section_count": 24,
+      "chunk_count": 225,
+      "hidden_chars_removed": 0,
+      "ignored_hidden_blocks": 6,
+      "flagged_sections": [],
+      "item_1a_section_id": "p1_item_1a_risk_factors",
+      "item_1a_chars": 68858
+    },
+    {
+      "doc_name": "AMD_20241228_10K_EDGAR",
+      "ticker": "AMD",
+      "form": "10-K",
+      "filing_date": "2025-02-05",
+      "report_date": "2024-12-28",
+      "sha256": "f2ff0218559d9454753cf95625d575918506f35013f06e9335baa423721fc320",
+      "size_bytes": 2091289,
+      "section_count": 24,
+      "chunk_count": 215,
+      "hidden_chars_removed": 0,
+      "ignored_hidden_blocks": 3,
+      "flagged_sections": [],
+      "item_1a_section_id": "p1_item_1a_risk_factors",
+      "item_1a_chars": 125989
+    },
+    {
+      "doc_name": "NKE_20250531_10K_EDGAR",
+      "ticker": "NKE",
+      "form": "10-K",
+      "filing_date": "2025-07-17",
+      "report_date": "2025-05-31",
+      "sha256": "9ae8b3d7d3814cede74ff02fda69c779a0a5dd44a81e1827750d28ff88787e33",
+      "size_bytes": 2790658,
+      "section_count": 24,
+      "chunk_count": 216,
+      "hidden_chars_removed": 0,
+      "ignored_hidden_blocks": 3,
+      "flagged_sections": [],
+      "item_1a_section_id": "p1_item_1a_risk_factors",
+      "item_1a_chars": 96805
+    }
+  ]
+}

@@ -203,3 +203,31 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
 
 ### Pending
 - Awaiting user OK on fixing the MSFT/AMD 10-Q HTML heading splitter (before re-ingesting `edgar_chunks`) and starting Feature 5 (year-to-year risk comparison).
+
+## 2026-12-30 — EDGAR Heading Fix, Prev-Year 10-Ks & Feature 5 Local Matching
+
+### Done
+- **Heading splitter fix (`src/filing_rag/edgar.py`) & targeted re-ingestion:**
+  - Rejected bare non-link TOC rows and repeated running `Item` headers, handled `|` table-cell headings and `[RESERVED]` titles, ignored inline prose sentences, and deduplicated repeated `Signatures`.
+  - Re-ingested and re-embedded **only** the `3` filings that parsed badly (`results/edgar_ingest_report.json`):
+    - `MSFT_20260630_10K_EDGAR`: `137 → 24` sections, `230` chunks (Cover + Items `1–15` + Signatures, all anchored).
+    - `MSFT_20260930_10Q_EDGAR`: `75 → 10` sections, `140` chunks (Cover + P1 Items `1–4` + P2 Items `1, 1A, 2, 5, 6`, all anchored).
+    - `AMD_20260926_10Q_EDGAR`: `5 → 10` sections, `138` chunks (Cover + P1 Items `1–4` + P2 Items `1, 1A, 2, 5, 6`).
+  - `edgar_documents = 6`, `edgar_chunks = 1,010`, DB `156.66 MB`, `documents = 84` / `chunks = 26,086` untouched. Added `test_edgar_heading_splitter_skips_toc_running_headers_and_catches_table_headings()`.
+- **Previous-year `10-K` ingestion (`results/edgar_prev_10k_report.json`):**
+  - Downloaded and ingested the 2nd newest `10-K` for all three companies into the separate `edgar_documents`/`edgar_chunks` tables (`24` clean sections each, `0` flagged):
+    - `MSFT_20250630_10K_EDGAR` (filed `2025-07-30`): `225` chunks, `p1_item_1a_risk_factors = 68,858` chars, `6` hidden blocks ignored.
+    - `AMD_20241228_10K_EDGAR` (filed `2025-02-05`): `215` chunks, `p1_item_1a_risk_factors = 125,989` chars, `3` hidden blocks ignored.
+    - `NKE_20250531_10K_EDGAR` (filed `2025-07-17`): `216` chunks, `p1_item_1a_risk_factors = 96,805` chars, `3` hidden blocks ignored.
+  - Totals: `edgar_documents = 9`, `edgar_chunks = 1,666`, DB **`157.55 MB`** (`22.5%` of `700 MB` guard). Original `documents = 84` and `chunks = 26,086` untouched.
+- **Feature 5 (`src/filing_rag/risk_diff.py`, unit tests, local matching only):**
+  - Implemented order-invariant whole-section matching against the entire other `Item 1A`, passage-local quote verification (never whole-doc unigram bag-of-words), whole-other-`Item 1A` absence guard for `added`/`removed` (exact substring, single-passage content-token containment, and 5-gram overlap), `<prev_risk>`/`<curr_risk>` tag escaping, and rule-ID-only injection flagging. Zero `assert` statements in `src/`, zero new packages, zero schema changes.
+  - Added `test_risk_diff_matching_whole_section_guards_and_tag_escaping()` (`28` total tests passing with `pgvector` blocked).
+  - Ran local matching (`results/risk_diff_local_summary.json`, `0` Gemini calls made):
+    - `MSFT`: `81 / 98` passages (`67 / 67` unchanged) → **`34` candidates** (`11` added, `3` removed, `20` materially changed).
+    - `AMD`: `141 / 145` passages (`120 / 121` unchanged) → **`33` candidates** (`10` added, `9` removed, `14` materially changed).
+    - `NKE`: `121 / 118` passages (`103 / 104` unchanged) → **`18` candidates** (`4` added, `4` removed, `10` materially changed).
+    - Total: **`85` candidate calls**.
+
+### Paused Pending Approval
+- Stopped before calling `gemini-3.1-flash-lite` because **`85` > `50`**-call limit. Awaiting user approval to run all `85` calls (checkpointed) and write gitignored `data/risk_review_items.json` + metadata-only `results/risk_diff_summary.{json,md}`, or to narrow/adjust thresholds first.
