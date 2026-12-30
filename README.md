@@ -89,7 +89,30 @@ Evaluated `18` stratified tuning questions (`2` per company, `9` companies, `see
 
 - Head-to-head on the `10` shared succeeded questions: `gemini-helium` vs `gemini-3.1-flash-lite` = `4 vs 5` (`gold_present(6)`: `4 vs 4`); `gemini-4-hydrogen` vs `gemini-3.1-flash-lite` = `6 vs 4` (`gold_present(6)`: `5 vs 3`).
 - `gemini-3.1-flash-lite` was chosen as primary because both higher models hit a `44.4%` error rate (`503`/timeout), `45–76 s` median latency, and a `20 RPD` free-tier cap (vs `500 RPD` for `flash-lite`). `gemini-4-hydrogen` is kept as fallback; `gemini-helium` was removed.
-- **Unanswerable refusal evaluation (`10` synthetic questions, [`results/refusal_eval.json`](results/refusal_eval.json)):** `1/10` blocked by `similarity_threshold` (`< 0.50`), `9/10` refused by `gemini-3.1-flash-lite`, `0/10` downgraded by `citation_check`, `0/10` not refused.
+- **Unanswerable refusal evaluation (`10` easy synthetic questions, [`results/refusal_eval.json`](results/refusal_eval.json)):** `1/10` blocked by `similarity_threshold` (`< 0.50`), `9/10` refused by `gemini-3.1-flash-lite`, `0/10` downgraded by `citation_check`, `0/10` not refused.
+- **Hard unanswerable refusal evaluation (`10` covered-company unreported-metric questions verified absent in Neon, [`results/hard_refusal_eval.json`](results/hard_refusal_eval.json)):** `0/10` blocked by `similarity_threshold` (`0.665–0.736`), `10/10` refused by `gemini-3.1-flash-lite`, `0/10` downgraded by `citation_check`, `0/10` not refused.
+
+## Feature 2: Local Reranker & Retrieval Ablations (50 Tuning Questions Only)
+
+Tested separately without re-embedding, schema changes, or new Python packages ([`results/rerank_ablations.md`](results/rerank_ablations.md), [`results/rerank_ablations.json`](results/rerank_ablations.json)). The `100` test questions were not run.
+
+- **Reranker:** `cross-encoder/ms-marco-MiniLM-L-6-v2` (pinned `233902d25c440f23af6f7d6e94d2946bac0bee0a`, `safetensors`, `trust_remote_code=False`, candidate pool `30`). Long `(query + chunk)` pairs (`199–233` chunks split per run) are scored via overlapping `<= 512`-token windows with `max_pair_tokens_seen = 512` (zero silent truncation).
+- **Question-only filing filter** (`infer_target_docs_from_question()`, using question text only): matched `49/50` companies (`1/50` fallback-to-all), gold doc in predicted set `50/50`, mean `1.71` docs when filtered.
+
+| Scope | Method | `recall@5` | `MRR@10` | `page@5` | Cand Hit (top-30) | Mean / p95 Latency |
+| --- | --- | --- | --- | --- | --- | --- |
+| `all` | `vector_exact` | `0.3000` | `0.2247` | `16/50` | `30/50` (`0.59`) | `321 / 392 ms` |
+| `all` | `bm25` | `0.1200` | `0.0904` | `6/50` | — | `20 / 26 ms` |
+| `all` | `weighted_rrf_2_1_bm25` | `0.2200` | `0.1636` | `12/50` | `33/50` (`0.63`) | `342 / 557 ms` |
+| `all` | `vector_exact+rerank` | `0.3000` | `0.1472` | `16/50` | `30/50` (`0.59`) | `5,278 / 8,558 ms` |
+| `all` | `weighted_rrf_2_1_bm25+rerank` | `0.3200` | `0.1544` | `17/50` | `33/50` (`0.63`) | `5,928 / 10,762 ms` |
+| `qfilter` | `vector_exact_qfilter` | `0.4200` | **`0.3417`** | `22/50` | `38/50` (`0.75`) | `313 / 404 ms` |
+| `qfilter` | `weighted_rrf_2_1_bm25_qfilter` | `0.4300` | `0.2979` | `23/50` | `40/50` (`0.78`) | `316 / 407 ms` |
+| `qfilter` | `vector_exact_qfilter+rerank` | **`0.4600`** | `0.2863` | `24/50` | `38/50` (`0.75`) | `4,862 / 8,068 ms` |
+| `own_filing` | `vector_exact` | `0.5400` | **`0.4194`** | `28/50` | `44/50` (`0.87`) | `288 / 412 ms` |
+| `own_filing` | `vector_exact+rerank` | **`0.5900`** | `0.3926` | `30/50` | `44/50` (`0.87`) | `4,717 / 8,473 ms` |
+
+- **Decision:** **Do not enable the MS MARCO reranker by default** — it lifted `recall@5` modestly on 5/6 pools (`+0.01` to `+0.10`), **but hurt `MRR@10` on 5/6 pools** (e.g., `0.2247 → 0.1472` unfiltered, `0.3417 → 0.2863` with `qfilter`) while inflating p95 latency **`20–34×`** (`~400 ms → 8–14 s`). By contrast, the **question-only company/year filter** boosted `vector_exact` by **`+0.1200` `recall@5` and `+0.1170` `MRR@10`** at zero latency cost.
 
 ## Security Controls & CI
 
@@ -106,4 +129,4 @@ Evaluated `18` stratified tuning questions (`2` per company, `9` companies, `see
 
 ## Status
 
-Version 1 complete (Step 1 retrieval/eval + cited verified answers, refusal gates, and default model order `gemini-3.1-flash-lite` → `gemini-4-hydrogen`). Feature 2 (local reranker + retrieval ablations) next. See [PROJECT_LOG.md](PROJECT_LOG.md).
+Version 1 complete (`gemini-3.1-flash-lite` → `gemini-4-hydrogen`). Feature 2 ablations complete on `50` tuning questions (reranker not enabled by default; question-only filing filter is the clear winner). Features 3–5 pending approval. See [PROJECT_LOG.md](PROJECT_LOG.md).

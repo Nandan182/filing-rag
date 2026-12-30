@@ -134,3 +134,21 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
 
 ### Pending Approval
 - Awaiting user approval on chosen default model order (`gemini-3.1-flash-lite` recommended primary due to `100%` reliability, `1.7 s` median, `500 RPD` vs `44.4%` error rate / `45–76 s` median / `20 RPD` on `helium` and `hydrogen`; optional alternative `gemini-4-hydrogen` → `gemini-3.1-flash-lite`) before updating `DEFAULT_GEMINI_MODELS` and starting Feature 2 (local reranker).
+
+## 2026-12-30 — Feature 1 Finalized, Hard Unanswerables & Feature 2 Ablations
+
+### Done
+- Updated `DEFAULT_GEMINI_MODELS` to `("gemini-3.1-flash-lite", "gemini-4-hydrogen")` (`gemini-helium` removed), updated tests and `README.md` (`bec8cb4`), labeling the comparison explicitly as a small-sample, own-filing, automatically scored comparison.
+- Re-ran the `18` stratified tune questions on `gemini-3.1-flash-lite` only into gitignored `data/hand_grade_18_flash_lite.json` (`18/18` ok, `0` err, `3` refused, `8/18` auto-correct) for manual grading.
+- Added `10` harder covered-company unanswerable questions (`tests/hard_unanswerable_questions.json`) and verified absence in Neon (`8/10` zero hits on all check terms; `AMD_2022_10K` `\yryzen\s+7000\y` / `\yunit\s+shipment` pages all lacked retail/q4/unit_num; `BLOCK_2020_10K` `\ycac\y` = `0`). Refusal breakdown (`results/hard_refusal_eval.json`): `similarity_threshold=0/10` (`0.665–0.736`), `model=10/10` (`gemini-3.1-flash-lite`, `1.0–1.4 s`), `citation_check=0/10`, `not_refused=0/10`.
+- Implemented Feature 2 (zero new Python packages, zero schema changes, zero re-embedding):
+  - `src/filing_rag/rerank.py`: `cross-encoder/ms-marco-MiniLM-L-6-v2` pinned to `233902d25c440f23af6f7d6e94d2946bac0bee0a` (`safetensors`, `trust_remote_code=False`) with overlapping token-bounded sliding windows (no silent 512-token truncation; unit-tested with a `> 685`-token chunk whose answer appears only at the end).
+  - `src/filing_rag/ablations.py`: in-memory `BM25PageIndex`, `infer_target_docs_from_question()` (question text only), `weighted_reciprocal_rank_fusion()`, `percentile_ms()`, and parameterized `ANY(%(doc_names)s)` SQL helpers.
+- Measured all ablations on the `50` tuning questions only (`results/rerank_ablations.json`, `results/rerank_ablations.md`; `100` test questions untouched):
+  - Question-only filing filter: matched `49/50`, gold doc inside filter `50/50`, fallback-to-all `1/50`, mean `1.71` docs. `vector_exact_qfilter`: `recall@5=0.4200` (`+0.1200`), `MRR@10=0.3417` (`+0.1170`), `cand_hit@30=38/50` (`0.75`), `p95=404 ms`.
+  - `bm25`: `0.1200` / `0.0904` (`all`, `26 ms` p95), `0.3000` / `0.1703` (`own_filing`).
+  - `weighted_rrf_2_1_bm25_qfilter`: `recall@5=0.4300`, `MRR@10=0.2979`, `cand_hit@30=40/50` (`0.78`).
+  - MS MARCO reranker (`199–233` long chunks split cleanly, `max_pair_tokens_seen=512`): mixed — improved `recall@5` on 5/6 pools (`+0.01` to `+0.10`), **hurt `MRR@10` on 5/6 pools** (`0.2247 → 0.1472` `all`, `0.3417 → 0.2863` `qfilter`, `0.4194 → 0.3926` `own_filing`), and raised p95 latency to `8.1–14.1 s` (`20–34×` slower).
+
+### Decision / Pending
+- **Do not enable the MS MARCO reranker by default** (not wired into `answer`). Awaiting user confirmation on whether to remove `src/filing_rag/rerank.py` or keep it as an opt-in ablation module, whether to wire `infer_target_docs_from_question()` into `answer`, and OK to start Feature 3 (SEC XBRL number verification).
