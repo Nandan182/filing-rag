@@ -8,6 +8,7 @@ and `edgar_chunks` tables so the existing 84-filing PDF benchmark stays complete
 from __future__ import annotations
 
 import hashlib
+import html
 import json
 import re
 import time
@@ -1035,12 +1036,18 @@ def answer_edgar_sections(
             flagged.append(
                 {"doc_name": sec.doc_name, "section_id": sec.section_id, "rules": list(rules)}
             )
-        safe_body = _escape_tag_delimiters(cleaned).replace(
-            "</filing_section", "&lt;/filing_section"
+        safe_body = re.sub(
+            r"<\s*/?\s*filing_section\b",
+            lambda m: m.group(0).replace("<", "&lt;"),
+            _escape_tag_delimiters(cleaned),
+            flags=re.IGNORECASE,
         )
+        safe_doc_attr = html.escape(sec.doc_name, quote=True)
+        safe_sec_attr = html.escape(sec.section_id, quote=True)
+        safe_head_attr = html.escape(sec.section_heading, quote=True)
         blocks.append(
-            f'<filing_section doc_name="{sec.doc_name}" section_id="{sec.section_id}" '
-            f'heading="{sec.section_heading.replace(chr(34), "")}">\n{safe_body}\n</filing_section>'
+            f'<filing_section doc_name="{safe_doc_attr}" section_id="{safe_sec_attr}" '
+            f'heading="{safe_head_attr}">\n{safe_body}\n</filing_section>'
         )
 
     prompt = (
@@ -1108,17 +1115,28 @@ def answer_edgar_sections(
             raise LLMAPIError(_redact_secret(str(exc), api_key)) from None
 
         refused = bool(obj["refused"])
-        reason = str(obj.get("refusal_reason") or "").strip()[:500]
-        answer_text = str(obj.get("answer") or "").strip()[:4_000]
+        raw_reason = obj.get("refusal_reason")
+        reason = strip_hidden_chars(raw_reason if isinstance(raw_reason, str) else "")[0].strip()[
+            :500
+        ]
+        raw_ans = obj.get("answer")
+        answer_text = strip_hidden_chars(raw_ans if isinstance(raw_ans, str) else "")[0].strip()[
+            :4_000
+        ]
         raw_cits = obj.get("citations")
         parsed_cits: list[SectionCitation] = []
         if isinstance(raw_cits, list):
             for item in raw_cits[:12]:
                 if not isinstance(item, dict):
                     continue
-                dn = str(item.get("doc_name") or "").strip()
-                sid = str(item.get("section_id") or "").strip()
-                qt = str(item.get("quote") or "").strip()[:1_000]
+                rdn = item.get("doc_name")
+                rsid = item.get("section_id")
+                rqt = item.get("quote")
+                if not (isinstance(rdn, str) and isinstance(rsid, str) and isinstance(rqt, str)):
+                    continue
+                dn = strip_hidden_chars(rdn)[0].strip()[:120]
+                sid = strip_hidden_chars(rsid)[0].strip()[:120]
+                qt = strip_hidden_chars(rqt)[0].strip()[:1_000]
                 if dn and sid and qt:
                     parsed_cits.append(SectionCitation(doc_name=dn, section_id=sid, quote=qt))
 
@@ -1168,10 +1186,26 @@ def search_edgar_sections(
     top_k: int = 5,
 ) -> list[tuple[ParsedSection, float]]:
     """Exact cosine vector search strictly over separate `edgar_chunks` table (never `chunks`)."""
+    if isinstance(top_k, bool) or not isinstance(top_k, int) or top_k <= 0 or top_k > 50:
+        raise ValueError("top_k must be an integer in [1, 50].")
+    if not query_embedding:
+        raise ValueError("query_embedding must not be empty.")
+    norm_ticker: str | None = None
+    if ticker is not None:
+        norm_ticker = ticker.strip().upper()
+        if not re.fullmatch(r"[A-Z0-9.-]{1,12}", norm_ticker):
+            raise ValueError("Invalid ticker filter.")
+    norm_form: str | None = None
+    if form is not None:
+        norm_form = form.strip().upper()
+        if norm_form not in ("10-K", "10-Q"):
+            raise ValueError("form filter must be '10-K' or '10-Q'.")
+    if norm_form is not None and norm_ticker is None:
+        raise ValueError("form filter requires ticker filter.")
     from pgvector import Vector
 
     params: dict[str, Any] = {"embedding": Vector(query_embedding), "limit": int(top_k)}
-    if ticker and form:
+    if norm_ticker and norm_form:
         sql = """
         SELECT c.doc_name, c.section_id, c.section_heading, c.anchor_id, c.block_index,
                MIN(c.char_start) AS c_start, MAX(c.char_end) AS c_end,
@@ -1183,9 +1217,9 @@ def search_edgar_sections(
         ORDER BY dist ASC, c.doc_name ASC, c.section_id ASC
         LIMIT %(limit)s
         """
-        params["ticker"] = ticker.upper()
-        params["form"] = form.upper()
-    elif ticker:
+        params["ticker"] = norm_ticker
+        params["form"] = norm_form
+    elif norm_ticker:
         sql = """
         SELECT c.doc_name, c.section_id, c.section_heading, c.anchor_id, c.block_index,
                MIN(c.char_start) AS c_start, MAX(c.char_end) AS c_end,
@@ -1197,7 +1231,7 @@ def search_edgar_sections(
         ORDER BY dist ASC, c.doc_name ASC, c.section_id ASC
         LIMIT %(limit)s
         """
-        params["ticker"] = ticker.upper()
+        params["ticker"] = norm_ticker
     else:
         sql = """
         SELECT c.doc_name, c.section_id, c.section_heading, c.anchor_id, c.block_index,

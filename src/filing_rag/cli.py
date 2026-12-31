@@ -1119,8 +1119,8 @@ def _cmd_risk_diff(args: argparse.Namespace) -> int:
     curr_doc, curr_sec_id, curr_text = _extract_item_1a_text(
         args.curr_html, max_parse_seconds=args.max_parse_seconds
     )
-    prev_passages = split_risk_passages(prev_text)
-    curr_passages = split_risk_passages(curr_text)
+    prev_passages = split_risk_passages(prev_text, max_chars=1_600)
+    curr_passages = split_risk_passages(curr_text, max_chars=1_600)
 
     embedder = LocalEmbedder(
         cfg.embedding_model,

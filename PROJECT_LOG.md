@@ -284,3 +284,15 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
   - `vector_exact`: `recall@5=0.3950`, `MRR@10=0.3463`, `doc@5=94/100`, `page@5=44/100`, `doc@10=98/100`, `page@10=56/100`, `mean=63.86 ms`, `p95=135.39 ms`, `err=0`.
   - `hybrid_rrf_k60`: `recall@5=0.3850`, `MRR@10=0.3216`, `doc@5=95/100`, `page@5=45/100`, `doc@10=96/100`, `page@10=59/100`, `mean=154.88 ms`, `p95=361.94 ms`, `err=0`.
 - Updated `results/table.md` with both `tune/qfilter_v2` and frozen `test/qfilter_v2` tables (preserving earlier baseline tables verbatim).
+
+## 2026-12-31 — Step 4: OWASP LLM Top 10 (2026) Security Audit & Threat Model
+
+### Done
+- Cloned `grim-prompter` outside the repo (verified markdown/SVG only, zero executables) and produced a quick RAG threat model in gitignored `threat-model/2026-12-31-quick-rag/` (`SYSTEM_UNDER_REVIEW.md`, `report.md`) mapped to OWASP Top 10 for LLM Applications (2026).
+- Fixed real findings from the audit and added regression tests (`test_step4_owasp_llm_security_regressions()`):
+  - Added missing non-truncating `LocalEmbedder.embed_texts()` in `src/filing_rag/embeddings.py` (used by `risk-diff`, strips hidden chars, refuses `> 512` tokens) and lowered `risk-diff` passage split `max_chars` to `1,600`.
+  - Fixed case-sensitive `</filing_section` escaping in `src/filing_rag/edgar.py` (`re.IGNORECASE` regex) and added `html.escape(..., quote=True)` for `<filing_section>` XML attributes.
+  - Added strict string-type/length validation and hidden-char stripping for model citations/answer/reason in `answer_edgar_sections()`.
+  - Added `top_k in [1, 50]`, `ticker`, and `form in ('10-K', '10-Q')` validation in `search_edgar_sections()`.
+- Verified via code scan and runtime inspection: zero `subprocess`/`os.system`/`pickle`/`yaml.load`/`innerHTML`/`shell=True`/Gemini `tools`/URL API keys/f-string or `%` SQL across `src/`; installed `sentence-transformers==6.3.0` is not affected by CVE-2026-68770 (`os.path.exists` absent in `import_module_class`); `cryptography==51.0.1`, `pypdf==7.4.2`, `psycopg==3.3.11`.
+- Recorded open least-privilege DB finding (not altered unprompted): live Neon `.env` role `neondb_owner` has `rolcreatedb=True`, `rolcreaterole=True`, `rolbypassrls=True`. Recommend a `SELECT`-only role for read-only CLI commands.

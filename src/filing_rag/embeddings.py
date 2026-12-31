@@ -101,6 +101,35 @@ class LocalEmbedder:
         )
         return [[float(x) for x in row] for row in vectors]
 
+    def embed_texts(
+        self,
+        texts: Sequence[str],
+        *,
+        batch_size: int = 16,
+    ) -> list[list[float]]:
+        """Embed sanitized free-form passages (no prefix) without silent truncation."""
+        if not texts:
+            return []
+        model = self._ensure_loaded()
+        tok = self.tokenizer
+        cleaned_texts: list[str] = []
+        for idx, raw in enumerate(texts):
+            clean = validate_query_text(raw, max_chars=8_000)
+            total = tok.count_total_tokens(clean)
+            if total > self.max_model_tokens:
+                raise ValueError(
+                    f"Refusing to truncate text[{idx}]: {total} tokens > {self.max_model_tokens}."
+                )
+            cleaned_texts.append(clean)
+
+        vectors = model.encode(  # type: ignore[attr-defined]
+            cleaned_texts,
+            batch_size=batch_size,
+            normalize_embeddings=True,
+            show_progress_bar=False,
+        )
+        return [[float(x) for x in row] for row in vectors]
+
     def embed_query(self, query: str) -> list[float]:
         """Embed one retrieval query using BGE v1.5's recommended query instruction prefix."""
         cleaned = validate_query_text(query)
