@@ -353,4 +353,22 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
   - Blind offline HTML grading page created at gitignored `data/model_blind_grading_18.html`.
 - **`3f` `BAAI/bge-reranker-base`** (`revision=2cfc18c9415c912f9d8155881c133215df768a70`, `50` `tune` q, `qfilter_v2` top-30 pool, non-truncating sliding windows, `chunks_split=1,305`, `max_pair_tokens_seen=512`, `total_pairs_scored=4,767`; `results/item3_3f_result.json`):
   - **REJECTED**: `recall@5=0.3400` (`-0.0800` vs `0.4200`), `MRR@10=0.2004` (`-0.1413` vs `0.3417`), `doc@5=49/50`, `page@5=18/50`, `doc@10=50/50`, `page@10=27/50`, `mean=47,107.75 ms`, `p95=73,296.36 ms`.
-- **`3e` `BAAI/bge-base-en-v1.5`** (`768`-dim): paused pending approval (~90–100 min CPU estimate for `9,124` `tune`-union chunks, over the `30`-min rule).
+- **`3e` `BAAI/bge-base-en-v1.5`** (`768`-dim): **skipped** per user instruction (~90–100 min CPU estimate).
+
+## 2026-12-31 — Item 2 v2 (`64` Calls) & Item 3 Combination Measurements (`tune` Only)
+
+### Done
+- **Risk-diff v2 (`64/64` `gemini-3.1-flash-lite` calls, `allow_fallback=False`, similarity downgrade kept, `<15 RPM`, checkpointed; `results/risk_diff_v2_summary.{json,md}`):**
+  - `64` HTTP attempts, **`0` retries**, **`0` `refused`**, **`0` `failed`**, **`0` flagged candidates**, max `14` requests in any `60 s` window, mean `1,275.7 ms` / median `1,259.38 ms`.
+  - Overall final labels: `added = 7`, `removed = 3`, `materially_changed = 33`, `unchanged = 18`, `unclear = 3` (`0` model-returned, `3` unverified similarity downgrades: `2` `MSFT`, `1` `AMD`, `0` `NKE` — down from `16` in v1), `46` non-`unchanged`.
+  - Per company: `MSFT` (`29`): `2/0/18/7/2`; `AMD` (`31`): `5/3/14/8/1`; `NKE` (`4`): `0/0/1/3/0`.
+  - Excluded `16` candidates overlapping the old `20` graded items by normalized passage text (including shifted `120`-char overlap), leaving `48` fresh candidates (`MSFT: 21`, `AMD: 23`, `NKE: 4`).
+  - Built gitignored review file `data/risk_review_items_v2.json` and fresh offline grading page `data/risk_grading_20_v2.html` (`199,818` bytes, `20` items stratified `seed=42`, `0` old-20 overlap verified, `0` prefilled grades, strict CSP `default-src 'none'`, fresh `localStorage` key, HTML-escaped passages, `0` external refs / DOM sinks / visible verdict leaks). Both confirmed ignored via `git check-ignore`.
+- **Item 3 combinations on `tune` (`50` q, `qfilter_v2`, `0` new Gemini calls, cached HyDE reused, read-only DB; keep gate per addition: `+0.02 recall@5` and no `MRR@10` drop; `results/item3_combos_tune.json`):**
+  - `baseline_vector_qfilter_v2`: `0.4200 / 0.3417` (`doc@5=48/50`, `page@5=22/50`).
+  - `3g` (`hyde_weight=0.50`): `0.6500 / 0.4952` (`+0.2300 / +0.1535`, `page@5=34/50`, `doc@10=50/50`, `page@10=40/50`, **KEEP**).
+  - **`3g + 3d` (`+ fin-stmt boost 0.06`):** **`0.6700 / 0.5057`** (`+0.0200 / +0.0105` vs `3g`, `doc@5=48/50`, `page@5=35/50`, `doc@10=50/50`, `page@10=40/50`, `p95=1.81 ms`, **KEEP**).
+  - `3g + 3d + 3a` (`+ prefixed bge-small`): `0.6300 / 0.4716` (`-0.0400 / -0.0341` vs `3g+3d`; `47`-matched subset: `0.6702/0.5031 → 0.6277/0.4668`, **REJECT**).
+  - `3g + 3d + 3a + 3b` (`+ layout tables`): `0.6000 / 0.4672` (`-0.0300 / -0.0044` vs `3g+3d+3a`, **REJECT**).
+  - Reference `3g + 3d + 3b` (no `3a`): `0.6500 / 0.5193` (`-0.0200` `recall@5`, `+0.0136` `MRR@10` vs `3g+3d`, **REJECT**).
+- `test` split NOT run, `answer` retriever NOT changed, default models NOT switched, unanswerable tests NOT run.

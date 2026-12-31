@@ -1,0 +1,251 @@
+{
+  "version": "v2",
+  "model": "gemini-3.1-flash-lite",
+  "allow_fallback": false,
+  "similarity_downgrade_kept": true,
+  "min_interval_seconds": 4.5,
+  "max_retries": 2,
+  "total_llm_candidates": 64,
+  "excluded_old_20_text": 16,
+  "fresh_pool_count": 48,
+  "total_http_attempts": 64,
+  "total_retries": 0,
+  "max_requests_in_any_60s_window_this_run": 14,
+  "overall_final_labels": {
+    "added": 7,
+    "removed": 3,
+    "materially_changed": 33,
+    "unchanged": 18,
+    "unclear": 3,
+    "refused": 0,
+    "failed": 0
+  },
+  "overall_model_unclear": 0,
+  "overall_unverified_downgraded": 3,
+  "overall_downgrade_reasons": {
+    "quote_present_in_curr_item1a(0.98)": 1,
+    "quote_present_in_prev_item1a(0.83)": 1,
+    "quote_present_in_prev_item1a(0.84)": 1
+  },
+  "overall_non_unchanged_items": 46,
+  "overall_flagged_candidates": 0,
+  "mean_latency_ms": 1275.7,
+  "median_latency_ms": 1259.38,
+  "user_grading_sample_20_v2": {
+    "seed": 42,
+    "method": "stratified_round_robin_seed_42_fresh_only_excluding_old_20_by_text",
+    "count": 20,
+    "by_company": {
+      "AMD": 10,
+      "MSFT": 7,
+      "NKE": 3
+    },
+    "by_label": {
+      "added": 3,
+      "materially_changed": 7,
+      "removed": 2,
+      "unchanged": 6,
+      "unclear": 2
+    },
+    "items": [
+      {
+        "id": "MSFT:4",
+        "ticker": "MSFT",
+        "final_label": "unchanged"
+      },
+      {
+        "id": "MSFT:14",
+        "ticker": "MSFT",
+        "final_label": "unclear"
+      },
+      {
+        "id": "MSFT:15",
+        "ticker": "MSFT",
+        "final_label": "materially_changed"
+      },
+      {
+        "id": "MSFT:17",
+        "ticker": "MSFT",
+        "final_label": "materially_changed"
+      },
+      {
+        "id": "MSFT:18",
+        "ticker": "MSFT",
+        "final_label": "added"
+      },
+      {
+        "id": "MSFT:21",
+        "ticker": "MSFT",
+        "final_label": "materially_changed"
+      },
+      {
+        "id": "MSFT:26",
+        "ticker": "MSFT",
+        "final_label": "unchanged"
+      },
+      {
+        "id": "AMD:0",
+        "ticker": "AMD",
+        "final_label": "materially_changed"
+      },
+      {
+        "id": "AMD:4",
+        "ticker": "AMD",
+        "final_label": "added"
+      },
+      {
+        "id": "AMD:6",
+        "ticker": "AMD",
+        "final_label": "materially_changed"
+      },
+      {
+        "id": "AMD:7",
+        "ticker": "AMD",
+        "final_label": "unchanged"
+      },
+      {
+        "id": "AMD:13",
+        "ticker": "AMD",
+        "final_label": "added"
+      },
+      {
+        "id": "AMD:18",
+        "ticker": "AMD",
+        "final_label": "materially_changed"
+      },
+      {
+        "id": "AMD:23",
+        "ticker": "AMD",
+        "final_label": "unclear"
+      },
+      {
+        "id": "AMD:27",
+        "ticker": "AMD",
+        "final_label": "removed"
+      },
+      {
+        "id": "AMD:29",
+        "ticker": "AMD",
+        "final_label": "removed"
+      },
+      {
+        "id": "AMD:30",
+        "ticker": "AMD",
+        "final_label": "unchanged"
+      },
+      {
+        "id": "NKE:1",
+        "ticker": "NKE",
+        "final_label": "materially_changed"
+      },
+      {
+        "id": "NKE:2",
+        "ticker": "NKE",
+        "final_label": "unchanged"
+      },
+      {
+        "id": "NKE:3",
+        "ticker": "NKE",
+        "final_label": "unchanged"
+      }
+    ]
+  },
+  "companies": {
+    "MSFT": {
+      "prev_doc": "MSFT_20250630_10K_EDGAR",
+      "curr_doc": "MSFT_20260630_10K_EDGAR",
+      "llm_candidates": 29,
+      "excluded_old_20_text": 8,
+      "fresh_pool": 21,
+      "original_labels": {
+        "added": 3,
+        "materially_changed": 18,
+        "removed": 1,
+        "unchanged": 7
+      },
+      "final_labels": {
+        "added": 2,
+        "removed": 0,
+        "materially_changed": 18,
+        "unchanged": 7,
+        "unclear": 2,
+        "refused": 0,
+        "failed": 0
+      },
+      "model_unclear": 0,
+      "unverified_downgraded": 2,
+      "downgrade_reasons": {
+        "quote_present_in_curr_item1a(0.98)": 1,
+        "quote_present_in_prev_item1a(0.84)": 1
+      },
+      "non_unchanged_items": 22,
+      "flagged_candidates": 0,
+      "http_attempts": 29,
+      "retries": 0,
+      "mean_latency_ms": 1127.5,
+      "median_latency_ms": 1017.96
+    },
+    "AMD": {
+      "prev_doc": "AMD_20241228_10K_EDGAR",
+      "curr_doc": "AMD_20251227_10K_EDGAR",
+      "llm_candidates": 31,
+      "excluded_old_20_text": 8,
+      "fresh_pool": 23,
+      "original_labels": {
+        "added": 6,
+        "materially_changed": 14,
+        "removed": 3,
+        "unchanged": 8
+      },
+      "final_labels": {
+        "added": 5,
+        "removed": 3,
+        "materially_changed": 14,
+        "unchanged": 8,
+        "unclear": 1,
+        "refused": 0,
+        "failed": 0
+      },
+      "model_unclear": 0,
+      "unverified_downgraded": 1,
+      "downgrade_reasons": {
+        "quote_present_in_prev_item1a(0.83)": 1
+      },
+      "non_unchanged_items": 23,
+      "flagged_candidates": 0,
+      "http_attempts": 31,
+      "retries": 0,
+      "mean_latency_ms": 1410.5,
+      "median_latency_ms": 1385.87
+    },
+    "NKE": {
+      "prev_doc": "NKE_20250531_10K_EDGAR",
+      "curr_doc": "NKE_20260531_10K_EDGAR",
+      "llm_candidates": 4,
+      "excluded_old_20_text": 0,
+      "fresh_pool": 4,
+      "original_labels": {
+        "materially_changed": 1,
+        "unchanged": 3
+      },
+      "final_labels": {
+        "added": 0,
+        "removed": 0,
+        "materially_changed": 1,
+        "unchanged": 3,
+        "unclear": 0,
+        "refused": 0,
+        "failed": 0
+      },
+      "model_unclear": 0,
+      "unverified_downgraded": 0,
+      "downgrade_reasons": {},
+      "non_unchanged_items": 1,
+      "flagged_candidates": 0,
+      "http_attempts": 4,
+      "retries": 0,
+      "mean_latency_ms": 1305.42,
+      "median_latency_ms": 1289.94
+    }
+  }
+}
