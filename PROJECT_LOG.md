@@ -296,3 +296,14 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
   - Added `top_k in [1, 50]`, `ticker`, and `form in ('10-K', '10-Q')` validation in `search_edgar_sections()`.
 - Verified via code scan and runtime inspection: zero `subprocess`/`os.system`/`pickle`/`yaml.load`/`innerHTML`/`shell=True`/Gemini `tools`/URL API keys/f-string or `%` SQL across `src/`; installed `sentence-transformers==6.3.0` is not affected by CVE-2026-68770 (`os.path.exists` absent in `import_module_class`); `cryptography==51.0.1`, `pypdf==7.4.2`, `psycopg==3.3.11`.
 - Recorded open least-privilege DB finding (not altered unprompted): live Neon `.env` role `neondb_owner` has `rolcreatedb=True`, `rolcreaterole=True`, `rolbypassrls=True`. Recommend a `SELECT`-only role for read-only CLI commands.
+
+## 2026-12-31 — Steps 5–6: Full Scans, Push, CI & README Refresh
+
+### Done
+- Ran all free checks and scans (`2026-12-31`): `ruff format --check .` (`24 files already formatted`), `ruff check .` (`0` errors), `pytest` (`32 passed`, `pgvector` blocked), `bandit -r src -q` (`exit=0`), live `pip-audit` (`No known vulnerabilities found`), leak check (`59 files, failures=0`), and full-history `gitleaks` (`25 commits, no leaks found`).
+- Pushed `30102d3..07140bc` to `origin/main`; GitHub Actions CI run `52935707181` passed (`14s`).
+- Rewrote `README.md` to reflect current measured results and explicit limitations only (no AI assistant mentions).
+
+### Pending
+- Manual grading of `data/risk_grading_20.html` (`20` risk-diff items) and `data/hand_grade_18_flash_lite.json` (`18` answer items).
+- Optional owner action: create a `SELECT`-only Postgres role for read-only CLI commands (`answer`, `edgar-answer`, `eval`).
