@@ -346,3 +346,8 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
 - **`3a` prefixed `bge-small`** (`9,124` chunks across `28` `tune`-company docs in separate `chunks_prefixed_bge_small` table; `chunks` untouched; DB `175.09 MB`; `33m40s`; `results/item3_3a_result.json`):
   - `47` matched: `0.4043/0.3295 →` **`0.4574 / 0.3514`** (`+0.0531 / +0.0219`, `page@5: 20→23/47`, **KEEP**).
   - `50` total (3 fallback keep baseline): `0.4200/0.3417 →` **`0.4700 / 0.3623`** (`doc@10=50/50`, `page@10=33/50`, **KEEP**).
+- **Item 4 blind model comparison** (`18` `tune` q, `qfilter_v2` top-5, `9/18` all gold pages present; `<= 20/day/model` hard cap incl. retries via gitignored `data/gemini_daily_quota_log.json`; `results/item4_model_compare_summary.{json,md}`; unanswerables **not** run, default model **not** switched):
+  - `gemini-3.1-flash-lite`: `18/18` ok (`0` errors), `5` refusals, `6/18` auto-correct, `1,472.9 / 1,353.4 ms` (`18/20` calls).
+  - `gemini-helium`: `13/18` ok (`5` errors: `3` `AnswerValidationError`, `1` `503`, `1` timeout), `4` refusals, `6/18` auto-correct, `60,102.0 / 61,323.7 ms` (`18/20` calls).
+  - `gemini-4-hydrogen`: `17/18` ok (`1` `503` error), `8` refusals, `7/18` auto-correct, `23,103.6 / 9,405.5 ms` (`18/20` calls).
+  - Blind offline HTML grading page created at gitignored `data/model_blind_grading_18.html`.

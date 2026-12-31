@@ -1,0 +1,43 @@
+{
+  "scope": "qfilter_v2_top5",
+  "sample_count": 18,
+  "gold_all_pages_present": 9,
+  "daily_cap_per_model_incl_retries": 20,
+  "date": "2026-12-31",
+  "models": [
+    {
+      "model": "gemini-3.1-flash-lite",
+      "attempted": 18,
+      "succeeded": 18,
+      "errors": 0,
+      "refusals": 5,
+      "auto_correct": 6,
+      "mean_latency_ms": 1472.9,
+      "median_latency_ms": 1353.4,
+      "quota_used_today": 18
+    },
+    {
+      "model": "gemini-helium",
+      "attempted": 18,
+      "succeeded": 13,
+      "errors": 5,
+      "refusals": 4,
+      "auto_correct": 6,
+      "mean_latency_ms": 60102.0,
+      "median_latency_ms": 61323.7,
+      "quota_used_today": 18
+    },
+    {
+      "model": "gemini-4-hydrogen",
+      "attempted": 18,
+      "succeeded": 17,
+      "errors": 1,
+      "refusals": 8,
+      "auto_correct": 7,
+      "mean_latency_ms": 23103.6,
+      "median_latency_ms": 9405.5,
+      "quota_used_today": 18
+    }
+  ],
+  "note": "Do NOT switch default models until manual blind grading completes. Unanswerable tests NOT run."
+}
