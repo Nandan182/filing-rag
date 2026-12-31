@@ -2531,7 +2531,6 @@ def test_hyde_untrusted_sanitization_and_fallback() -> None:
 def test_answer_cli_wires_3g_3d_with_fallback_and_preserves_unboosted_similarity(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    from filing_rag.answers import AnswerResult
     from filing_rag.hyde import HyDEResult
 
     class _FakeCur:
@@ -2566,21 +2565,29 @@ def test_answer_cli_wires_3g_3d_with_fallback_and_preserves_unboosted_similarity
 
     seen_calls: list[dict[str, Any]] = []
 
-    class _FakeClient:
+    from filing_rag.verifier_v2 import AnswerV2Result
+
+    class _FakeV2Client:
         def __init__(self, *_a: Any, **_kw: Any) -> None:
             pass
 
-        def answer(self, _q: str, pages: list[RetrievedPage], **_kw: Any) -> AnswerResult:
+        def answer(self, _q: str, pages: list[RetrievedPage], **_kw: Any) -> AnswerV2Result:
             seen_calls.append({"pages": pages})
-            return AnswerResult(
+            return AnswerV2Result(
                 refused=True,
                 refusal_reason="test",
+                verdict_status="refused",
+                gate_flags=(),
                 answer="",
+                raw_answer="",
                 citations=(),
+                verified_citation_count=0,
+                unverified_citation_count=0,
+                calculations=(),
+                math_mismatch_detected=False,
+                math_reconciled=False,
+                xbrl_checks=(),
                 model_used="gemini-3.1-flash-lite",
-                attempted_models=("gemini-3.1-flash-lite",),
-                fallback_used=False,
-                fallback_events=(),
                 flagged_context_pages=(),
                 latency_ms=1.0,
             )
@@ -2613,15 +2620,18 @@ def test_answer_cli_wires_3g_3d_with_fallback_and_preserves_unboosted_similarity
         patch("filing_rag.cli.vector_search_pages_in_docs", return_value=raw_hits),
         patch("filing_rag.cli.vector_search_pages", return_value=raw_hits),
         patch("filing_rag.cli.fetch_pages_text", return_value=fetched),
-        patch("filing_rag.cli.GeminiAnswerClient", _FakeClient),
+        patch("filing_rag.cli.GeminiAnswerV2Client", _FakeV2Client),
     ):
-        rc = cli_main(["answer", "--question", "What were total assets?", "--no-xbrl"])
+        rc = cli_main(
+            ["answer", "--question", "What were total assets?", "--no-xbrl", "--no-rerank"]
+        )
     assert rc == 0
     out_ok = capsys.readouterr().out
     assert "HYDE_UNIQUE_SENTINEL_TEXT" not in out_ok
     parsed_ok = json.loads(out_ok)
     assert parsed_ok["hyde"]["hyde_used"] is True
     assert parsed_ok["fin_stmt_boost"] == 0.06
+    assert parsed_ok["rerank"]["enabled"] is False
     assert seen_calls[-1]["pages"][0].page_num == 55
     assert seen_calls[-1]["pages"][0].score == 0.68
 
@@ -2642,9 +2652,11 @@ def test_answer_cli_wires_3g_3d_with_fallback_and_preserves_unboosted_similarity
         patch("filing_rag.cli.vector_search_pages_in_docs", return_value=raw_hits),
         patch("filing_rag.cli.vector_search_pages", return_value=raw_hits),
         patch("filing_rag.cli.fetch_pages_text", return_value=fetched),
-        patch("filing_rag.cli.GeminiAnswerClient", _FakeClient),
+        patch("filing_rag.cli.GeminiAnswerV2Client", _FakeV2Client),
     ):
-        rc2 = cli_main(["answer", "--question", "What were total assets?", "--no-xbrl"])
+        rc2 = cli_main(
+            ["answer", "--question", "What were total assets?", "--no-xbrl", "--no-rerank"]
+        )
     assert rc2 == 0
     parsed_fb = json.loads(capsys.readouterr().out)
     assert parsed_fb["hyde"]["hyde_used"] is False
@@ -2888,17 +2900,17 @@ def test_verifier_v2_reconciles_math_flags_ungrounded_incomplete_cits_and_xbrl_m
         ),
         formula="cogs / ((inv_2021 + inv_2020) / 2)",
         result_unit="ratio",
-        claimed_result=3.45,
+        claimed_result=3.43,
         rounding_decimals=2,
     )
     text_out, audits, mismatch, reconciled, flags = verify_and_reconcile_calculations(
         [calc_04080],
-        "Nike's FY2021 inventory turnover ratio was 3.45.",
+        "Nike's FY2021 inventory turnover ratio was 3.43.",
         ver_cits,
         pages,
     )
     assert mismatch is True and reconciled is True and not flags
-    assert "3.46" in text_out and "3.45" not in text_out
+    assert "3.46" in text_out and "3.43" not in text_out
     assert audits[0]["computed_value"] == 3.46
 
     # Ungrounded operand is flagged and NOT reconciled.
@@ -2981,3 +2993,407 @@ def test_verifier_v2_reconciles_math_flags_ungrounded_incomplete_cits_and_xbrl_m
     assert out.unverified_citation_count == 1
     assert "incomplete_citation_verification" in out.gate_flags
     assert "xbrl_mismatch" in out.gate_flags
+
+
+def test_verifier_v2_refusal_edge_cases_and_exact_math_tolerance() -> None:
+    from filing_rag.answers import Citation, verify_citations
+    from filing_rag.verifier_v2 import (
+        CalcOperand,
+        ParsedCalculation,
+        parse_answer_v2_json,
+        verify_and_reconcile_calculations,
+    )
+
+    # refused=True ignores None/malformed optional arrays and never raises AnswerValidationError.
+    ref_payload = json.dumps(
+        {
+            "refused": True,
+            "refusal_reason": None,
+            "answer": None,
+            "citations": None,
+            "numeric_claims": "unexpected",
+            "calculations": {"bad": 1},
+        }
+    )
+    refused, reason, ans, cits, claims, calcs = parse_answer_v2_json(ref_payload)
+    assert refused is True
+    assert reason == "" and ans == "" and cits == () and claims == () and calcs == ()
+
+    pages = [
+        RetrievedPage(
+            "ACME_2023_10K",
+            10,
+            0.80,
+            1,
+            "Debt $572.8 million; Equity $1,000 million; Prior debt $531.1 million; Prior equity $1,000 million.",
+        )
+    ]
+    ver_cits = verify_citations([Citation("ACME_2023_10K", 10, "Debt $572.8 million")], pages)
+
+    # Unrounded exact value (0.5728 vs rounded 0.57) must NOT trigger math_mismatch_detected.
+    calc_exact = ParsedCalculation(
+        label="debt_to_equity_2023",
+        operands=(
+            CalcOperand("d", 572.8, "USD_M", "ACME_2023_10K", 10, "Debt $572.8 million"),
+            CalcOperand("e", 1000, "USD_M", "ACME_2023_10K", 10, "Equity $1,000 million"),
+        ),
+        formula="d / e",
+        result_unit="ratio",
+        claimed_result=0.5728,
+        rounding_decimals=2,
+    )
+    # 0.845668 vs 0.85 exact match check (simulated with exact operands 845.668 / 1000).
+    pages_b = [
+        RetrievedPage(
+            "ACME_2023_10K",
+            10,
+            0.80,
+            1,
+            "Debt $572.8 million; Equity $1,000 million; Capex $845.668 million; Prior debt $531.1 million.",
+        )
+    ]
+    ver_cits_b = verify_citations([Citation("ACME_2023_10K", 10, "Debt $572.8 million")], pages_b)
+    calc_85 = ParsedCalculation(
+        label="capex_ratio",
+        operands=(
+            CalcOperand("c", 845.668, "USD_M", "ACME_2023_10K", 10, "Capex $845.668 million"),
+            CalcOperand("e", 1000, "USD_M", "ACME_2023_10K", 10, "Equity $1,000 million"),
+        ),
+        formula="c / e",
+        result_unit="ratio",
+        claimed_result=0.845668,
+        rounding_decimals=2,
+    )
+    _t, audits, mm, rec, flags = verify_and_reconcile_calculations(
+        [calc_exact, calc_85],
+        "The 2023 ratio was 0.57 and capex ratio was 0.85.",
+        ver_cits_b,
+        pages_b,
+    )
+    assert mm is False and rec is False and not flags
+    assert all(a["math_mismatch_detected"] is False for a in audits)
+
+    # Prose contradicting JSON calc (e.g. "declined from 0.58 to 0.57" vs verified 0.53).
+    calc_prior = ParsedCalculation(
+        label="debt_to_equity_2022",
+        operands=(
+            CalcOperand("dp", 531.1, "USD_M", "ACME_2023_10K", 10, "Prior debt $531.1 million"),
+            CalcOperand("ep", 1000, "USD_M", "ACME_2023_10K", 10, "Equity $1,000 million"),
+        ),
+        formula="dp / ep",
+        result_unit="ratio",
+        claimed_result=0.5311,
+        rounding_decimals=2,
+    )
+    _t2, _a2, mm2, rec2, f2 = verify_and_reconcile_calculations(
+        [calc_prior],
+        "Debt-to-equity declined from 0.58 to 0.57.",
+        ver_cits,
+        pages,
+    )
+    assert mm2 is False and rec2 is False
+    assert "calc_result_not_in_answer_text" in f2
+
+
+def test_listwise_v2_retry_daily_quota_fail_fast_and_upgrade_a_fallback() -> None:
+    from filing_rag.upgrades import rerank_pages_listwise_gemini_v2
+
+    cands = [
+        PageHit("ACME_2023_10K", 1, 0.70, 1),
+        PageHit("ACME_2023_10K", 2, 0.65, 2),
+        PageHit("ACME_2023_10K", 3, 0.62, 3),
+    ]
+    upgrade_a = [
+        PageHit("ACME_2023_10K", 3, 0.62, 1),
+        PageHit("ACME_2023_10K", 1, 0.70, 2),
+    ]
+    ptx = {("ACME_2023_10K", i): f"body {i}" for i in (1, 2, 3)}
+    marker = "test-retry-marker"
+
+    # 1. Transient 429 + 503 -> retries with exponential backoff + jitter -> 200 succeeds.
+    sleeps: list[float] = []
+    calls = {"n": 0}
+
+    def flaky_transport(_req: Any, _timeout: int) -> tuple[int, bytes]:
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return 429, json.dumps({"error": {"message": "Rate limit per minute"}}).encode("utf-8")
+        if calls["n"] == 2:
+            return 503, json.dumps({"error": {"message": "Service unavailable"}}).encode("utf-8")
+        body = {"candidates": [{"content": {"parts": [{"text": '{"ranked_page_ids":[1,0,2]}'}]}}]}
+        return 200, json.dumps(body).encode("utf-8")
+
+    rr = rerank_pages_listwise_gemini_v2(
+        "q?",
+        cands,
+        ptx,
+        marker,
+        top_n=2,
+        fallback_candidates=upgrade_a,
+        transport=flaky_transport,
+        sleeper=sleeps.append,
+        jitter_fn=lambda _a, _b: 0.25,
+    )
+    assert rr.used_llm is True and calls["n"] == 3
+    assert sleeps == [2.25, 4.25]
+    assert [h.page_num for h in rr.hits] == [2, 1]
+
+    # 2. Daily quota 429 fails fast on attempt 1 with zero sleep and Upgrade A fallback.
+    sleeps_dq: list[float] = []
+    dq_calls = {"n": 0}
+
+    def dq_transport(_req: Any, _timeout: int) -> tuple[int, bytes]:
+        dq_calls["n"] += 1
+        return 429, json.dumps(
+            {"error": {"message": f"Quota exceeded for metric requests per day key={marker}"}}
+        ).encode("utf-8")
+
+    fb_dq = rerank_pages_listwise_gemini_v2(
+        "q?",
+        cands,
+        ptx,
+        marker,
+        top_n=2,
+        fallback_candidates=upgrade_a,
+        transport=dq_transport,
+        sleeper=sleeps_dq.append,
+    )
+    assert fb_dq.used_llm is False and dq_calls["n"] == 1 and sleeps_dq == []
+    assert [h.page_num for h in fb_dq.hits] == [3, 1]
+    assert [h.score for h in fb_dq.hits] == [0.62, 0.70]
+    assert marker not in fb_dq.fallback_reason
+
+    # 3. Exhausted retries (503 x 3) fall back to Upgrade A ordering.
+    sleeps_ex: list[float] = []
+    ex_calls = {"n": 0}
+
+    def always_503(_req: Any, _timeout: int) -> tuple[int, bytes]:
+        ex_calls["n"] += 1
+        return 503, json.dumps({"error": {"message": "Temporary overload"}}).encode("utf-8")
+
+    fb_ex = rerank_pages_listwise_gemini_v2(
+        "q?",
+        cands,
+        ptx,
+        marker,
+        top_n=2,
+        fallback_candidates=upgrade_a,
+        transport=always_503,
+        sleeper=sleeps_ex.append,
+        jitter_fn=lambda _a, _b: 0.0,
+    )
+    assert fb_ex.used_llm is False and ex_calls["n"] == 3 and sleeps_ex == [2.0, 4.0]
+    assert [h.page_num for h in fb_ex.hits] == [3, 1]
+
+
+def test_answer_cli_v2_end_to_end_and_rerank_fallback(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    from filing_rag.answers import LLMAPIError, verify_citations
+    from filing_rag.hyde import HyDEResult
+    from filing_rag.upgrades import ListwiseRerankResult
+    from filing_rag.verifier_v2 import AnswerV2Result
+
+    class _FakeCur:
+        def __enter__(self) -> _FakeCur:
+            return self
+
+        def __exit__(self, *_a: Any) -> None:
+            return None
+
+        def execute(self, _sql: str, _params: Any = None) -> None:
+            return None
+
+        def fetchall(self) -> list[tuple[str]]:
+            return [("AMD_2022_10K",), ("AMD_2015_10K",)]
+
+    class _FakeConn:
+        def cursor(self) -> _FakeCur:
+            return _FakeCur()
+
+        def close(self) -> None:
+            return None
+
+    class _FakeEmbedder:
+        def __init__(self, *_a: Any, **_kw: Any) -> None:
+            pass
+
+        def embed_query(self, _q: str) -> list[float]:
+            return [1.0, 0.0]
+
+        def embed_texts_windowed(self, _texts: list[str]) -> list[list[float]]:
+            return [[0.0, 1.0]]
+
+    toc_txt = "Table of Contents\nConsolidated Balance Sheets ... page 60\n"
+    stmt_txt = "Consolidated Balance Sheets\n" + " ".join(str(100 + i) for i in range(20))
+    kw_only_txt = "Footnote Inventory\nInventories $5,000 million.\n"
+    vec_hits = [
+        PageHit("AMD_2022_10K", 1, 0.72, 1),
+        PageHit("AMD_2022_10K", 60, 0.68, 2),
+    ]
+    kw_hits = [PageHit("AMD_2022_10K", 70, 0.99, 1)]
+    fetched = [
+        RetrievedPage("AMD_2022_10K", 1, 0.72, 1, toc_txt),
+        RetrievedPage("AMD_2022_10K", 60, 0.68, 2, stmt_txt),
+        RetrievedPage("AMD_2022_10K", 70, 0.0, 3, kw_only_txt),
+    ]
+    fake_cfg = Config(
+        database_readonly_url="postgresql://ro:pw@localhost/db",
+        gemini_api_key="test-key-only",
+        gemini_models=("gemini-3.1-flash-lite", "gemini-4-hydrogen"),
+    )
+    hyde_ok = HyDEResult(
+        text="HYDE_SENTINEL_V2",
+        used=True,
+        model="gemini-3.1-flash-lite",
+        latency_ms=10.0,
+    )
+
+    seen_models: list[str] = []
+    seen_pages: list[list[RetrievedPage]] = []
+
+    class _FallbackV2Client:
+        def __init__(self, _key: str, *, model: str, **_kw: Any) -> None:
+            self.model = model
+
+        def answer(self, _q: str, pages: list[RetrievedPage], **_kw: Any) -> AnswerV2Result:
+            seen_models.append(self.model)
+            seen_pages.append(pages)
+            if self.model == "gemini-3.1-flash-lite":
+                raise LLMAPIError("HTTP 503", status_code=503)
+            from filing_rag.answers import Citation
+
+            vc = verify_citations(
+                [Citation("AMD_2022_10K", 60, "Consolidated Balance Sheets")], pages
+            )
+            return AnswerV2Result(
+                refused=False,
+                refusal_reason="",
+                verdict_status="pass",
+                gate_flags=(),
+                answer="Verified answer 3.46.",
+                raw_answer="Verified answer 3.43.",
+                citations=vc,
+                verified_citation_count=1,
+                unverified_citation_count=0,
+                calculations=(
+                    {
+                        "label": "ratio",
+                        "formula": "a / b",
+                        "computed_value": 3.46,
+                        "math_reconciled": True,
+                    },
+                ),
+                math_mismatch_detected=True,
+                math_reconciled=True,
+                xbrl_checks=(),
+                model_used=self.model,
+                flagged_context_pages=(),
+                latency_ms=15.0,
+            )
+
+    def fake_rerank_ok(
+        _q: str,
+        cands: Any,
+        _ptx: Any,
+        _key: str,
+        **_kw: Any,
+    ) -> ListwiseRerankResult:
+        # Ensure Stage-1 passed unboosted raw similarity scores (0.0 for kw-only page 70).
+        by_pg = {c.page_num: c.score for c in cands}
+        assert by_pg[60] == 0.68 and by_pg[70] == 0.0
+        return ListwiseRerankResult(
+            hits=(
+                PageHit("AMD_2022_10K", 60, 0.68, 1),
+                PageHit("AMD_2022_10K", 70, 0.0, 2),
+            ),
+            used_llm=True,
+            model="gemini-3.1-flash-lite",
+            latency_ms=25.0,
+        )
+
+    with (
+        patch("filing_rag.cli.Config.from_env", return_value=fake_cfg),
+        patch("filing_rag.cli.LocalEmbedder", _FakeEmbedder),
+        patch("filing_rag.cli.generate_hyde_passage_safe", return_value=hyde_ok),
+        patch("filing_rag.cli.connect_postgres", return_value=_FakeConn()),
+        patch("filing_rag.cli.check_storage_under_limit", return_value=1000),
+        patch("filing_rag.cli.vector_search_pages_in_docs", return_value=vec_hits),
+        patch("filing_rag.cli.keyword_search_pages_in_docs", return_value=kw_hits),
+        patch("filing_rag.cli.fetch_pages_text", return_value=fetched),
+        patch("filing_rag.cli.rerank_pages_listwise_gemini_v2", side_effect=fake_rerank_ok),
+        patch("filing_rag.cli.GeminiAnswerV2Client", _FallbackV2Client),
+    ):
+        rc = cli_main(
+            [
+                "answer",
+                "--question",
+                "What is AMD's quick ratio for FY22?",
+                "--no-xbrl",
+            ]
+        )
+    assert rc == 0
+    raw_out = capsys.readouterr().out
+    assert "HYDE_SENTINEL_V2" not in raw_out
+    out = json.loads(raw_out)
+    assert out["retrieval_filter"]["mode"] == "question_filter_v3"
+    assert out["retrieval_filter"]["matched_docs"] == ["AMD_2022_10K"]
+    assert out["stage1_rrf"]["enabled"] is True and out["stage1_rrf"]["weights"] == [3.0, 1.0]
+    assert out["rerank"]["used_llm"] is True
+    assert out["fin_stmt_boost"] == 0.0
+    assert out["verdict_status"] == "pass"
+    assert out["math_reconciled"] is True
+    assert out["calculations_audit"][0]["computed_value"] == 3.46
+    assert out["citations"][0]["doc_name"] == "AMD_2022_10K"
+    assert out["fallback_used"] is True
+    assert seen_models == ["gemini-3.1-flash-lite", "gemini-4-hydrogen"]
+    assert [p.page_num for p in seen_pages[-1]] == [60, 70]
+    assert [p.score for p in seen_pages[-1]] == [0.68, 0.0]
+
+    # Verify fallback_candidates passed into reranker uses Upgrade A ordering (p60 before p1).
+    seen_fb_pages: list[int] = []
+
+    def fake_rerank_fail(
+        _q: str,
+        _cands: Any,
+        _ptx: Any,
+        _key: str,
+        **kw: Any,
+    ) -> ListwiseRerankResult:
+        fb_cands = kw["fallback_candidates"]
+        seen_fb_pages.extend(h.page_num for h in fb_cands)
+        return ListwiseRerankResult(
+            hits=tuple(fb_cands),
+            used_llm=False,
+            model="gemini-3.1-flash-lite",
+            latency_ms=5.0,
+            fallback_reason="HTTP 503",
+            backfilled_count=len(fb_cands),
+        )
+
+    with (
+        patch("filing_rag.cli.Config.from_env", return_value=fake_cfg),
+        patch("filing_rag.cli.LocalEmbedder", _FakeEmbedder),
+        patch("filing_rag.cli.generate_hyde_passage_safe", return_value=hyde_ok),
+        patch("filing_rag.cli.connect_postgres", return_value=_FakeConn()),
+        patch("filing_rag.cli.check_storage_under_limit", return_value=1000),
+        patch("filing_rag.cli.vector_search_pages_in_docs", return_value=vec_hits),
+        patch("filing_rag.cli.keyword_search_pages_in_docs", return_value=kw_hits),
+        patch("filing_rag.cli.fetch_pages_text", return_value=fetched),
+        patch("filing_rag.cli.rerank_pages_listwise_gemini_v2", side_effect=fake_rerank_fail),
+        patch("filing_rag.cli.GeminiAnswerV2Client", _FallbackV2Client),
+    ):
+        rc2 = cli_main(
+            [
+                "answer",
+                "--question",
+                "What is AMD's quick ratio for FY22?",
+                "--no-xbrl",
+            ]
+        )
+    assert rc2 == 0
+    out2 = json.loads(capsys.readouterr().out)
+    assert out2["rerank"]["used_llm"] is False
+    assert out2["fin_stmt_boost"] == 0.06
+    assert seen_fb_pages[0] == 60
+    assert seen_pages[-1][0].score == 0.68

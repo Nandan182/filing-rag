@@ -183,6 +183,17 @@ class AnswerV2Result:
             "verified_citation_count": self.verified_citation_count,
             "unverified_citation_count": self.unverified_citation_count,
             "all_citations_verified": bool(self.citations) and self.unverified_citation_count == 0,
+            "citations": [
+                {
+                    "doc_name": c.doc_name,
+                    "page_num": c.page_num,
+                    "verified": c.verified,
+                    "match_type": c.match_type,
+                    "token_overlap": round(c.token_overlap, 4),
+                    **({"quote": c.quote} if include_answer_text else {}),
+                }
+                for c in self.citations
+            ],
             "calculation_count": len(self.calculations),
             "math_mismatch_detected": self.math_mismatch_detected,
             "math_reconciled": self.math_reconciled,
@@ -241,21 +252,35 @@ def parse_answer_v2_json(
     refused = obj.get("refused")
     if not isinstance(refused, bool):
         raise AnswerValidationError("Field 'refused' must be a boolean.")
+    raw_reason = obj.get("refusal_reason", "")
+    if raw_reason is None:
+        raw_reason = ""
     reason = _clean_str(
-        obj.get("refusal_reason", ""),
+        raw_reason,
         field="refusal_reason",
         max_len=_MAX_REFUSAL_REASON_CHARS,
         allow_empty=True,
     )
+    # On refused=True, safely ignore optional empty/malformed answer, citations, claims, calcs.
+    if refused:
+        return True, reason, "", (), (), ()
+
+    raw_answer = obj.get("answer", "")
+    if raw_answer is None:
+        raw_answer = ""
     answer = _clean_str(
-        obj.get("answer", ""),
+        raw_answer,
         field="answer",
         max_len=_MAX_ANSWER_CHARS,
         allow_empty=True,
     )
     raw_citations = obj.get("citations")
-    raw_claims = obj.get("numeric_claims", [])
-    raw_calcs = obj.get("calculations", [])
+    raw_claims = obj.get("numeric_claims")
+    raw_calcs = obj.get("calculations")
+    if raw_claims is None:
+        raw_claims = []
+    if raw_calcs is None:
+        raw_calcs = []
     if not isinstance(raw_citations, list) or len(raw_citations) > _MAX_CITATIONS:
         raise AnswerValidationError("Field 'citations' must be a bounded list.")
     if not isinstance(raw_claims, list) or len(raw_claims) > _MAX_NUMERIC_CLAIMS:
@@ -449,14 +474,17 @@ def verify_and_reconcile_calculations(
             )
             continue
 
+        exact_f = float(res.exact_value)
         computed_f = res.rounded_float
-        abs_diff = abs(calc.claimed_result - computed_f)
-        rel_diff = (
-            abs_diff / abs(computed_f)
-            if abs(computed_f) > 0.0
-            else (0.0 if abs_diff <= 1e-9 else float("inf"))
-        )
-        mismatch = (abs_diff > MATH_ABS_TOL) or (rel_diff > MATH_REL_TOL)
+
+        def _deviates_from(claimed: float, ref: float) -> tuple[bool, float, float]:
+            ad = abs(claimed - ref)
+            rd = ad / abs(ref) if abs(ref) > 0.0 else (0.0 if ad <= 1e-9 else float("inf"))
+            return (ad > MATH_ABS_TOL and rd > MATH_REL_TOL), ad, rd
+
+        dev_exact, _abs_ex, _rel_ex = _deviates_from(calc.claimed_result, exact_f)
+        dev_round, abs_diff, rel_diff = _deviates_from(calc.claimed_result, computed_f)
+        mismatch = dev_exact and dev_round
         reconciled = False
         if mismatch:
             any_mismatch = True
@@ -466,6 +494,15 @@ def verify_and_reconcile_calculations(
             )
             reconciled = True
             any_reconciled = True
+        else:
+            # Guard against prose contradicting the JSON calculation (e.g. 0.58 vs verified 0.53).
+            in_prose = (
+                claim_number_supported_in_text(computed_f, reconciled_text, rel_tol=0.005)
+                or claim_number_supported_in_text(exact_f, reconciled_text, rel_tol=0.005)
+                or claim_number_supported_in_text(exact_f * 100.0, reconciled_text, rel_tol=0.005)
+            )
+            if not in_prose:
+                flags.append("calc_result_not_in_answer_text")
 
         audits.append(
             {

@@ -7,10 +7,11 @@ All helpers operate strictly on question text, indexed document names, and retri
 from __future__ import annotations
 
 import json
+import random
 import re
 import time
 import urllib.request
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -463,6 +464,26 @@ def _backfill_ranked_ids(
     return out, added
 
 
+_DAILY_QUOTA_RE = re.compile(
+    r"(?:quota[_\s-]*exceeded|per[_\s-]*day|daily\s+limit|\brpd\b|generate_content_free_tier_requests.*day)",
+    re.IGNORECASE,
+)
+
+
+def _extract_error_message(raw: bytes, api_key: str) -> str:
+    try:
+        obj = json.loads(raw.decode("utf-8", errors="replace"))
+        if isinstance(obj, dict) and isinstance(obj.get("error"), dict):
+            return _redact_secret(str(obj["error"].get("message") or "")[:160], api_key)
+    except Exception:
+        return ""
+    return ""
+
+
+def _is_daily_quota_error(err_msg: str) -> bool:
+    return bool(_DAILY_QUOTA_RE.search(err_msg))
+
+
 def rerank_pages_listwise_gemini_v2(
     question: str,
     candidates: Sequence[PageHit],
@@ -474,19 +495,27 @@ def rerank_pages_listwise_gemini_v2(
     max_snippet_chars: int = LISTWISE_V2_MAX_SNIPPET_CHARS,
     head_chars: int = LISTWISE_V2_HEAD_CHARS,
     timeout_seconds: int = LISTWISE_TIMEOUT_SECONDS,
+    max_retries: int = 2,
+    base_backoff_seconds: float = 2.0,
+    fallback_candidates: Sequence[PageHit] | None = None,
     transport: TransportFn = _default_transport,
+    sleeper: Callable[[float], None] = time.sleep,
+    jitter_fn: Callable[[float, float], float] = random.uniform,
 ) -> ListwiseRerankResult:
-    """Listwise Flash-Lite reranker v2: 2,400-char head+matched snippets, exact-8 IDs, backfill."""
+    """Listwise Flash-Lite reranker v2: 2,400-char snippets, exact-8 IDs, retry & safe fallback."""
     if not candidates:
         return ListwiseRerankResult((), False, model, 0.0, fallback_reason="no_candidates")
     target_n = min(max(1, int(top_n)), len(candidates))
+    fb_source = tuple(fallback_candidates) if fallback_candidates else tuple(candidates)
+    fb_hits = fb_source[:target_n]
     if not api_key or not api_key.strip():
         return ListwiseRerankResult(
-            tuple(candidates[:target_n]),
+            fb_hits,
             False,
             model,
             0.0,
             fallback_reason="gemini_api_key_missing",
+            backfilled_count=len(fb_hits),
         )
 
     clean_q = validate_query_text(question)
@@ -534,54 +563,80 @@ def rerank_pages_listwise_gemini_v2(
         method="POST",
     )
 
-    t0 = time.perf_counter()
-    try:
-        status, raw = transport(req, timeout_seconds)
-        latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
-        if status != 200:
-            raise LLMAPIError(f"HTTP {status} from {safe_model}.", status_code=status)
-        data = json.loads(raw.decode("utf-8"))
-        if not isinstance(data, dict):
-            raise ValueError("Response root must be an object.")
-        cands = data.get("candidates")
-        if not isinstance(cands, list) or not cands or not isinstance(cands[0], dict):
-            raise ValueError("Missing candidates.")
-        parts = cands[0]["content"]["parts"]
-        raw_text = "".join(
-            p["text"]
-            for p in parts
-            if isinstance(p, dict) and not p.get("thought") and isinstance(p.get("text"), str)
-        ).strip()
-        picked = _parse_ranked_ids(raw_text, len(candidates), target_n)
-    except Exception as exc:
-        latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
-        return ListwiseRerankResult(
-            tuple(candidates[:target_n]),
-            False,
-            safe_model,
-            latency_ms,
-            flagged_pages=tuple(flagged),
-            fallback_reason=_redact_secret(str(exc), api_key)[:120] or "rerank_error",
-            backfilled_count=target_n,
-        )
+    total_latency_ms = 0.0
+    last_reason = "rerank_error"
+    for attempt in range(max(0, int(max_retries)) + 1):
+        t0 = time.perf_counter()
+        try:
+            status, raw = transport(req, timeout_seconds)
+            total_latency_ms += (time.perf_counter() - t0) * 1000.0
+            if status != 200:
+                detail = _extract_error_message(raw, api_key)
+                last_reason = _redact_secret(
+                    f"HTTP {status} from {safe_model}" + (f" ({detail})" if detail else ""),
+                    api_key,
+                )[:160]
+                if status in (429, 503) and not _is_daily_quota_error(detail):
+                    if attempt < max_retries:
+                        delay = base_backoff_seconds * (2**attempt) + jitter_fn(0.0, 0.5)
+                        sleeper(max(0.0, delay))
+                        continue
+                break
+            data = json.loads(raw.decode("utf-8"))
+            if not isinstance(data, dict):
+                raise ValueError("Response root must be an object.")
+            cands = data.get("candidates")
+            if not isinstance(cands, list) or not cands or not isinstance(cands[0], dict):
+                raise ValueError("Missing candidates.")
+            parts = cands[0]["content"]["parts"]
+            raw_text = "".join(
+                p["text"]
+                for p in parts
+                if isinstance(p, dict) and not p.get("thought") and isinstance(p.get("text"), str)
+            ).strip()
+            picked = _parse_ranked_ids(raw_text, len(candidates), target_n)
+            filled, backfilled_count = _backfill_ranked_ids(picked, len(candidates), target_n)
+            # Preserve ORIGINAL unboosted vector similarity score on every returned PageHit.
+            reranked = [
+                PageHit(
+                    doc_name=candidates[i].doc_name,
+                    page_num=candidates[i].page_num,
+                    score=candidates[i].score,
+                    rank=new_rank,
+                )
+                for new_rank, i in enumerate(filled, start=1)
+            ]
+            return ListwiseRerankResult(
+                hits=tuple(reranked),
+                used_llm=True,
+                model=safe_model,
+                latency_ms=round(total_latency_ms, 2),
+                flagged_pages=tuple(flagged),
+                fallback_reason="",
+                backfilled_count=backfilled_count,
+            )
+        except Exception as exc:
+            total_latency_ms += (time.perf_counter() - t0) * 1000.0
+            last_reason = _redact_secret(str(exc), api_key)[:160] or "rerank_error"
+            is_retryable_err = isinstance(exc, LLMAPIError) and (
+                exc.is_timeout or exc.status_code in (429, 503)
+            )
+            if (
+                is_retryable_err
+                and not _is_daily_quota_error(last_reason)
+                and attempt < max_retries
+            ):
+                delay = base_backoff_seconds * (2**attempt) + jitter_fn(0.0, 0.5)
+                sleeper(max(0.0, delay))
+                continue
+            break
 
-    filled, backfilled_count = _backfill_ranked_ids(picked, len(candidates), target_n)
-    # Preserve ORIGINAL unboosted vector similarity score on every returned PageHit.
-    reranked = [
-        PageHit(
-            doc_name=candidates[i].doc_name,
-            page_num=candidates[i].page_num,
-            score=candidates[i].score,
-            rank=new_rank,
-        )
-        for new_rank, i in enumerate(filled, start=1)
-    ]
     return ListwiseRerankResult(
-        hits=tuple(reranked),
-        used_llm=True,
-        model=safe_model,
-        latency_ms=latency_ms,
+        fb_hits,
+        False,
+        safe_model,
+        round(total_latency_ms, 2),
         flagged_pages=tuple(flagged),
-        fallback_reason="",
-        backfilled_count=backfilled_count,
+        fallback_reason=last_reason,
+        backfilled_count=len(fb_hits),
     )

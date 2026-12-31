@@ -7,17 +7,22 @@ import json
 import time
 from collections.abc import Sequence
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
 from filing_rag.ablations import (
-    infer_target_docs_from_question,
+    keyword_search_pages_in_docs,
     vector_search_pages_in_docs,
+    weighted_reciprocal_rank_fusion,
 )
 from filing_rag.answers import (
     AnswerValidationError,
+    FallbackEvent,
     GeminiAnswerClient,
     LLMAPIError,
+    RetrievedPage,
+    _redact_secret,
     fetch_pages_text,
     score_answer_correctness,
 )
@@ -79,6 +84,7 @@ from filing_rag.pdf_chunker import (
     verify_evidence_page_alignment,
 )
 from filing_rag.retrievers import (
+    PageHit,
     hybrid_rrf_search_pages,
     keyword_search_pages,
     vector_search_pages,
@@ -89,6 +95,12 @@ from filing_rag.risk_diff import (
     split_risk_passages,
 )
 from filing_rag.text_safety import flag_prompt_injection
+from filing_rag.upgrades import (
+    LISTWISE_DEFAULT_TOP_N,
+    infer_target_docs_v3,
+    rerank_pages_listwise_gemini_v2,
+)
+from filing_rag.verifier_v2 import GeminiAnswerV2Client
 from filing_rag.xbrl import SECCompanyFactsClient, XBRLClaim, verify_claim_live
 
 
@@ -590,7 +602,7 @@ def _cmd_eval(args: argparse.Namespace) -> int:
 
 
 def _cmd_answer(args: argparse.Namespace) -> int:
-    """Answer one question with verified page citations, weak-evidence refusal, and fallback."""
+    """Answer one question using V2 retrieval (qfilter_v3+HyDE+RRF+rerank) and verifier_v2."""
     try:
         cfg = Config.from_env(require_readonly_db=True, require_gemini=True)
         models = validate_model_order(args.models.split(",")) if args.models else cfg.gemini_models
@@ -641,53 +653,153 @@ def _cmd_answer(args: argparse.Namespace) -> int:
         else:
             q_vec = orig_q_vec
 
-    search_top_k = max(args.top_pages, HYDE_TOP_K_POOL) if hyde_res.used else args.top_pages
+    use_rerank = not getattr(args, "no_rerank", False)
+    rrf_pool_k = max(args.top_pages, HYDE_TOP_K_POOL)
+    stage1_pool = (
+        max(args.top_pages, 50) if use_rerank else (rrf_pool_k if hyde_res.used else args.top_pages)
+    )
+    rerank_target_n = max(LISTWISE_DEFAULT_TOP_N, args.top_pages)
     retrieval_filter: dict[str, Any] = {"mode": "all", "matched_docs": None}
+    kw_hits: list[PageHit] = []
+    stage1_raw_hits: list[PageHit] = []
+
     conn = connect_postgres(cfg.database_readonly_url)
     try:
         check_storage_under_limit(conn)
         if args.doc_name:
             retrieval_filter = {"mode": "explicit_doc", "matched_docs": [args.doc_name]}
-            hits = vector_search_pages(conn, q_vec, top_k=search_top_k, doc_name=args.doc_name)
+            vec_hits = vector_search_pages(conn, q_vec, top_k=stage1_pool, doc_name=args.doc_name)
+            if use_rerank:
+                kw_hits = keyword_search_pages(
+                    conn, args.question, top_k=stage1_pool, doc_name=args.doc_name
+                )
         elif not args.no_question_filter:
             with conn.cursor() as cur:
                 cur.execute("SELECT doc_name FROM documents ORDER BY doc_name")
                 indexed_docs = [str(r[0]) for r in cur.fetchall()]
-            inferred, meta = infer_target_docs_from_question(args.question, indexed_docs)
+            inferred, meta = infer_target_docs_v3(args.question, indexed_docs)
             if inferred is not None:
                 retrieval_filter = {
-                    "mode": "question_filter",
+                    "mode": "question_filter_v3",
                     "matched_docs": sorted(inferred),
                     **meta,
                 }
-                hits = vector_search_pages_in_docs(conn, q_vec, inferred, top_k=search_top_k)
+                vec_hits = vector_search_pages_in_docs(conn, q_vec, inferred, top_k=stage1_pool)
+                if use_rerank:
+                    kw_hits = keyword_search_pages_in_docs(
+                        conn, args.question, inferred, top_k=stage1_pool
+                    )
             else:
                 retrieval_filter = {"mode": "fallback_all", "matched_docs": None, **meta}
-                hits = vector_search_pages(conn, q_vec, top_k=search_top_k)
+                vec_hits = vector_search_pages(conn, q_vec, top_k=stage1_pool)
+                if use_rerank:
+                    kw_hits = keyword_search_pages(conn, args.question, top_k=stage1_pool)
         else:
-            hits = vector_search_pages(conn, q_vec, top_k=search_top_k)
-        fetched_pages = fetch_pages_text(conn, hits)
+            vec_hits = vector_search_pages(conn, q_vec, top_k=stage1_pool)
+            if use_rerank:
+                kw_hits = keyword_search_pages(conn, args.question, top_k=stage1_pool)
+
+        raw_score_by_page = {(h.doc_name, h.page_num): h.score for h in vec_hits}
+        if use_rerank and (vec_hits or kw_hits):
+            fused = weighted_reciprocal_rank_fusion(
+                [vec_hits, kw_hits],
+                [3.0, 1.0],
+                k=DEFAULT_RRF_K,
+                top_k=rrf_pool_k,
+            )
+            stage1_raw_hits = [
+                PageHit(
+                    doc_name=h.doc_name,
+                    page_num=h.page_num,
+                    score=raw_score_by_page.get((h.doc_name, h.page_num), 0.0),
+                    rank=idx,
+                )
+                for idx, h in enumerate(fused, start=1)
+            ]
+
+        # Single batched DB fetch for both Upgrade A fallback ordering and Stage-2 snippets.
+        fetch_seen: set[tuple[str, int]] = set()
+        to_fetch: list[PageHit] = []
+        for h in (*vec_hits, *stage1_raw_hits):
+            key = (h.doc_name, h.page_num)
+            if key not in fetch_seen:
+                fetch_seen.add(key)
+                to_fetch.append(h)
+        fetched_pages = fetch_pages_text(conn, to_fetch) if to_fetch else []
     finally:
         conn.close()
 
+    pages_by_key = {(p.doc_name, p.page_num): p for p in fetched_pages}
+    page_texts = {k: p.text for k, p in pages_by_key.items()}
     if hyde_res.used and fetched_pages:
-        # Apply label-free 3d boost for ranking while preserving unboosted similarity for refusal gate.
-        page_texts = {(p.doc_name, p.page_num): p.text for p in fetched_pages}
-        pages_by_key = {(p.doc_name, p.page_num): p for p in fetched_pages}
+        # Label-free 3d boost ranks Upgrade A fallback while preserving unboosted similarity.
         boosted_hits = apply_financial_statement_boost(
-            hits,
+            vec_hits,
             page_texts,
             args.question,
             boost=FIN_STMT_BOOST,
-            top_k=args.top_pages,
+            top_k=rerank_target_n,
         )
-        pages = [
-            pages_by_key[(h.doc_name, h.page_num)]
-            for h in boosted_hits
-            if (h.doc_name, h.page_num) in pages_by_key
+        upgrade_a_raw_hits = [
+            PageHit(
+                doc_name=h.doc_name,
+                page_num=h.page_num,
+                score=raw_score_by_page.get((h.doc_name, h.page_num), 0.0),
+                rank=idx,
+            )
+            for idx, h in enumerate(boosted_hits, start=1)
         ]
     else:
-        pages = fetched_pages[: args.top_pages]
+        upgrade_a_raw_hits = list(vec_hits[:rerank_target_n])
+
+    timeout_s = args.timeout_seconds or cfg.gemini_timeout_seconds
+    rerank_meta: dict[str, Any] = {
+        "enabled": use_rerank,
+        "used_llm": False,
+        "model": models[0],
+        "latency_ms": 0.0,
+        "backfilled_count": 0,
+        "fallback_reason": "" if use_rerank else "rerank_disabled",
+        "flagged_page_count": 0,
+    }
+    if use_rerank and stage1_raw_hits:
+        rerank_res = rerank_pages_listwise_gemini_v2(
+            args.question,
+            stage1_raw_hits,
+            page_texts,
+            cfg.gemini_api_key,
+            model=models[0],
+            top_n=rerank_target_n,
+            timeout_seconds=timeout_s,
+            fallback_candidates=upgrade_a_raw_hits,
+        )
+        final_hits = list(rerank_res.hits[: args.top_pages])
+        rerank_meta = {
+            "enabled": True,
+            "used_llm": rerank_res.used_llm,
+            "model": rerank_res.model,
+            "latency_ms": rerank_res.latency_ms,
+            "backfilled_count": rerank_res.backfilled_count,
+            "fallback_reason": rerank_res.fallback_reason,
+            "flagged_page_count": len(rerank_res.flagged_pages),
+        }
+        boost_applied = FIN_STMT_BOOST if (hyde_res.used and not rerank_res.used_llm) else 0.0
+    else:
+        final_hits = list(upgrade_a_raw_hits[: args.top_pages])
+        boost_applied = FIN_STMT_BOOST if hyde_res.used else 0.0
+
+    # Rebuild RetrievedPage with exact unboosted raw similarity score for the refusal gate.
+    pages = [
+        RetrievedPage(
+            doc_name=h.doc_name,
+            page_num=h.page_num,
+            score=h.score,
+            rank=idx,
+            text=pages_by_key[(h.doc_name, h.page_num)].text,
+        )
+        for idx, h in enumerate(final_hits, start=1)
+        if (h.doc_name, h.page_num) in pages_by_key
+    ]
 
     xbrl_client: SECCompanyFactsClient | None = None
     xbrl_reason = "sec_user_agent_not_configured"
@@ -701,25 +813,86 @@ def _cmd_answer(args: argparse.Namespace) -> int:
     else:
         xbrl_reason = "xbrl_disabled"
 
-    client = GeminiAnswerClient(
-        cfg.gemini_api_key,
-        models=models,
-        timeout_seconds=args.timeout_seconds or cfg.gemini_timeout_seconds,
-        min_vector_similarity=args.min_similarity
-        if args.min_similarity is not None
-        else cfg.min_vector_similarity,
-        allow_fallback=not args.no_fallback,
-    )
-    result = client.answer(
-        args.question,
-        pages,
-        xbrl_client=xbrl_client,
-        xbrl_unavailable_reason=xbrl_reason,
-    )
+    min_sim = args.min_similarity if args.min_similarity is not None else cfg.min_vector_similarity
+    candidate_models = models if not args.no_fallback else (models[0],)
+    attempted_models: list[str] = []
+    fallback_events: list[FallbackEvent] = []
+    result = None
+    last_exc: Exception | None = None
+
+    for idx, model_name in enumerate(candidate_models):
+        next_model = candidate_models[idx + 1] if idx + 1 < len(candidate_models) else None
+        client = GeminiAnswerV2Client(
+            cfg.gemini_api_key,
+            model=model_name,
+            timeout_seconds=timeout_s,
+            min_vector_similarity=min_sim,
+        )
+        try:
+            res = client.answer(
+                args.question,
+                pages,
+                xbrl_client=xbrl_client,
+                xbrl_unavailable_reason=xbrl_reason,
+            )
+            if res.model_used != "none":
+                attempted_models.append(model_name)
+            result = res
+            break
+        except (LLMAPIError, AnswerValidationError) as exc:
+            attempted_models.append(model_name)
+            last_exc = exc
+            safe_reason = _redact_secret(str(exc), cfg.gemini_api_key)[:160]
+            fallback_events.append(
+                FallbackEvent(
+                    from_model=model_name,
+                    to_model=next_model,
+                    reason=safe_reason,
+                    status_code=exc.status_code if isinstance(exc, LLMAPIError) else None,
+                    is_timeout=exc.is_timeout if isinstance(exc, LLMAPIError) else False,
+                    latency_ms=0.0,
+                )
+            )
+            if next_model is None:
+                break
+
+    if result is None:
+        err_msg = _redact_secret(str(last_exc or "All models failed."), cfg.gemini_api_key)
+        print(
+            json.dumps(
+                {
+                    "refused": True,
+                    "refusal_reason": "all_models_failed",
+                    "verdict_status": "failed",
+                    "error_type": type(last_exc).__name__ if last_exc else "LLMAPIError",
+                    "error": err_msg[:200],
+                    "attempted_models": attempted_models,
+                    "fallback_used": len(attempted_models) > 1,
+                    "fallback_events": [asdict(ev) for ev in fallback_events],
+                    "retrieval_filter": retrieval_filter,
+                    "hyde": hyde_res.to_metadata_dict(),
+                    "rerank": rerank_meta,
+                },
+                indent=2,
+            )
+        )
+        return 1
+
     out = result.to_metadata_dict(include_answer_text=True)
+    out["attempted_models"] = attempted_models
+    out["fallback_used"] = bool(fallback_events and result.model_used != "none")
+    out["fallback_events"] = [asdict(ev) for ev in fallback_events]
     out["retrieval_filter"] = retrieval_filter
     out["hyde"] = hyde_res.to_metadata_dict()
-    out["fin_stmt_boost"] = FIN_STMT_BOOST if hyde_res.used else 0.0
+    out["stage1_rrf"] = {
+        "enabled": use_rerank,
+        "weights": [3.0, 1.0] if use_rerank else [],
+        "k": DEFAULT_RRF_K if use_rerank else 0,
+        "pool_size": rrf_pool_k if use_rerank else 0,
+        "candidates_count": len(stage1_raw_hits),
+    }
+    out["rerank"] = rerank_meta
+    out["fin_stmt_boost"] = boost_applied
     print(json.dumps(out, indent=2))
     return 0
 
@@ -1341,7 +1514,12 @@ def build_parser() -> argparse.ArgumentParser:
     ans.add_argument(
         "--no-hyde",
         action="store_true",
-        help="Disable HyDE expansion and financial-statement boost (use plain vector search).",
+        help="Disable HyDE expansion and financial-statement boost.",
+    )
+    ans.add_argument(
+        "--no-rerank",
+        action="store_true",
+        help="Disable Stage-2 listwise Gemini reranker (and RRF Stage-1 pool).",
     )
     ans.add_argument(
         "--no-xbrl",
