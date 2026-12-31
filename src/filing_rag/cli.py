@@ -443,7 +443,7 @@ def _cmd_eval(args: argparse.Namespace) -> int:
         return 2
 
     try:
-        cfg = Config.from_env(require_db=True)
+        cfg = Config.from_env(require_readonly_db=True)
     except ConfigError as exc:
         print(f"Cannot run eval: {exc}")
         return 2
@@ -478,7 +478,7 @@ def _cmd_eval(args: argparse.Namespace) -> int:
         "scopes": {},
     }
 
-    conn = connect_postgres(cfg.database_url)
+    conn = connect_postgres(cfg.database_readonly_url)
     try:
         with conn.cursor() as cur:
             cur.execute("SELECT doc_name, status, error FROM documents WHERE status <> 'ok'")
@@ -582,7 +582,7 @@ def _cmd_eval(args: argparse.Namespace) -> int:
 def _cmd_answer(args: argparse.Namespace) -> int:
     """Answer one question with verified page citations, weak-evidence refusal, and fallback."""
     try:
-        cfg = Config.from_env(require_db=True, require_gemini=True)
+        cfg = Config.from_env(require_readonly_db=True, require_gemini=True)
         models = validate_model_order(args.models.split(",")) if args.models else cfg.gemini_models
     except ConfigError as exc:
         print(f"Cannot run answer: {exc}")
@@ -597,7 +597,7 @@ def _cmd_answer(args: argparse.Namespace) -> int:
     q_vec = embedder.embed_query(args.question)
 
     retrieval_filter: dict[str, Any] = {"mode": "all", "matched_docs": None}
-    conn = connect_postgres(cfg.database_url)
+    conn = connect_postgres(cfg.database_readonly_url)
     try:
         check_storage_under_limit(conn)
         if args.doc_name:
@@ -689,7 +689,7 @@ def _cmd_compare_models(args: argparse.Namespace) -> int:
         print("Refusing to run model comparison on non-tune split.")
         return 2
     try:
-        cfg = Config.from_env(require_db=True, require_gemini=True)
+        cfg = Config.from_env(require_readonly_db=True, require_gemini=True)
         models = validate_model_order(args.models.split(",")) if args.models else cfg.gemini_models
     except ConfigError as exc:
         print(f"Cannot run compare-models: {exc}")
@@ -726,7 +726,7 @@ def _cmd_compare_models(args: argparse.Namespace) -> int:
         max_model_tokens=cfg.max_model_tokens,
     )
     pages_by_id: dict[str, list[Any]] = {}
-    conn = connect_postgres(cfg.database_url)
+    conn = connect_postgres(cfg.database_readonly_url)
     try:
         check_storage_under_limit(conn)
         for rec in subset:
@@ -1042,7 +1042,7 @@ def _cmd_edgar_ingest(args: argparse.Namespace) -> int:
 def _cmd_edgar_answer(args: argparse.Namespace) -> int:
     """Answer from newer SEC HTML filings using section citations (never page numbers)."""
     try:
-        cfg = Config.from_env(require_db=True, require_gemini=True)
+        cfg = Config.from_env(require_readonly_db=True, require_gemini=True)
         models = validate_model_order(args.models.split(",")) if args.models else cfg.gemini_models
     except ConfigError as exc:
         print(f"Cannot run edgar-answer: {exc}")
@@ -1055,7 +1055,7 @@ def _cmd_edgar_answer(args: argparse.Namespace) -> int:
         max_model_tokens=cfg.max_model_tokens,
     )
     q_vec = embedder.embed_query(args.question)
-    conn = connect_postgres(cfg.database_url)
+    conn = connect_postgres(cfg.database_readonly_url)
     try:
         check_storage_under_limit(conn)
         found = search_edgar_sections(

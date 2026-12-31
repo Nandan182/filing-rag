@@ -2246,3 +2246,32 @@ def test_step4_owasp_llm_security_regressions() -> None:
     assert vecs == [[0.5, 0.5]]
     with pytest.raises(ValueError, match="Refusing to truncate"):
         embedder.embed_texts(["word " * 600])
+
+
+def test_readonly_database_url_fails_closed_and_is_hidden_from_repr() -> None:
+    owner_only_env = {
+        "DATABASE_URL": "postgresql://owner:pw@ep-demo.neon.tech/neondb?sslmode=require",
+    }
+    # Must NEVER silently fall back to DATABASE_URL.
+    with pytest.raises(ConfigError, match="DATABASE_READONLY_URL"):
+        Config.from_env(owner_only_env, load_dotenv_file=False, require_readonly_db=True)
+
+    # Remote read-only URL without SSL rejected.
+    with pytest.raises(ConfigError, match="SSL"):
+        Config.from_env(
+            {"DATABASE_READONLY_URL": "postgresql://ro:pw@ep-demo.neon.tech/neondb"},
+            load_dotenv_file=False,
+            require_readonly_db=True,
+        )
+
+    # Valid URL loads cleanly and stays hidden from repr().
+    ro_marker = "test-ro-marker-value"
+    cfg = Config.from_env(
+        {
+            "DATABASE_READONLY_URL": f"postgresql://filing_rag_ro:{ro_marker}@ep-demo.neon.tech/neondb?sslmode=require"
+        },
+        load_dotenv_file=False,
+        require_readonly_db=True,
+    )
+    assert cfg.database_url == ""
+    assert ro_marker not in repr(cfg)

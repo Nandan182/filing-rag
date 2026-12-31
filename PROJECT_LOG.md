@@ -307,3 +307,11 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
 ### Pending
 - Manual grading of `data/risk_grading_20.html` (`20` risk-diff items) and `data/hand_grade_18_flash_lite.json` (`18` answer items).
 - Optional owner action: create a `SELECT`-only Postgres role for read-only CLI commands (`answer`, `edgar-answer`, `eval`).
+
+## 2026-12-31 — Item 1: Read-Only Neon Role Wired (`DATABASE_READONLY_URL`)
+
+### Done
+- Added `database_readonly_url` / `require_readonly_db=True` (fail-closed, SSL-validated, hidden from `repr`) to `src/filing_rag/config.py`.
+- Wired `eval`, `answer`, `edgar-answer`, and `compare-models` in `src/filing_rag/cli.py` to `DATABASE_READONLY_URL` exclusively; owner `DATABASE_URL` remains strictly for `ingest` / `edgar-ingest`.
+- Added unit test `test_readonly_database_url_fails_closed_and_is_hidden_from_repr()` (`33` total passing with `pgvector` blocked).
+- Verified live on Neon: `filing_rag_ro` has `rolsuper=False, rolcreatedb=False, rolcreaterole=False, rolbypassrls=False, rolcanlogin=True`; `SELECT` works on all `4` tables (`84`, `26,086`, `9`, `1,668`); `INSERT`, `UPDATE`, `DELETE`, and `CREATE TABLE` are blocked (both session read-only and grant-level checks verified below).

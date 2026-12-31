@@ -98,6 +98,7 @@ class Config:
     """Immutable configuration; secrets are hidden from repr."""
 
     database_url: str = field(default="", repr=False)
+    database_readonly_url: str = field(default="", repr=False)
     gemini_api_key: str = field(default="", repr=False)
     sec_user_agent: str = field(default="", repr=False)
     data_dir: Path = DEFAULT_DATA_DIR
@@ -141,6 +142,7 @@ class Config:
         *,
         load_dotenv_file: bool = True,
         require_db: bool = False,
+        require_readonly_db: bool = False,
         require_gemini: bool = False,
     ) -> Config:
         if env is None and load_dotenv_file:
@@ -151,6 +153,13 @@ class Config:
             db_url = validate_database_url(db_url)
         else:
             db_url = ""
+        db_ro_url = source.get("DATABASE_READONLY_URL", "").strip()
+        if require_readonly_db:
+            if not db_ro_url:
+                raise ConfigError("DATABASE_READONLY_URL is not set.")
+            db_ro_url = validate_database_url(db_ro_url)
+        else:
+            db_ro_url = ""
         gemini_key = source.get("GEMINI_API_KEY", "").strip()
         if require_gemini and not gemini_key:
             raise ConfigError("GEMINI_API_KEY is not set.")
@@ -172,6 +181,7 @@ class Config:
         data_dir = Path(source.get("FILING_RAG_DATA_DIR", str(DEFAULT_DATA_DIR)))
         return cls(
             database_url=db_url,
+            database_readonly_url=db_ro_url,
             gemini_api_key=gemini_key,
             sec_user_agent=source.get("SEC_USER_AGENT", "").strip(),
             data_dir=data_dir,
