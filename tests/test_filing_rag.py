@@ -52,6 +52,7 @@ from filing_rag.dataset import (
 )
 from filing_rag.db import (
     schema_statements,
+    update_sanitized_chunks,
     upsert_chunks_with_embeddings,
     upsert_document_and_chunks,
 )
@@ -1943,3 +1944,55 @@ def test_risk_diff_matching_whole_section_guards_and_tag_escaping() -> None:
     )
     assert refused_res["final_label"] == "refused"
     assert "SAFETY" in refused_res["downgrade_reason"]
+
+
+def test_update_sanitized_chunks_validates_and_uses_parameterized_sql() -> None:
+    executed: list[tuple[str, list[dict[str, Any]]]] = []
+    committed = False
+
+    class _FakeCursor:
+        def __enter__(self) -> _FakeCursor:
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+        def executemany(self, sql: str, params: list[dict[str, Any]]) -> None:
+            executed.append((sql, params))
+
+    class _FakeConn:
+        def cursor(self) -> _FakeCursor:
+            return _FakeCursor()
+
+        def commit(self) -> None:
+            nonlocal committed
+            committed = True
+
+    class _FakeVector:
+        def __init__(self, vals: list[float]) -> None:
+            self.vals = vals
+
+    fake_pgv = type("pgvector", (), {"Vector": _FakeVector})
+    with patch.dict("sys.modules", {"pgvector": fake_pgv}):
+        assert update_sanitized_chunks(_FakeConn(), [], expected_dim=2) == 0
+        count = update_sanitized_chunks(
+            _FakeConn(),
+            [(42, "clean text", "a" * 64, 3, [0.5, 0.5])],
+            expected_dim=2,
+        )
+        assert count == 1
+        assert committed is True
+        assert "%(content)s" in executed[0][0]
+        assert "WHERE id = %(id)s" in executed[0][0]
+        assert executed[0][1][0]["id"] == 42
+
+        with pytest.raises(ValueError, match="NUL"):
+            update_sanitized_chunks(
+                _FakeConn(), [(1, "bad\x00text", "a" * 64, 2, [0.5, 0.5])], expected_dim=2
+            )
+        with pytest.raises(ValueError, match="dim"):
+            update_sanitized_chunks(_FakeConn(), [(1, "clean", "a" * 64, 2, [0.5])], expected_dim=2)
+        with pytest.raises(ValueError, match="token_count"):
+            update_sanitized_chunks(
+                _FakeConn(), [(1, "clean", "a" * 64, 600, [0.5, 0.5])], expected_dim=2
+            )

@@ -1,13 +1,13 @@
 {
   "status": "ok",
-  "edgar_documents": 6,
-  "edgar_chunks": 1010,
-  "chunks_ingested_this_run": 1010,
+  "edgar_documents": 9,
+  "edgar_chunks": 1668,
+  "chunks_ingested_this_run": 1012,
   "original_corpus_counts": {
     "documents": 84,
     "chunks": 26086
   },
-  "db_size_mb": 156.66,
+  "db_size_mb": 160.05,
   "filings": [
     {
       "doc_name": "MSFT_20260630_10K_EDGAR",
@@ -331,23 +331,15 @@
       "ignored_hidden_blocks": 3,
       "flagged_sections": [],
       "section_count": 24,
-      "chunk_count": 223,
+      "chunk_count": 224,
       "sections": [
         {
           "section_id": "preamble",
           "section_heading": "Cover / Preamble",
           "anchor_id": null,
           "block_index": 0,
-          "char_count": 4997,
-          "chunk_count": 3
-        },
-        {
-          "section_id": "item_6",
-          "section_heading": "Item 6",
-          "anchor_id": null,
-          "block_index": 69,
-          "char_count": 981,
-          "chunk_count": 1
+          "char_count": 5971,
+          "chunk_count": 4
         },
         {
           "section_id": "p1_item_1_business",
@@ -410,8 +402,16 @@
           "section_heading": "P2 Item 5 \u2014 MARKET FOR REGISTRANT\u2019S COMMON EQUITY, RELATED STOCKHOLDER MATTERS AND ISSUER PURCHASES OF EQUITY SECURITIES",
           "anchor_id": "i597c59c6d5f1435f9e98177202b657fc_37",
           "block_index": 586,
-          "char_count": 2455,
+          "char_count": 2415,
           "chunk_count": 2
+        },
+        {
+          "section_id": "p2_item_6_reserved",
+          "section_heading": "P2 Item 6 \u2014 [RESERVED]",
+          "anchor_id": "i597c59c6d5f1435f9e98177202b657fc_40",
+          "block_index": 604,
+          "char_count": 39,
+          "chunk_count": 1
         },
         {
           "section_id": "p2_item_7_management_s_discussion_and_analysis_o",
@@ -638,8 +638,8 @@
       "hidden_chars_removed": 0,
       "ignored_hidden_blocks": 3,
       "flagged_sections": [],
-      "section_count": 23,
-      "chunk_count": 216,
+      "section_count": 24,
+      "chunk_count": 217,
       "sections": [
         {
           "section_id": "preamble",
@@ -710,8 +710,16 @@
           "section_heading": "P2 Item 5 \u2014 MARKET FOR REGISTRANT'S COMMON EQUITY, RELATED STOCKHOLDER MATTERS AND ISSUER PURCHASES OF EQUITY SECURITIES",
           "anchor_id": "i3352cfbb0b3b4c89899805d4ecacc4bf_76",
           "block_index": 531,
-          "char_count": 3415,
+          "char_count": 3360,
           "chunk_count": 2
+        },
+        {
+          "section_id": "p2_item_6_reserved",
+          "section_heading": "P2 Item 6 \u2014 [RESERVED]",
+          "anchor_id": null,
+          "block_index": 544,
+          "char_count": 54,
+          "chunk_count": 1
         },
         {
           "section_id": "p2_item_7_management_s_discussion_and_analysis_o",

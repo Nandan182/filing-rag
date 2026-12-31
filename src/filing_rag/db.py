@@ -241,3 +241,56 @@ def get_corpus_counts(conn: Any) -> dict[str, int]:
         cur.execute("SELECT COUNT(*) FROM chunks")
         chunks = int(cur.fetchone()[0])
     return {"documents": docs, "chunks": chunks}
+
+
+def update_sanitized_chunks(
+    conn: Any,
+    rows: Sequence[tuple[int, str, str, int, Sequence[float]]],
+    *,
+    expected_dim: int = DEFAULT_EMBEDDING_DIM,
+) -> int:
+    """Atomically update sanitized chunk text, hash, token count, and embedding by primary key.
+
+    Each tuple is (id, cleaned_content, content_hash, token_count, embedding).
+    Uses parameterized SQL exclusively; `tsv` regenerates automatically as a stored column.
+    """
+    if not rows:
+        return 0
+    from pgvector import Vector
+
+    params: list[dict[str, Any]] = []
+    for row_id, cleaned, content_hash, token_count, vec in rows:
+        if isinstance(row_id, bool) or not isinstance(row_id, int) or row_id <= 0:
+            raise ValueError("Chunk id must be a positive integer.")
+        if not isinstance(cleaned, str) or not cleaned.strip():
+            raise ValueError("Sanitized chunk content must be non-empty.")
+        if "\x00" in cleaned:
+            raise ValueError("Sanitized chunk content must not contain NUL bytes.")
+        if len(vec) != expected_dim:
+            raise ValueError(f"Expected {expected_dim}-dim vector, got {len(vec)}.")
+        if token_count < 1 or token_count > 512:
+            raise ValueError(f"token_count out of bounds: {token_count}.")
+        params.append(
+            {
+                "id": row_id,
+                "content": cleaned,
+                "content_hash": content_hash,
+                "token_count": int(token_count),
+                "embedding": Vector(vec),
+            }
+        )
+
+    with conn.cursor() as cur:
+        cur.executemany(
+            """
+            UPDATE chunks
+            SET content = %(content)s,
+                content_hash = %(content_hash)s,
+                token_count = %(token_count)s,
+                embedding = %(embedding)s
+            WHERE id = %(id)s
+            """,
+            params,
+        )
+    conn.commit()
+    return len(params)

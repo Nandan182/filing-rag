@@ -244,7 +244,16 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
   - `AMD` (`33`): `added=8`, `removed=9`, `materially_changed=13`, `unchanged=0`, `unclear=3` (`3` unverified), `refused=0`, `failed=0`.
   - `NKE` (`18`): `added=0`, `removed=1`, `materially_changed=9`, `unchanged=1`, `unclear=7` (`7` unverified), `refused=0`, `failed=0`.
 - Wrote gitignored `data/risk_review_items.json` (confirmed ignored via `git check-ignore`): all `85` items with side-by-side passages (plus nearest other-filing passage when one side was absent), with **`20` random items (`seed=42`, stratified across companies and labels: `MSFT=8, AMD=7, NKE=5`; `added=4, removed=5, materially_changed=5, unclear=5, unchanged=1`)** marked for manual grading.
+- Generated local offline gitignored HTML grading page `data/risk_grading_20.html` (`139,540` bytes, `20` items, zero external requests, strict CSP `default-src 'none'`, HTML-escaped passages, zero `innerHTML` sinks, zero pre-filled grades, system verifier verdict/scores hidden until export; confirmed ignored by `.gitignore:16:data/`).
 
 ### Pending
 - Manual grading of the `20` marked items in `data/risk_review_items.json` (and the earlier `18`-question `data/hand_grade_18_flash_lite.json`).
 - User decision on the `31` already-stored Neon chunks containing `U+200E` / `U+009F` (left untouched).
+
+## 2026-12-31 — Step 1 Cleanup: Sanitize 31 Chunks & Re-ingest AMD/NKE 10-Ks
+
+### Done
+- Added parameterized `update_sanitized_chunks()` helper in `src/filing_rag/db.py` with input/NUL/dimension/token-bound validation and unit test (`test_update_sanitized_chunks_validates_and_uses_parameterized_sql()`).
+- Backed up (gitignored `data/backups/` with SHA-256 checksums) the `31` hidden-char chunks and the `2` EDGAR `10-K` filings (`439` chunk rows) prior to any DB write.
+- Sanitized and re-embedded all `31` chunks (`CORNING_2020_10K`: `26`, `CORNING_2021_10K`: `4`, `JPMORGAN_2022_10K`: `1`): **`226` hidden chars removed**, **`0` hidden chars / `0` `U+200E`/`U+009F` remaining** across `26,086` chunks.
+- Re-ingested `AMD_20251227_10K_EDGAR` (`24` sections, `224` chunks; stray `item_6` removed, `p2_item_6_reserved` captured) and `NKE_20260531_10K_EDGAR` (`24` sections, `217` chunks; `p2_item_6_reserved` captured). Updated `results/edgar_ingest_report.json` (`edgar_documents=9`, `edgar_chunks=1,668`, `chunks_ingested_this_run=1012`, `db_size_mb=160.05`, `documents=84`/`chunks=26,086` untouched).
