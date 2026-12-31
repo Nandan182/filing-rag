@@ -1,0 +1,50 @@
+{
+  "config_name": "3g_plus_3d_qfilter_v2",
+  "frozen_before_test_run": true,
+  "prior_test_evaluations_count": 2,
+  "prior_test_evaluations": [
+    "results/eval_test_baseline.json",
+    "results/eval_test_qfilter_v2.json"
+  ],
+  "settings": {
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "embedding_revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+    "chunk_content_tokens": 448,
+    "chunk_overlap_tokens": 64,
+    "candidate_pages_pool": 30,
+    "default_candidate_pages": 100,
+    "qfilter": "infer_target_docs_from_question (v2 hardened aliases, question text only)",
+    "hyde_model": "gemini-3.1-flash-lite",
+    "hyde_weight": 0.5,
+    "hyde_max_chars": 1500,
+    "hyde_max_output_tokens": 220,
+    "hyde_system_sha256": "a9a2e7a2c1fc32a1e740236c34c9177925310cd986b63cbfec6ccb6cc0ae61a6",
+    "hyde_untrusted_sanitized": true,
+    "hyde_fallback_on_error": true,
+    "fin_stmt_boost": 0.06,
+    "fin_stmt_boost_inputs": "question text and retrieved page text only (zero dataset labels)",
+    "vector_index": "none (exact cosine scan)"
+  },
+  "answer_wire_gate": {
+    "require_test_recall_at_5_gt": 0.395,
+    "require_test_mrr_at_10_gte": 0.3463
+  },
+  "tune_reference": {
+    "split": "tune",
+    "question_count": 50,
+    "recall_at_5": 0.67,
+    "mrr_at_10": 0.5057,
+    "doc_at_5": 48,
+    "page_at_5": 35,
+    "doc_at_10": 50,
+    "page_at_10": 40
+  },
+  "source_sha256": {
+    "src/filing_rag/hyde.py": "05057ce4eb04606558f3a69698a6e6ca5d9d00ca7fdaeb2a55a24e75d2f107c4",
+    "src/filing_rag/experiments.py": "bc1230c041f618c9647bd6fefc95c365c6eaa4ad8a7117c6938e711d7b45a0c2",
+    "src/filing_rag/ablations.py": "305472c0fa74acb2db0c4ebe1398db69d58218873282e939215520b6a05afe8c",
+    "src/filing_rag/retrievers.py": "03e8ec412d477866a56a14818f5dfebe1998e5a5e45ab08a2a92b2afc7685db1",
+    "src/filing_rag/embeddings.py": "40e452be36f54783067d67bfb64cbc0047dc3de20a4a074904e63064f23dcb4f",
+    "src/filing_rag/config.py": "1b806aeca86f50b9cb6217caaeb3a032a5ad80913905a55d3d2b276c0edb9460"
+  }
+}
