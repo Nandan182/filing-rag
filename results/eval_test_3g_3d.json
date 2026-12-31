@@ -1,0 +1,68 @@
+{
+  "split": "test",
+  "scope": "3g_plus_3d_qfilter_v2",
+  "prior_test_evaluations_count": 2,
+  "frozen_config": "results/frozen_3g_3d_config.json",
+  "seed": 42,
+  "question_count": 100,
+  "corpus_counts": {
+    "documents": 84,
+    "chunks": 26086
+  },
+  "db_size_mb": 175.09,
+  "settings": {
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "embedding_revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+    "chunk_content_tokens": 448,
+    "chunk_overlap_tokens": 64,
+    "candidate_pages_pool": 30,
+    "default_candidate_pages": 100,
+    "qfilter": "infer_target_docs_from_question (v2 hardened aliases, question text only)",
+    "hyde_model": "gemini-3.1-flash-lite",
+    "hyde_weight": 0.5,
+    "hyde_max_chars": 1500,
+    "hyde_max_output_tokens": 220,
+    "hyde_system_sha256": "a9a2e7a2c1fc32a1e740236c34c9177925310cd986b63cbfec6ccb6cc0ae61a6",
+    "hyde_untrusted_sanitized": true,
+    "hyde_fallback_on_error": true,
+    "fin_stmt_boost": 0.06,
+    "fin_stmt_boost_inputs": "question text and retrieved page text only (zero dataset labels)",
+    "vector_index": "none (exact cosine scan)"
+  },
+  "hyde_stats": {
+    "calls_made_this_run": 100,
+    "hyde_used": 100,
+    "hyde_fallback_to_orig_vector": 0,
+    "hyde_flagged_count": 0,
+    "hyde_hidden_chars_removed": 0,
+    "mean_hyde_latency_ms": 1334.19,
+    "p95_hyde_latency_ms": 2006.74
+  },
+  "filter_stats": {
+    "matched_questions": 88,
+    "fallback_all": 12,
+    "fallback_reasons": {
+      "unknown": 12
+    },
+    "gold_doc_in_filter": 100,
+    "mean_filtered_docs": 1.35
+  },
+  "result": {
+    "retriever": "vector_exact_3g_hyde_w0.50_3d_boost_0.06",
+    "recall_at_5": 0.69,
+    "mrr_at_10": 0.5518,
+    "doc_hit_at_5": 93,
+    "page_hit_at_5": 74,
+    "doc_hit_at_10": 96,
+    "page_hit_at_10": 81,
+    "mean_db_latency_ms": 370.69,
+    "p95_db_latency_ms": 492.85,
+    "mean_boost_latency_ms": 0.66,
+    "error_count": 0
+  },
+  "answer_wire_gate": {
+    "require_test_recall_at_5_gt": 0.395,
+    "require_test_mrr_at_10_gte": 0.3463,
+    "passed": true
+  }
+}

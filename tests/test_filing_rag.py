@@ -2508,3 +2508,128 @@ def test_hyde_untrusted_sanitization_and_fallback() -> None:
 
     fb_503 = generate_hyde_passage_safe("Query", test_marker, transport=http_503)
     assert fb_503.used is False and "503" in fb_503.fallback_reason
+
+
+def test_answer_cli_wires_3g_3d_with_fallback_and_preserves_unboosted_similarity(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    from filing_rag.answers import AnswerResult
+    from filing_rag.hyde import HyDEResult
+
+    class _FakeCur:
+        def __enter__(self) -> _FakeCur:
+            return self
+
+        def __exit__(self, *_a: Any) -> None:
+            return None
+
+        def execute(self, _sql: str, _params: Any = None) -> None:
+            return None
+
+        def fetchall(self) -> list[tuple[str]]:
+            return [("ACME_2023_10K",)]
+
+    class _FakeConn:
+        def cursor(self) -> _FakeCur:
+            return _FakeCur()
+
+        def close(self) -> None:
+            return None
+
+    class _FakeEmbedder:
+        def __init__(self, *_a: Any, **_kw: Any) -> None:
+            pass
+
+        def embed_query(self, _q: str) -> list[float]:
+            return [1.0, 0.0]
+
+        def embed_texts_windowed(self, _texts: list[str]) -> list[list[float]]:
+            return [[0.0, 1.0]]
+
+    seen_calls: list[dict[str, Any]] = []
+
+    class _FakeClient:
+        def __init__(self, *_a: Any, **_kw: Any) -> None:
+            pass
+
+        def answer(self, _q: str, pages: list[RetrievedPage], **_kw: Any) -> AnswerResult:
+            seen_calls.append({"pages": pages})
+            return AnswerResult(
+                refused=True,
+                refusal_reason="test",
+                answer="",
+                citations=(),
+                model_used="gemini-3.1-flash-lite",
+                attempted_models=("gemini-3.1-flash-lite",),
+                fallback_used=False,
+                fallback_events=(),
+                flagged_context_pages=(),
+                latency_ms=1.0,
+            )
+
+    stmt_txt = "Consolidated Balance Sheets\n" + " ".join(str(100 + i) for i in range(20))
+    toc_txt = "Table of Contents\nConsolidated Balance Sheets ... page 55\n"
+    raw_hits = [PageHit("ACME_2023_10K", 1, 0.72, 1), PageHit("ACME_2023_10K", 55, 0.68, 2)]
+    fetched = [
+        RetrievedPage("ACME_2023_10K", 1, 0.72, 1, toc_txt),
+        RetrievedPage("ACME_2023_10K", 55, 0.68, 2, stmt_txt),
+    ]
+    fake_cfg = Config(
+        database_readonly_url="postgresql://ro:pw@localhost/db",
+        gemini_api_key="test-key-only",
+    )
+
+    # 1. HyDE succeeds: 3d boost reorders page 55 first, keeps unboosted similarity 0.68, no leak.
+    hyde_ok = HyDEResult(
+        text="HYDE_UNIQUE_SENTINEL_TEXT",
+        used=True,
+        model="gemini-3.1-flash-lite",
+        latency_ms=12.0,
+    )
+    with (
+        patch("filing_rag.cli.Config.from_env", return_value=fake_cfg),
+        patch("filing_rag.cli.LocalEmbedder", _FakeEmbedder),
+        patch("filing_rag.cli.generate_hyde_passage_safe", return_value=hyde_ok),
+        patch("filing_rag.cli.connect_postgres", return_value=_FakeConn()),
+        patch("filing_rag.cli.check_storage_under_limit", return_value=1000),
+        patch("filing_rag.cli.vector_search_pages_in_docs", return_value=raw_hits),
+        patch("filing_rag.cli.vector_search_pages", return_value=raw_hits),
+        patch("filing_rag.cli.fetch_pages_text", return_value=fetched),
+        patch("filing_rag.cli.GeminiAnswerClient", _FakeClient),
+    ):
+        rc = cli_main(["answer", "--question", "What were total assets?", "--no-xbrl"])
+    assert rc == 0
+    out_ok = capsys.readouterr().out
+    assert "HYDE_UNIQUE_SENTINEL_TEXT" not in out_ok
+    parsed_ok = json.loads(out_ok)
+    assert parsed_ok["hyde"]["hyde_used"] is True
+    assert parsed_ok["fin_stmt_boost"] == 0.06
+    assert seen_calls[-1]["pages"][0].page_num == 55
+    assert seen_calls[-1]["pages"][0].score == 0.68
+
+    # 2. HyDE fails: falls back cleanly to plain vector search (no 3d boost).
+    hyde_fail = HyDEResult(
+        text="",
+        used=False,
+        model="gemini-3.1-flash-lite",
+        latency_ms=0.0,
+        fallback_reason="HTTP 503",
+    )
+    with (
+        patch("filing_rag.cli.Config.from_env", return_value=fake_cfg),
+        patch("filing_rag.cli.LocalEmbedder", _FakeEmbedder),
+        patch("filing_rag.cli.generate_hyde_passage_safe", return_value=hyde_fail),
+        patch("filing_rag.cli.connect_postgres", return_value=_FakeConn()),
+        patch("filing_rag.cli.check_storage_under_limit", return_value=1000),
+        patch("filing_rag.cli.vector_search_pages_in_docs", return_value=raw_hits),
+        patch("filing_rag.cli.vector_search_pages", return_value=raw_hits),
+        patch("filing_rag.cli.fetch_pages_text", return_value=fetched),
+        patch("filing_rag.cli.GeminiAnswerClient", _FakeClient),
+    ):
+        rc2 = cli_main(["answer", "--question", "What were total assets?", "--no-xbrl"])
+    assert rc2 == 0
+    parsed_fb = json.loads(capsys.readouterr().out)
+    assert parsed_fb["hyde"]["hyde_used"] is False
+    assert parsed_fb["hyde"]["hyde_fallback_reason"] == "HTTP 503"
+    assert parsed_fb["fin_stmt_boost"] == 0.0
+    assert seen_calls[-1]["pages"][0].page_num == 1

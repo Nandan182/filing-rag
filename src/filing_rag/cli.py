@@ -61,6 +61,16 @@ from filing_rag.edgar import (
 )
 from filing_rag.embeddings import LocalEmbedder
 from filing_rag.evaluate import evaluate_retriever_detailed, render_results_table_md
+from filing_rag.experiments import apply_financial_statement_boost, blend_hyde_query_vector
+from filing_rag.hyde import (
+    FIN_STMT_BOOST,
+    HYDE_MODEL,
+    HYDE_TIMEOUT_SECONDS,
+    HYDE_TOP_K_POOL,
+    HYDE_WEIGHT,
+    HyDEResult,
+    generate_hyde_passage_safe,
+)
 from filing_rag.pdf_chunker import (
     assert_no_truncated_chunks,
     build_page_health_report,
@@ -594,15 +604,51 @@ def _cmd_answer(args: argparse.Namespace) -> int:
         expected_dim=cfg.embedding_dim,
         max_model_tokens=cfg.max_model_tokens,
     )
-    q_vec = embedder.embed_query(args.question)
+    orig_q_vec = embedder.embed_query(args.question)
 
+    # Untrusted HyDE expansion (3g): embedding-only; falls back cleanly to orig_q_vec on failure.
+    if args.no_hyde:
+        hyde_res = HyDEResult(
+            text="",
+            used=False,
+            model=HYDE_MODEL,
+            latency_ms=0.0,
+            fallback_reason="hyde_disabled",
+        )
+        q_vec = orig_q_vec
+    else:
+        hyde_res = generate_hyde_passage_safe(
+            args.question,
+            cfg.gemini_api_key,
+            model=HYDE_MODEL,
+            timeout_seconds=HYDE_TIMEOUT_SECONDS,
+        )
+        if hyde_res.used:
+            try:
+                hyde_vec = embedder.embed_texts_windowed([hyde_res.text])[0]
+                q_vec = blend_hyde_query_vector(orig_q_vec, hyde_vec, hyde_weight=HYDE_WEIGHT)
+            except Exception as exc:
+                hyde_res = HyDEResult(
+                    text="",
+                    used=False,
+                    model=hyde_res.model,
+                    latency_ms=hyde_res.latency_ms,
+                    hidden_chars_removed=hyde_res.hidden_chars_removed,
+                    flagged_rules=hyde_res.flagged_rules,
+                    fallback_reason=f"hyde_embed_failed:{type(exc).__name__}",
+                )
+                q_vec = orig_q_vec
+        else:
+            q_vec = orig_q_vec
+
+    search_top_k = max(args.top_pages, HYDE_TOP_K_POOL) if hyde_res.used else args.top_pages
     retrieval_filter: dict[str, Any] = {"mode": "all", "matched_docs": None}
     conn = connect_postgres(cfg.database_readonly_url)
     try:
         check_storage_under_limit(conn)
         if args.doc_name:
             retrieval_filter = {"mode": "explicit_doc", "matched_docs": [args.doc_name]}
-            hits = vector_search_pages(conn, q_vec, top_k=args.top_pages, doc_name=args.doc_name)
+            hits = vector_search_pages(conn, q_vec, top_k=search_top_k, doc_name=args.doc_name)
         elif not args.no_question_filter:
             with conn.cursor() as cur:
                 cur.execute("SELECT doc_name FROM documents ORDER BY doc_name")
@@ -614,15 +660,34 @@ def _cmd_answer(args: argparse.Namespace) -> int:
                     "matched_docs": sorted(inferred),
                     **meta,
                 }
-                hits = vector_search_pages_in_docs(conn, q_vec, inferred, top_k=args.top_pages)
+                hits = vector_search_pages_in_docs(conn, q_vec, inferred, top_k=search_top_k)
             else:
                 retrieval_filter = {"mode": "fallback_all", "matched_docs": None, **meta}
-                hits = vector_search_pages(conn, q_vec, top_k=args.top_pages)
+                hits = vector_search_pages(conn, q_vec, top_k=search_top_k)
         else:
-            hits = vector_search_pages(conn, q_vec, top_k=args.top_pages)
-        pages = fetch_pages_text(conn, hits)
+            hits = vector_search_pages(conn, q_vec, top_k=search_top_k)
+        fetched_pages = fetch_pages_text(conn, hits)
     finally:
         conn.close()
+
+    if hyde_res.used and fetched_pages:
+        # Apply label-free 3d boost for ranking while preserving unboosted similarity for refusal gate.
+        page_texts = {(p.doc_name, p.page_num): p.text for p in fetched_pages}
+        pages_by_key = {(p.doc_name, p.page_num): p for p in fetched_pages}
+        boosted_hits = apply_financial_statement_boost(
+            hits,
+            page_texts,
+            args.question,
+            boost=FIN_STMT_BOOST,
+            top_k=args.top_pages,
+        )
+        pages = [
+            pages_by_key[(h.doc_name, h.page_num)]
+            for h in boosted_hits
+            if (h.doc_name, h.page_num) in pages_by_key
+        ]
+    else:
+        pages = fetched_pages[: args.top_pages]
 
     xbrl_client: SECCompanyFactsClient | None = None
     xbrl_reason = "sec_user_agent_not_configured"
@@ -653,6 +718,8 @@ def _cmd_answer(args: argparse.Namespace) -> int:
     )
     out = result.to_metadata_dict(include_answer_text=True)
     out["retrieval_filter"] = retrieval_filter
+    out["hyde"] = hyde_res.to_metadata_dict()
+    out["fin_stmt_boost"] = FIN_STMT_BOOST if hyde_res.used else 0.0
     print(json.dumps(out, indent=2))
     return 0
 
@@ -1270,6 +1337,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--no-question-filter",
         action="store_true",
         help="Disable automatic question-only company/year filing filter.",
+    )
+    ans.add_argument(
+        "--no-hyde",
+        action="store_true",
+        help="Disable HyDE expansion and financial-statement boost (use plain vector search).",
     )
     ans.add_argument(
         "--no-xbrl",

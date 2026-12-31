@@ -1,0 +1,7913 @@
+{
+  "split": "test",
+  "scope": "3g_plus_3d_qfilter_v2",
+  "note": "IDs, page numbers, and scores only. No question, filing, or HyDE text.",
+  "questions": [
+    {
+      "financebench_id": "financebench_id_00005",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "CORNING_2022_10K",
+          "page_num": 60
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "CORNING_2022_10K",
+          "page_num": 60,
+          "score": 0.844208
+        },
+        {
+          "rank": 2,
+          "doc_name": "CORNING_2022_10K",
+          "page_num": 61,
+          "score": 0.839206
+        },
+        {
+          "rank": 3,
+          "doc_name": "CORNING_2022_10K",
+          "page_num": 58,
+          "score": 0.830576
+        },
+        {
+          "rank": 4,
+          "doc_name": "CORNING_2022_10K",
+          "page_num": 55,
+          "score": 0.82897
+        },
+        {
+          "rank": 5,
+          "doc_name": "CORNING_2022_10K",
+          "page_num": 93,
+          "score": 0.824464
+        },
+        {
+          "rank": 6,
+          "doc_name": "CORNING_2022_10K",
+          "page_num": 56,
+          "score": 0.822272
+        },
+        {
+          "rank": 7,
+          "doc_name": "CORNING_2022_10K",
+          "page_num": 28,
+          "score": 0.815777
+        },
+        {
+          "rank": 8,
+          "doc_name": "CORNING_2022_10K",
+          "page_num": 34,
+          "score": 0.804076
+        },
+        {
+          "rank": 9,
+          "doc_name": "CORNING_2022_10K",
+          "page_num": 64,
+          "score": 0.792802
+        },
+        {
+          "rank": 10,
+          "doc_name": "CORNING_2022_10K",
+          "page_num": 103,
+          "score": 0.781858
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00070",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "AMERICANWATERWORKS_2022_10K",
+          "page_num": 82
+        },
+        {
+          "doc_name": "AMERICANWATERWORKS_2022_10K",
+          "page_num": 81
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "AMERICANWATERWORKS_2022_10K",
+          "page_num": 82,
+          "score": 0.888486
+        },
+        {
+          "rank": 2,
+          "doc_name": "AMERICANWATERWORKS_2022_10K",
+          "page_num": 85,
+          "score": 0.870999
+        },
+        {
+          "rank": 3,
+          "doc_name": "AMERICANWATERWORKS_2022_10K",
+          "page_num": 81,
+          "score": 0.852096
+        },
+        {
+          "rank": 4,
+          "doc_name": "AMERICANWATERWORKS_2022_10K",
+          "page_num": 83,
+          "score": 0.851088
+        },
+        {
+          "rank": 5,
+          "doc_name": "AMERICANWATERWORKS_2022_10K",
+          "page_num": 79,
+          "score": 0.840923
+        },
+        {
+          "rank": 6,
+          "doc_name": "AMERICANWATERWORKS_2022_10K",
+          "page_num": 64,
+          "score": 0.815914
+        },
+        {
+          "rank": 7,
+          "doc_name": "AMERICANWATERWORKS_2022_10K",
+          "page_num": 142,
+          "score": 0.784593
+        },
+        {
+          "rank": 8,
+          "doc_name": "AMERICANWATERWORKS_2022_10K",
+          "page_num": 50,
+          "score": 0.783327
+        },
+        {
+          "rank": 9,
+          "doc_name": "AMERICANWATERWORKS_2022_10K",
+          "page_num": 139,
+          "score": 0.783276
+        },
+        {
+          "rank": 10,
+          "doc_name": "AMERICANWATERWORKS_2022_10K",
+          "page_num": 87,
+          "score": 0.781952
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00080",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "PAYPAL_2022_10K",
+          "page_num": 61
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "PAYPAL_2022_10K",
+          "page_num": 61,
+          "score": 0.839729
+        },
+        {
+          "rank": 2,
+          "doc_name": "PAYPAL_2022_10K",
+          "page_num": 65,
+          "score": 0.839401
+        },
+        {
+          "rank": 3,
+          "doc_name": "PAYPAL_2022_10K",
+          "page_num": 68,
+          "score": 0.827311
+        },
+        {
+          "rank": 4,
+          "doc_name": "PAYPAL_2022_10K",
+          "page_num": 76,
+          "score": 0.814165
+        },
+        {
+          "rank": 5,
+          "doc_name": "PAYPAL_2022_10K",
+          "page_num": 59,
+          "score": 0.813005
+        },
+        {
+          "rank": 6,
+          "doc_name": "PAYPAL_2022_10K",
+          "page_num": 62,
+          "score": 0.810508
+        },
+        {
+          "rank": 7,
+          "doc_name": "PAYPAL_2022_10K",
+          "page_num": 101,
+          "score": 0.808909
+        },
+        {
+          "rank": 8,
+          "doc_name": "PAYPAL_2022_10K",
+          "page_num": 108,
+          "score": 0.807425
+        },
+        {
+          "rank": 9,
+          "doc_name": "PAYPAL_2022_10K",
+          "page_num": 69,
+          "score": 0.806844
+        },
+        {
+          "rank": 10,
+          "doc_name": "PAYPAL_2022_10K",
+          "page_num": 33,
+          "score": 0.801962
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00215",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "VERIZON_2022_10K",
+          "page_num": 56
+        },
+        {
+          "doc_name": "VERIZON_2022_10K",
+          "page_num": 23
+        }
+      ],
+      "recall_at_5": 0.5,
+      "mrr_at_10": 0.3333,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "VERIZON_2022_10K",
+          "page_num": 38,
+          "score": 0.861128
+        },
+        {
+          "rank": 2,
+          "doc_name": "VERIZON_2022_10K",
+          "page_num": 39,
+          "score": 0.847366
+        },
+        {
+          "rank": 3,
+          "doc_name": "VERIZON_2022_10K",
+          "page_num": 23,
+          "score": 0.843804
+        },
+        {
+          "rank": 4,
+          "doc_name": "VERIZON_2022_10K",
+          "page_num": 21,
+          "score": 0.834442
+        },
+        {
+          "rank": 5,
+          "doc_name": "VERIZON_2022_10K",
+          "page_num": 37,
+          "score": 0.827227
+        },
+        {
+          "rank": 6,
+          "doc_name": "VERIZON_2022_10K",
+          "page_num": 36,
+          "score": 0.825709
+        },
+        {
+          "rank": 7,
+          "doc_name": "VERIZON_2022_10K",
+          "page_num": 56,
+          "score": 0.800527
+        },
+        {
+          "rank": 8,
+          "doc_name": "VERIZON_2022_10K",
+          "page_num": 35,
+          "score": 0.798544
+        },
+        {
+          "rank": 9,
+          "doc_name": "VERIZON_2022_10K",
+          "page_num": 43,
+          "score": 0.794505
+        },
+        {
+          "rank": 10,
+          "doc_name": "VERIZON_2022_10K",
+          "page_num": 57,
+          "score": 0.79449
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00216",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "VERIZON_2022_10K",
+          "page_num": 56
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "VERIZON_2022_10K",
+          "page_num": 56,
+          "score": 0.828807
+        },
+        {
+          "rank": 2,
+          "doc_name": "VERIZON_2022_10K",
+          "page_num": 57,
+          "score": 0.822825
+        },
+        {
+          "rank": 3,
+          "doc_name": "VERIZON_2022_10K",
+          "page_num": 48,
+          "score": 0.817973
+        },
+        {
+          "rank": 4,
+          "doc_name": "VERIZON_2022_10K",
+          "page_num": 35,
+          "score": 0.817771
+        },
+        {
+          "rank": 5,
+          "doc_name": "VERIZON_2022_10K",
+          "page_num": 100,
+          "score": 0.801332
+        },
+        {
+          "rank": 6,
+          "doc_name": "VERIZON_2022_10K",
+          "page_num": 37,
+          "score": 0.794723
+        },
+        {
+          "rank": 7,
+          "doc_name": "VERIZON_2022_10K",
+          "page_num": 62,
+          "score": 0.784163
+        },
+        {
+          "rank": 8,
+          "doc_name": "VERIZON_2022_10K",
+          "page_num": 40,
+          "score": 0.772312
+        },
+        {
+          "rank": 9,
+          "doc_name": "VERIZON_2022_10K",
+          "page_num": 66,
+          "score": 0.771648
+        },
+        {
+          "rank": 10,
+          "doc_name": "VERIZON_2022_10K",
+          "page_num": 90,
+          "score": 0.76832
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00283",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "Pfizer_2023Q2_10Q",
+          "page_num": 41
+        }
+      ],
+      "recall_at_5": 0.0,
+      "mrr_at_10": 0.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": false,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": false,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 71,
+          "score": 0.887086
+        },
+        {
+          "rank": 2,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 113,
+          "score": 0.829883
+        },
+        {
+          "rank": 3,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 76,
+          "score": 0.819205
+        },
+        {
+          "rank": 4,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 72,
+          "score": 0.811708
+        },
+        {
+          "rank": 5,
+          "doc_name": "Pfizer_2023Q2_10Q",
+          "page_num": 8,
+          "score": 0.810538
+        },
+        {
+          "rank": 6,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 32,
+          "score": 0.80295
+        },
+        {
+          "rank": 7,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 77,
+          "score": 0.790949
+        },
+        {
+          "rank": 8,
+          "doc_name": "Pfizer_2023Q2_10Q",
+          "page_num": 26,
+          "score": 0.789798
+        },
+        {
+          "rank": 9,
+          "doc_name": "Pfizer_2023Q2_10Q",
+          "page_num": 16,
+          "score": 0.789758
+        },
+        {
+          "rank": 10,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 112,
+          "score": 0.78959
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00288",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "BESTBUY_2024Q2_10Q",
+          "page_num": 20
+        }
+      ],
+      "recall_at_5": 0.0,
+      "mrr_at_10": 0.0,
+      "doc_hit_at_5": false,
+      "page_hit_at_5": false,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": false,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "ADOBE_2022_10K",
+          "page_num": 47,
+          "score": 0.895342
+        },
+        {
+          "rank": 2,
+          "doc_name": "COCACOLA_2022_10K",
+          "page_num": 70,
+          "score": 0.894606
+        },
+        {
+          "rank": 3,
+          "doc_name": "PEPSICO_2021_10K",
+          "page_num": 52,
+          "score": 0.891538
+        },
+        {
+          "rank": 4,
+          "doc_name": "3M_2022_10K",
+          "page_num": 39,
+          "score": 0.890508
+        },
+        {
+          "rank": 5,
+          "doc_name": "PAYPAL_2022_10K",
+          "page_num": 46,
+          "score": 0.890137
+        },
+        {
+          "rank": 6,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 98,
+          "score": 0.879563
+        },
+        {
+          "rank": 7,
+          "doc_name": "BESTBUY_2024Q2_10Q",
+          "page_num": 21,
+          "score": 0.860098
+        },
+        {
+          "rank": 8,
+          "doc_name": "CVSHEALTH_2022_10K",
+          "page_num": 89,
+          "score": 0.855118
+        },
+        {
+          "rank": 9,
+          "doc_name": "BESTBUY_2023_10K",
+          "page_num": 29,
+          "score": 0.855039
+        },
+        {
+          "rank": 10,
+          "doc_name": "LOCKHEEDMARTIN_2022_10K",
+          "page_num": 46,
+          "score": 0.854621
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00302",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 59
+        }
+      ],
+      "recall_at_5": 0.0,
+      "mrr_at_10": 0.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": false,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": false,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 32,
+          "score": 0.831255
+        },
+        {
+          "rank": 2,
+          "doc_name": "Pfizer_2023Q2_10Q",
+          "page_num": 13,
+          "score": 0.830426
+        },
+        {
+          "rank": 3,
+          "doc_name": "Pfizer_2023Q2_10Q",
+          "page_num": 41,
+          "score": 0.822475
+        },
+        {
+          "rank": 4,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 111,
+          "score": 0.812418
+        },
+        {
+          "rank": 5,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 42,
+          "score": 0.802056
+        },
+        {
+          "rank": 6,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 110,
+          "score": 0.801393
+        },
+        {
+          "rank": 7,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 43,
+          "score": 0.79732
+        },
+        {
+          "rank": 8,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 71,
+          "score": 0.795506
+        },
+        {
+          "rank": 9,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 108,
+          "score": 0.795014
+        },
+        {
+          "rank": 10,
+          "doc_name": "Pfizer_2023Q2_10Q",
+          "page_num": 39,
+          "score": 0.793736
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00438",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "ADOBE_2022_10K",
+          "page_num": 54
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 0.5,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "ADOBE_2022_10K",
+          "page_num": 57,
+          "score": 0.797129
+        },
+        {
+          "rank": 2,
+          "doc_name": "ADOBE_2022_10K",
+          "page_num": 54,
+          "score": 0.792083
+        },
+        {
+          "rank": 3,
+          "doc_name": "ADOBE_2022_10K",
+          "page_num": 88,
+          "score": 0.789027
+        },
+        {
+          "rank": 4,
+          "doc_name": "ADOBE_2022_10K",
+          "page_num": 73,
+          "score": 0.775231
+        },
+        {
+          "rank": 5,
+          "doc_name": "ADOBE_2022_10K",
+          "page_num": 66,
+          "score": 0.759849
+        },
+        {
+          "rank": 6,
+          "doc_name": "ADOBE_2022_10K",
+          "page_num": 90,
+          "score": 0.75751
+        },
+        {
+          "rank": 7,
+          "doc_name": "ADOBE_2022_10K",
+          "page_num": 53,
+          "score": 0.757181
+        },
+        {
+          "rank": 8,
+          "doc_name": "ADOBE_2022_10K",
+          "page_num": 64,
+          "score": 0.755914
+        },
+        {
+          "rank": 9,
+          "doc_name": "ADOBE_2022_10K",
+          "page_num": 55,
+          "score": 0.755534
+        },
+        {
+          "rank": 10,
+          "doc_name": "ADOBE_2022_10K",
+          "page_num": 80,
+          "score": 0.755181
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00460",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "BESTBUY_2024Q2_10Q",
+          "page_num": 17
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "BESTBUY_2024Q2_10Q",
+          "page_num": 17,
+          "score": 0.866586
+        },
+        {
+          "rank": 2,
+          "doc_name": "BESTBUY_2024Q2_10Q",
+          "page_num": 19,
+          "score": 0.836667
+        },
+        {
+          "rank": 3,
+          "doc_name": "BESTBUY_2024Q2_10Q",
+          "page_num": 14,
+          "score": 0.785309
+        },
+        {
+          "rank": 4,
+          "doc_name": "BESTBUY_2024Q2_10Q",
+          "page_num": 18,
+          "score": 0.77643
+        },
+        {
+          "rank": 5,
+          "doc_name": "BESTBUY_2024Q2_10Q",
+          "page_num": 8,
+          "score": 0.756049
+        },
+        {
+          "rank": 6,
+          "doc_name": "BESTBUY_2024Q2_10Q",
+          "page_num": 15,
+          "score": 0.750913
+        },
+        {
+          "rank": 7,
+          "doc_name": "BESTBUY_2024Q2_10Q",
+          "page_num": 2,
+          "score": 0.742681
+        },
+        {
+          "rank": 8,
+          "doc_name": "BESTBUY_2024Q2_10Q",
+          "page_num": 16,
+          "score": 0.739682
+        },
+        {
+          "rank": 9,
+          "doc_name": "BESTBUY_2024Q2_10Q",
+          "page_num": 25,
+          "score": 0.737416
+        },
+        {
+          "rank": 10,
+          "doc_name": "BESTBUY_2024Q2_10Q",
+          "page_num": 3,
+          "score": 0.729125
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00476",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 1
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 1,
+          "score": 0.851993
+        },
+        {
+          "rank": 2,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 126,
+          "score": 0.838163
+        },
+        {
+          "rank": 3,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 92,
+          "score": 0.83441
+        },
+        {
+          "rank": 4,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 41,
+          "score": 0.832113
+        },
+        {
+          "rank": 5,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 259,
+          "score": 0.831864
+        },
+        {
+          "rank": 6,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 162,
+          "score": 0.82297
+        },
+        {
+          "rank": 7,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 260,
+          "score": 0.822488
+        },
+        {
+          "rank": 8,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 167,
+          "score": 0.813237
+        },
+        {
+          "rank": 9,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 99,
+          "score": 0.804764
+        },
+        {
+          "rank": 10,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 69,
+          "score": 0.796316
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00499",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "3M_2022_10K",
+          "page_num": 52
+        },
+        {
+          "doc_name": "3M_2022_10K",
+          "page_num": 48
+        },
+        {
+          "doc_name": "3M_2022_10K",
+          "page_num": 50
+        }
+      ],
+      "recall_at_5": 0.0,
+      "mrr_at_10": 0.1429,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": false,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "3M_2022_10K",
+          "page_num": 34,
+          "score": 0.856438
+        },
+        {
+          "rank": 2,
+          "doc_name": "3M_2022_10K",
+          "page_num": 38,
+          "score": 0.831595
+        },
+        {
+          "rank": 3,
+          "doc_name": "3M_2022_10K",
+          "page_num": 37,
+          "score": 0.825619
+        },
+        {
+          "rank": 4,
+          "doc_name": "3M_2022_10K",
+          "page_num": 39,
+          "score": 0.818979
+        },
+        {
+          "rank": 5,
+          "doc_name": "3M_2022_10K",
+          "page_num": 40,
+          "score": 0.811759
+        },
+        {
+          "rank": 6,
+          "doc_name": "3M_2022_10K",
+          "page_num": 4,
+          "score": 0.808412
+        },
+        {
+          "rank": 7,
+          "doc_name": "3M_2022_10K",
+          "page_num": 50,
+          "score": 0.802714
+        },
+        {
+          "rank": 8,
+          "doc_name": "3M_2022_10K",
+          "page_num": 52,
+          "score": 0.797869
+        },
+        {
+          "rank": 9,
+          "doc_name": "3M_2022_10K",
+          "page_num": 36,
+          "score": 0.791054
+        },
+        {
+          "rank": 10,
+          "doc_name": "3M_2022_10K",
+          "page_num": 19,
+          "score": 0.787462
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00521",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "ULTABEAUTY_2023_10K",
+          "page_num": 57
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 0.25,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "ULTABEAUTY_2023_10K",
+          "page_num": 59,
+          "score": 0.806409
+        },
+        {
+          "rank": 2,
+          "doc_name": "ULTABEAUTY_2023_10K",
+          "page_num": 54,
+          "score": 0.801057
+        },
+        {
+          "rank": 3,
+          "doc_name": "ULTABEAUTY_2023Q4_EARNINGS",
+          "page_num": 7,
+          "score": 0.800847
+        },
+        {
+          "rank": 4,
+          "doc_name": "ULTABEAUTY_2023_10K",
+          "page_num": 57,
+          "score": 0.793352
+        },
+        {
+          "rank": 5,
+          "doc_name": "ULTABEAUTY_2023_10K",
+          "page_num": 42,
+          "score": 0.786557
+        },
+        {
+          "rank": 6,
+          "doc_name": "ULTABEAUTY_2023Q4_EARNINGS",
+          "page_num": 1,
+          "score": 0.784871
+        },
+        {
+          "rank": 7,
+          "doc_name": "ULTABEAUTY_2023_10K",
+          "page_num": 6,
+          "score": 0.784149
+        },
+        {
+          "rank": 8,
+          "doc_name": "ULTABEAUTY_2023_10K",
+          "page_num": 10,
+          "score": 0.781646
+        },
+        {
+          "rank": 9,
+          "doc_name": "ULTABEAUTY_2023_10K",
+          "page_num": 55,
+          "score": 0.780113
+        },
+        {
+          "rank": 10,
+          "doc_name": "ULTABEAUTY_2023_10K",
+          "page_num": 34,
+          "score": 0.77605
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00540",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "AES_2022_10K",
+          "page_num": 130
+        },
+        {
+          "doc_name": "AES_2022_10K",
+          "page_num": 132
+        }
+      ],
+      "recall_at_5": 0.5,
+      "mrr_at_10": 0.5,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "AES_2022_10K",
+          "page_num": 140,
+          "score": 0.825702
+        },
+        {
+          "rank": 2,
+          "doc_name": "AES_2022_10K",
+          "page_num": 132,
+          "score": 0.801844
+        },
+        {
+          "rank": 3,
+          "doc_name": "AES_2022_10K",
+          "page_num": 202,
+          "score": 0.799352
+        },
+        {
+          "rank": 4,
+          "doc_name": "AES_2022_10K",
+          "page_num": 2,
+          "score": 0.78539
+        },
+        {
+          "rank": 5,
+          "doc_name": "AES_2022_10K",
+          "page_num": 171,
+          "score": 0.78004
+        },
+        {
+          "rank": 6,
+          "doc_name": "AES_2022_10K",
+          "page_num": 176,
+          "score": 0.749477
+        },
+        {
+          "rank": 7,
+          "doc_name": "AES_2022_10K",
+          "page_num": 99,
+          "score": 0.748686
+        },
+        {
+          "rank": 8,
+          "doc_name": "AES_2022_10K",
+          "page_num": 84,
+          "score": 0.748103
+        },
+        {
+          "rank": 9,
+          "doc_name": "AES_2022_10K",
+          "page_num": 141,
+          "score": 0.746893
+        },
+        {
+          "rank": 10,
+          "doc_name": "AES_2022_10K",
+          "page_num": 139,
+          "score": 0.746082
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00552",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "MICROSOFT_2023_10K",
+          "page_num": 60
+        }
+      ],
+      "recall_at_5": 0.0,
+      "mrr_at_10": 0.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": false,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": false,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "MICROSOFT_2023_10K",
+          "page_num": 96,
+          "score": 0.824527
+        },
+        {
+          "rank": 2,
+          "doc_name": "MICROSOFT_2023_10K",
+          "page_num": 63,
+          "score": 0.823706
+        },
+        {
+          "rank": 3,
+          "doc_name": "MICROSOFT_2023_10K",
+          "page_num": 66,
+          "score": 0.80833
+        },
+        {
+          "rank": 4,
+          "doc_name": "MICROSOFT_2023_10K",
+          "page_num": 81,
+          "score": 0.787697
+        },
+        {
+          "rank": 5,
+          "doc_name": "MICROSOFT_2023_10K",
+          "page_num": 40,
+          "score": 0.783025
+        },
+        {
+          "rank": 6,
+          "doc_name": "MICROSOFT_2023_10K",
+          "page_num": 61,
+          "score": 0.760688
+        },
+        {
+          "rank": 7,
+          "doc_name": "MICROSOFT_2023_10K",
+          "page_num": 51,
+          "score": 0.75848
+        },
+        {
+          "rank": 8,
+          "doc_name": "MICROSOFT_2023_10K",
+          "page_num": 74,
+          "score": 0.755419
+        },
+        {
+          "rank": 9,
+          "doc_name": "MICROSOFT_2023_10K",
+          "page_num": 44,
+          "score": 0.7532
+        },
+        {
+          "rank": 10,
+          "doc_name": "MICROSOFT_2023_10K",
+          "page_num": 71,
+          "score": 0.744876
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00566",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "VERIZON_2022_10K",
+          "page_num": 77
+        }
+      ],
+      "recall_at_5": 0.0,
+      "mrr_at_10": 0.1429,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": false,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "VERIZON_2021_10K",
+          "page_num": 80,
+          "score": 0.886356
+        },
+        {
+          "rank": 2,
+          "doc_name": "VERIZON_2021_10K",
+          "page_num": 38,
+          "score": 0.874542
+        },
+        {
+          "rank": 3,
+          "doc_name": "VERIZON_2022_10K",
+          "page_num": 56,
+          "score": 0.87348
+        },
+        {
+          "rank": 4,
+          "doc_name": "VERIZON_2022_10K",
+          "page_num": 35,
+          "score": 0.871776
+        },
+        {
+          "rank": 5,
+          "doc_name": "VERIZON_2021_10K",
+          "page_num": 53,
+          "score": 0.866381
+        },
+        {
+          "rank": 6,
+          "doc_name": "VERIZON_2022_10K",
+          "page_num": 25,
+          "score": 0.860505
+        },
+        {
+          "rank": 7,
+          "doc_name": "VERIZON_2022_10K",
+          "page_num": 77,
+          "score": 0.855578
+        },
+        {
+          "rank": 8,
+          "doc_name": "VERIZON_2021_10K",
+          "page_num": 76,
+          "score": 0.855335
+        },
+        {
+          "rank": 9,
+          "doc_name": "VERIZON_2021_10K",
+          "page_num": 33,
+          "score": 0.852024
+        },
+        {
+          "rank": 10,
+          "doc_name": "VERIZON_2022_10K",
+          "page_num": 57,
+          "score": 0.850257
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00591",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "ADOBE_2022_10K",
+          "page_num": 57
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 0.5,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "ADOBE_2022_10K",
+          "page_num": 47,
+          "score": 0.816728
+        },
+        {
+          "rank": 2,
+          "doc_name": "ADOBE_2022_10K",
+          "page_num": 57,
+          "score": 0.800163
+        },
+        {
+          "rank": 3,
+          "doc_name": "ADOBE_2022_10K",
+          "page_num": 70,
+          "score": 0.761126
+        },
+        {
+          "rank": 4,
+          "doc_name": "ADOBE_2022_10K",
+          "page_num": 40,
+          "score": 0.759211
+        },
+        {
+          "rank": 5,
+          "doc_name": "ADOBE_2022_10K",
+          "page_num": 53,
+          "score": 0.743636
+        },
+        {
+          "rank": 6,
+          "doc_name": "ADOBE_2022_10K",
+          "page_num": 89,
+          "score": 0.736067
+        },
+        {
+          "rank": 7,
+          "doc_name": "ADOBE_2022_10K",
+          "page_num": 73,
+          "score": 0.735507
+        },
+        {
+          "rank": 8,
+          "doc_name": "ADOBE_2022_10K",
+          "page_num": 54,
+          "score": 0.734561
+        },
+        {
+          "rank": 9,
+          "doc_name": "ADOBE_2022_10K",
+          "page_num": 39,
+          "score": 0.7344
+        },
+        {
+          "rank": 10,
+          "doc_name": "ADOBE_2022_10K",
+          "page_num": 37,
+          "score": 0.731956
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00601",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "ULTABEAUTY_2023Q4_EARNINGS",
+          "page_num": 2
+        }
+      ],
+      "recall_at_5": 0.0,
+      "mrr_at_10": 0.0,
+      "doc_hit_at_5": false,
+      "page_hit_at_5": false,
+      "doc_hit_at_10": false,
+      "page_hit_at_10": false,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "3M_2022_10K",
+          "page_num": 27,
+          "score": 0.855067
+        },
+        {
+          "rank": 2,
+          "doc_name": "ULTABEAUTY_2023_10K",
+          "page_num": 39,
+          "score": 0.84417
+        },
+        {
+          "rank": 3,
+          "doc_name": "BESTBUY_2024Q2_10Q",
+          "page_num": 18,
+          "score": 0.835856
+        },
+        {
+          "rank": 4,
+          "doc_name": "ULTABEAUTY_2023_10K",
+          "page_num": 38,
+          "score": 0.834475
+        },
+        {
+          "rank": 5,
+          "doc_name": "3M_2023Q2_10Q",
+          "page_num": 63,
+          "score": 0.831587
+        },
+        {
+          "rank": 6,
+          "doc_name": "GENERALMILLS_2022_10K",
+          "page_num": 19,
+          "score": 0.825903
+        },
+        {
+          "rank": 7,
+          "doc_name": "BESTBUY_2024Q2_10Q",
+          "page_num": 16,
+          "score": 0.825391
+        },
+        {
+          "rank": 8,
+          "doc_name": "3M_2018_10K",
+          "page_num": 28,
+          "score": 0.823423
+        },
+        {
+          "rank": 9,
+          "doc_name": "BESTBUY_2024Q2_10Q",
+          "page_num": 19,
+          "score": 0.823026
+        },
+        {
+          "rank": 10,
+          "doc_name": "WALMART_2018_10K",
+          "page_num": 43,
+          "score": 0.820258
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00603",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "ULTABEAUTY_2023Q4_EARNINGS",
+          "page_num": 3
+        }
+      ],
+      "recall_at_5": 0.0,
+      "mrr_at_10": 0.0,
+      "doc_hit_at_5": false,
+      "page_hit_at_5": false,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": false,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "ULTABEAUTY_2023_10K",
+          "page_num": 42,
+          "score": 0.806279
+        },
+        {
+          "rank": 2,
+          "doc_name": "ULTABEAUTY_2023_10K",
+          "page_num": 19,
+          "score": 0.804802
+        },
+        {
+          "rank": 3,
+          "doc_name": "ULTABEAUTY_2023_10K",
+          "page_num": 34,
+          "score": 0.803161
+        },
+        {
+          "rank": 4,
+          "doc_name": "ULTABEAUTY_2023_10K",
+          "page_num": 6,
+          "score": 0.795828
+        },
+        {
+          "rank": 5,
+          "doc_name": "ULTABEAUTY_2023_10K",
+          "page_num": 59,
+          "score": 0.791822
+        },
+        {
+          "rank": 6,
+          "doc_name": "ULTABEAUTY_2023_10K",
+          "page_num": 13,
+          "score": 0.786826
+        },
+        {
+          "rank": 7,
+          "doc_name": "ULTABEAUTY_2023_10K",
+          "page_num": 11,
+          "score": 0.782429
+        },
+        {
+          "rank": 8,
+          "doc_name": "ULTABEAUTY_2023_10K",
+          "page_num": 38,
+          "score": 0.781738
+        },
+        {
+          "rank": 9,
+          "doc_name": "ULTABEAUTY_2023Q4_EARNINGS",
+          "page_num": 7,
+          "score": 0.781448
+        },
+        {
+          "rank": 10,
+          "doc_name": "ULTABEAUTY_2023Q4_EARNINGS",
+          "page_num": 1,
+          "score": 0.780943
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00605",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "ULTABEAUTY_2023Q4_EARNINGS",
+          "page_num": 3
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 0.5,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "ULTABEAUTY_2023Q4_EARNINGS",
+          "page_num": 1,
+          "score": 0.826445
+        },
+        {
+          "rank": 2,
+          "doc_name": "ULTABEAUTY_2023Q4_EARNINGS",
+          "page_num": 3,
+          "score": 0.821842
+        },
+        {
+          "rank": 3,
+          "doc_name": "ULTABEAUTY_2023Q4_EARNINGS",
+          "page_num": 8,
+          "score": 0.811755
+        },
+        {
+          "rank": 4,
+          "doc_name": "ULTABEAUTY_2023Q4_EARNINGS",
+          "page_num": 7,
+          "score": 0.797169
+        },
+        {
+          "rank": 5,
+          "doc_name": "ULTABEAUTY_2023Q4_EARNINGS",
+          "page_num": 6,
+          "score": 0.789497
+        },
+        {
+          "rank": 6,
+          "doc_name": "ULTABEAUTY_2023Q4_EARNINGS",
+          "page_num": 4,
+          "score": 0.773527
+        },
+        {
+          "rank": 7,
+          "doc_name": "ULTABEAUTY_2023Q4_EARNINGS",
+          "page_num": 2,
+          "score": 0.748025
+        },
+        {
+          "rank": 8,
+          "doc_name": "ULTABEAUTY_2023Q4_EARNINGS",
+          "page_num": 9,
+          "score": 0.745843
+        },
+        {
+          "rank": 9,
+          "doc_name": "ULTABEAUTY_2023Q4_EARNINGS",
+          "page_num": 5,
+          "score": 0.66293
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00606",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "ULTABEAUTY_2023Q4_EARNINGS",
+          "page_num": 2
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "ULTABEAUTY_2023Q4_EARNINGS",
+          "page_num": 2,
+          "score": 0.857995
+        },
+        {
+          "rank": 2,
+          "doc_name": "ULTABEAUTY_2023_10K",
+          "page_num": 55,
+          "score": 0.853939
+        },
+        {
+          "rank": 3,
+          "doc_name": "ULTABEAUTY_2023_10K",
+          "page_num": 38,
+          "score": 0.845795
+        },
+        {
+          "rank": 4,
+          "doc_name": "ULTABEAUTY_2023_10K",
+          "page_num": 41,
+          "score": 0.838243
+        },
+        {
+          "rank": 5,
+          "doc_name": "ULTABEAUTY_2023_10K",
+          "page_num": 57,
+          "score": 0.834419
+        },
+        {
+          "rank": 6,
+          "doc_name": "ULTABEAUTY_2023Q4_EARNINGS",
+          "page_num": 6,
+          "score": 0.832219
+        },
+        {
+          "rank": 7,
+          "doc_name": "ULTABEAUTY_2023Q4_EARNINGS",
+          "page_num": 8,
+          "score": 0.823218
+        },
+        {
+          "rank": 8,
+          "doc_name": "ULTABEAUTY_2023Q4_EARNINGS",
+          "page_num": 7,
+          "score": 0.815912
+        },
+        {
+          "rank": 9,
+          "doc_name": "ULTABEAUTY_2023_10K",
+          "page_num": 42,
+          "score": 0.815523
+        },
+        {
+          "rank": 10,
+          "doc_name": "ULTABEAUTY_2023Q4_EARNINGS",
+          "page_num": 1,
+          "score": 0.810672
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00651",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "JOHNSON_JOHNSON_2022Q4_EARNINGS",
+          "page_num": 1
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 0.3333,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "JOHNSON_JOHNSON_2023Q2_EARNINGS",
+          "page_num": 1,
+          "score": 0.82128
+        },
+        {
+          "rank": 2,
+          "doc_name": "AMCOR_2023Q4_EARNINGS",
+          "page_num": 12,
+          "score": 0.814184
+        },
+        {
+          "rank": 3,
+          "doc_name": "JOHNSON_JOHNSON_2022Q4_EARNINGS",
+          "page_num": 1,
+          "score": 0.809698
+        },
+        {
+          "rank": 4,
+          "doc_name": "AMCOR_2023Q4_EARNINGS",
+          "page_num": 1,
+          "score": 0.800548
+        },
+        {
+          "rank": 5,
+          "doc_name": "GENERALMILLS_2022_10K",
+          "page_num": 18,
+          "score": 0.799861
+        },
+        {
+          "rank": 6,
+          "doc_name": "AMCOR_2023Q4_EARNINGS",
+          "page_num": 5,
+          "score": 0.799533
+        },
+        {
+          "rank": 7,
+          "doc_name": "JOHNSON_JOHNSON_2022Q4_EARNINGS",
+          "page_num": 5,
+          "score": 0.79732
+        },
+        {
+          "rank": 8,
+          "doc_name": "AMCOR_2023Q4_EARNINGS",
+          "page_num": 11,
+          "score": 0.79664
+        },
+        {
+          "rank": 9,
+          "doc_name": "GENERALMILLS_2020_10K",
+          "page_num": 36,
+          "score": 0.795389
+        },
+        {
+          "rank": 10,
+          "doc_name": "NIKE_2023_10K",
+          "page_num": 32,
+          "score": 0.795079
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00669",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "JOHNSON_JOHNSON_2022_10K",
+          "page_num": 34
+        }
+      ],
+      "recall_at_5": 0.0,
+      "mrr_at_10": 0.0,
+      "doc_hit_at_5": false,
+      "page_hit_at_5": false,
+      "doc_hit_at_10": false,
+      "page_hit_at_10": false,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "COCACOLA_2021_10K",
+          "page_num": 47,
+          "score": 0.824615
+        },
+        {
+          "rank": 2,
+          "doc_name": "COCACOLA_2022_10K",
+          "page_num": 48,
+          "score": 0.809652
+        },
+        {
+          "rank": 3,
+          "doc_name": "GENERALMILLS_2020_10K",
+          "page_num": 10,
+          "score": 0.80618
+        },
+        {
+          "rank": 4,
+          "doc_name": "BESTBUY_2024Q2_10Q",
+          "page_num": 19,
+          "score": 0.800889
+        },
+        {
+          "rank": 5,
+          "doc_name": "GENERALMILLS_2022_10K",
+          "page_num": 12,
+          "score": 0.800172
+        },
+        {
+          "rank": 6,
+          "doc_name": "CORNING_2020_10K",
+          "page_num": 28,
+          "score": 0.797465
+        },
+        {
+          "rank": 7,
+          "doc_name": "COCACOLA_2017_10K",
+          "page_num": 52,
+          "score": 0.792787
+        },
+        {
+          "rank": 8,
+          "doc_name": "CORNING_2021_10K",
+          "page_num": 28,
+          "score": 0.787504
+        },
+        {
+          "rank": 9,
+          "doc_name": "GENERALMILLS_2020_10K",
+          "page_num": 26,
+          "score": 0.783679
+        },
+        {
+          "rank": 10,
+          "doc_name": "3M_2023Q2_10Q",
+          "page_num": 67,
+          "score": 0.78283
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00685",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "BESTBUY_2023_10K",
+          "page_num": 40
+        }
+      ],
+      "recall_at_5": 0.0,
+      "mrr_at_10": 0.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": false,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": false,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "BESTBUY_2023_10K",
+          "page_num": 32,
+          "score": 0.800714
+        },
+        {
+          "rank": 2,
+          "doc_name": "BESTBUY_2024Q2_10Q",
+          "page_num": 19,
+          "score": 0.796568
+        },
+        {
+          "rank": 3,
+          "doc_name": "BESTBUY_2024Q2_10Q",
+          "page_num": 17,
+          "score": 0.793399
+        },
+        {
+          "rank": 4,
+          "doc_name": "BESTBUY_2017_10K",
+          "page_num": 34,
+          "score": 0.792881
+        },
+        {
+          "rank": 5,
+          "doc_name": "BESTBUY_2017_10K",
+          "page_num": 91,
+          "score": 0.792632
+        },
+        {
+          "rank": 6,
+          "doc_name": "BESTBUY_2024Q2_10Q",
+          "page_num": 18,
+          "score": 0.791776
+        },
+        {
+          "rank": 7,
+          "doc_name": "BESTBUY_2019_10K",
+          "page_num": 27,
+          "score": 0.791528
+        },
+        {
+          "rank": 8,
+          "doc_name": "BESTBUY_2017_10K",
+          "page_num": 27,
+          "score": 0.790805
+        },
+        {
+          "rank": 9,
+          "doc_name": "BESTBUY_2023_10K",
+          "page_num": 26,
+          "score": 0.788749
+        },
+        {
+          "rank": 10,
+          "doc_name": "BESTBUY_2023_10K",
+          "page_num": 18,
+          "score": 0.787833
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00702",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 57
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 0.3333,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 61,
+          "score": 0.876255
+        },
+        {
+          "rank": 2,
+          "doc_name": "Pfizer_2023Q2_10Q",
+          "page_num": 12,
+          "score": 0.867118
+        },
+        {
+          "rank": 3,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 57,
+          "score": 0.864011
+        },
+        {
+          "rank": 4,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 64,
+          "score": 0.861739
+        },
+        {
+          "rank": 5,
+          "doc_name": "Pfizer_2023Q2_10Q",
+          "page_num": 9,
+          "score": 0.850887
+        },
+        {
+          "rank": 6,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 58,
+          "score": 0.846323
+        },
+        {
+          "rank": 7,
+          "doc_name": "Pfizer_2023Q2_10Q",
+          "page_num": 8,
+          "score": 0.845387
+        },
+        {
+          "rank": 8,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 62,
+          "score": 0.84535
+        },
+        {
+          "rank": 9,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 32,
+          "score": 0.833755
+        },
+        {
+          "rank": 10,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 78,
+          "score": 0.83175
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00705",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "PEPSICO_2023_8K_dated-2023-05-30",
+          "page_num": 2
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "PEPSICO_2023_8K_dated-2023-05-30",
+          "page_num": 2,
+          "score": 0.842145
+        },
+        {
+          "rank": 2,
+          "doc_name": "PEPSICO_2023_8K_dated-2023-05-30",
+          "page_num": 160,
+          "score": 0.81092
+        },
+        {
+          "rank": 3,
+          "doc_name": "PEPSICO_2023_8K_dated-2023-05-30",
+          "page_num": 103,
+          "score": 0.787727
+        },
+        {
+          "rank": 4,
+          "doc_name": "PEPSICO_2023_8K_dated-2023-05-30",
+          "page_num": 85,
+          "score": 0.784267
+        },
+        {
+          "rank": 5,
+          "doc_name": "PEPSICO_2023_8K_dated-2023-05-30",
+          "page_num": 81,
+          "score": 0.783837
+        },
+        {
+          "rank": 6,
+          "doc_name": "PEPSICO_2023_8K_dated-2023-05-30",
+          "page_num": 104,
+          "score": 0.772471
+        },
+        {
+          "rank": 7,
+          "doc_name": "PEPSICO_2023_8K_dated-2023-05-30",
+          "page_num": 102,
+          "score": 0.768219
+        },
+        {
+          "rank": 8,
+          "doc_name": "PEPSICO_2023_8K_dated-2023-05-30",
+          "page_num": 9,
+          "score": 0.765606
+        },
+        {
+          "rank": 9,
+          "doc_name": "PEPSICO_2023_8K_dated-2023-05-30",
+          "page_num": 78,
+          "score": 0.754103
+        },
+        {
+          "rank": 10,
+          "doc_name": "PEPSICO_2023_8K_dated-2023-05-30",
+          "page_num": 163,
+          "score": 0.753559
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00711",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "JOHNSON_JOHNSON_2022_10K",
+          "page_num": 46
+        },
+        {
+          "doc_name": "JOHNSON_JOHNSON_2022_10K",
+          "page_num": 47
+        }
+      ],
+      "recall_at_5": 0.0,
+      "mrr_at_10": 0.0,
+      "doc_hit_at_5": false,
+      "page_hit_at_5": false,
+      "doc_hit_at_10": false,
+      "page_hit_at_10": false,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30",
+          "page_num": 14,
+          "score": 0.819529
+        },
+        {
+          "rank": 2,
+          "doc_name": "CVSHEALTH_2022_10K",
+          "page_num": 99,
+          "score": 0.805862
+        },
+        {
+          "rank": 3,
+          "doc_name": "AMD_2022_10K",
+          "page_num": 94,
+          "score": 0.772199
+        },
+        {
+          "rank": 4,
+          "doc_name": "ULTABEAUTY_2023_10K",
+          "page_num": 44,
+          "score": 0.764802
+        },
+        {
+          "rank": 5,
+          "doc_name": "WALMART_2020_10K",
+          "page_num": 59,
+          "score": 0.762202
+        },
+        {
+          "rank": 6,
+          "doc_name": "WALMART_2018_10K",
+          "page_num": 49,
+          "score": 0.760022
+        },
+        {
+          "rank": 7,
+          "doc_name": "CVSHEALTH_2018_10K",
+          "page_num": 312,
+          "score": 0.758795
+        },
+        {
+          "rank": 8,
+          "doc_name": "LOCKHEEDMARTIN_2020_10K",
+          "page_num": 106,
+          "score": 0.758505
+        },
+        {
+          "rank": 9,
+          "doc_name": "AMCOR_2020_10K",
+          "page_num": 24,
+          "score": 0.758028
+        },
+        {
+          "rank": 10,
+          "doc_name": "COSTCO_2021_10K",
+          "page_num": 22,
+          "score": 0.757203
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00720",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 96
+        }
+      ],
+      "recall_at_5": 0.0,
+      "mrr_at_10": 0.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": false,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": false,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 92,
+          "score": 0.823452
+        },
+        {
+          "rank": 2,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 99,
+          "score": 0.822047
+        },
+        {
+          "rank": 3,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 136,
+          "score": 0.804922
+        },
+        {
+          "rank": 4,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 49,
+          "score": 0.795086
+        },
+        {
+          "rank": 5,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 102,
+          "score": 0.794917
+        },
+        {
+          "rank": 6,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 46,
+          "score": 0.794216
+        },
+        {
+          "rank": 7,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 57,
+          "score": 0.79402
+        },
+        {
+          "rank": 8,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 61,
+          "score": 0.793458
+        },
+        {
+          "rank": 9,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 85,
+          "score": 0.791657
+        },
+        {
+          "rank": 10,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 29,
+          "score": 0.788422
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00723",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 96
+        }
+      ],
+      "recall_at_5": 0.0,
+      "mrr_at_10": 0.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": false,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": false,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 47,
+          "score": 0.783079
+        },
+        {
+          "rank": 2,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 136,
+          "score": 0.767316
+        },
+        {
+          "rank": 3,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 135,
+          "score": 0.761052
+        },
+        {
+          "rank": 4,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 46,
+          "score": 0.743463
+        },
+        {
+          "rank": 5,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 64,
+          "score": 0.733797
+        },
+        {
+          "rank": 6,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 37,
+          "score": 0.722629
+        },
+        {
+          "rank": 7,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 53,
+          "score": 0.71882
+        },
+        {
+          "rank": 8,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 104,
+          "score": 0.717008
+        },
+        {
+          "rank": 9,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 105,
+          "score": 0.715388
+        },
+        {
+          "rank": 10,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 45,
+          "score": 0.714738
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00724",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "Pfizer_2023Q2_10Q",
+          "page_num": 38
+        }
+      ],
+      "recall_at_5": 0.0,
+      "mrr_at_10": 0.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": false,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": false,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 39,
+          "score": 0.861461
+        },
+        {
+          "rank": 2,
+          "doc_name": "Pfizer_2023Q2_10Q",
+          "page_num": 45,
+          "score": 0.849889
+        },
+        {
+          "rank": 3,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 34,
+          "score": 0.828051
+        },
+        {
+          "rank": 4,
+          "doc_name": "Pfizer_2023Q2_10Q",
+          "page_num": 47,
+          "score": 0.820428
+        },
+        {
+          "rank": 5,
+          "doc_name": "Pfizer_2023Q2_10Q",
+          "page_num": 49,
+          "score": 0.815897
+        },
+        {
+          "rank": 6,
+          "doc_name": "Pfizer_2023Q2_10Q",
+          "page_num": 42,
+          "score": 0.812567
+        },
+        {
+          "rank": 7,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 41,
+          "score": 0.806601
+        },
+        {
+          "rank": 8,
+          "doc_name": "Pfizer_2023Q2_10Q",
+          "page_num": 46,
+          "score": 0.802584
+        },
+        {
+          "rank": 9,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 32,
+          "score": 0.80056
+        },
+        {
+          "rank": 10,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 40,
+          "score": 0.788726
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00735",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 26
+        }
+      ],
+      "recall_at_5": 0.0,
+      "mrr_at_10": 0.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": false,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": false,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "PEPSICO_2021_10K",
+          "page_num": 25,
+          "score": 0.79429
+        },
+        {
+          "rank": 2,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 25,
+          "score": 0.786865
+        },
+        {
+          "rank": 3,
+          "doc_name": "PEPSICO_2021_10K",
+          "page_num": 12,
+          "score": 0.781516
+        },
+        {
+          "rank": 4,
+          "doc_name": "PEPSICO_2021_10K",
+          "page_num": 13,
+          "score": 0.780787
+        },
+        {
+          "rank": 5,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 52,
+          "score": 0.780679
+        },
+        {
+          "rank": 6,
+          "doc_name": "PEPSICO_2021_10K",
+          "page_num": 51,
+          "score": 0.776334
+        },
+        {
+          "rank": 7,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 32,
+          "score": 0.773911
+        },
+        {
+          "rank": 8,
+          "doc_name": "PEPSICO_2021_10K",
+          "page_num": 32,
+          "score": 0.773081
+        },
+        {
+          "rank": 9,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 13,
+          "score": 0.769075
+        },
+        {
+          "rank": 10,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 64,
+          "score": 0.767578
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00746",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "ULTABEAUTY_2023_10K",
+          "page_num": 1
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "ULTABEAUTY_2023_10K",
+          "page_num": 1,
+          "score": 0.83839
+        },
+        {
+          "rank": 2,
+          "doc_name": "ULTABEAUTY_2023_10K",
+          "page_num": 58,
+          "score": 0.831045
+        },
+        {
+          "rank": 3,
+          "doc_name": "ULTABEAUTY_2023Q4_EARNINGS",
+          "page_num": 7,
+          "score": 0.831019
+        },
+        {
+          "rank": 4,
+          "doc_name": "ULTABEAUTY_2023_10K",
+          "page_num": 54,
+          "score": 0.830315
+        },
+        {
+          "rank": 5,
+          "doc_name": "ULTABEAUTY_2023Q4_EARNINGS",
+          "page_num": 8,
+          "score": 0.826897
+        },
+        {
+          "rank": 6,
+          "doc_name": "ULTABEAUTY_2023_10K",
+          "page_num": 57,
+          "score": 0.820894
+        },
+        {
+          "rank": 7,
+          "doc_name": "ULTABEAUTY_2023_10K",
+          "page_num": 83,
+          "score": 0.812316
+        },
+        {
+          "rank": 8,
+          "doc_name": "ULTABEAUTY_2023_10K",
+          "page_num": 50,
+          "score": 0.807796
+        },
+        {
+          "rank": 9,
+          "doc_name": "ULTABEAUTY_2023Q4_EARNINGS",
+          "page_num": 6,
+          "score": 0.805594
+        },
+        {
+          "rank": 10,
+          "doc_name": "ULTABEAUTY_2023_10K",
+          "page_num": 105,
+          "score": 0.796558
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00807",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "3M_2023Q2_10Q",
+          "page_num": 5
+        }
+      ],
+      "recall_at_5": 0.0,
+      "mrr_at_10": 0.1111,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": false,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "3M_2023Q2_10Q",
+          "page_num": 70,
+          "score": 0.823007
+        },
+        {
+          "rank": 2,
+          "doc_name": "3M_2023Q2_10Q",
+          "page_num": 24,
+          "score": 0.813618
+        },
+        {
+          "rank": 3,
+          "doc_name": "3M_2023Q2_10Q",
+          "page_num": 6,
+          "score": 0.799875
+        },
+        {
+          "rank": 4,
+          "doc_name": "3M_2023Q2_10Q",
+          "page_num": 71,
+          "score": 0.797976
+        },
+        {
+          "rank": 5,
+          "doc_name": "3M_2023Q2_10Q",
+          "page_num": 54,
+          "score": 0.797248
+        },
+        {
+          "rank": 6,
+          "doc_name": "3M_2023Q2_10Q",
+          "page_num": 2,
+          "score": 0.790631
+        },
+        {
+          "rank": 7,
+          "doc_name": "3M_2023Q2_10Q",
+          "page_num": 73,
+          "score": 0.78939
+        },
+        {
+          "rank": 8,
+          "doc_name": "3M_2023Q2_10Q",
+          "page_num": 3,
+          "score": 0.786934
+        },
+        {
+          "rank": 9,
+          "doc_name": "3M_2023Q2_10Q",
+          "page_num": 5,
+          "score": 0.778073
+        },
+        {
+          "rank": 10,
+          "doc_name": "3M_2023Q2_10Q",
+          "page_num": 8,
+          "score": 0.771958
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00859",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "VERIZON_2021_10K",
+          "page_num": 85
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 0.25,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "VERIZON_2021_10K",
+          "page_num": 86,
+          "score": 0.840678
+        },
+        {
+          "rank": 2,
+          "doc_name": "VERIZON_2021_10K",
+          "page_num": 63,
+          "score": 0.829851
+        },
+        {
+          "rank": 3,
+          "doc_name": "VERIZON_2021_10K",
+          "page_num": 46,
+          "score": 0.823566
+        },
+        {
+          "rank": 4,
+          "doc_name": "VERIZON_2021_10K",
+          "page_num": 85,
+          "score": 0.821444
+        },
+        {
+          "rank": 5,
+          "doc_name": "VERIZON_2021_10K",
+          "page_num": 87,
+          "score": 0.812395
+        },
+        {
+          "rank": 6,
+          "doc_name": "VERIZON_2021_10K",
+          "page_num": 47,
+          "score": 0.80129
+        },
+        {
+          "rank": 7,
+          "doc_name": "VERIZON_2021_10K",
+          "page_num": 84,
+          "score": 0.782303
+        },
+        {
+          "rank": 8,
+          "doc_name": "VERIZON_2021_10K",
+          "page_num": 38,
+          "score": 0.755237
+        },
+        {
+          "rank": 9,
+          "doc_name": "VERIZON_2021_10K",
+          "page_num": 93,
+          "score": 0.742535
+        },
+        {
+          "rank": 10,
+          "doc_name": "VERIZON_2021_10K",
+          "page_num": 43,
+          "score": 0.737947
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00882",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "PEPSICO_2023_8K_dated-2023-05-30",
+          "page_num": 2
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "PEPSICO_2023_8K_dated-2023-05-30",
+          "page_num": 2,
+          "score": 0.872649
+        },
+        {
+          "rank": 2,
+          "doc_name": "PEPSICO_2023_8K_dated-2023-05-30",
+          "page_num": 160,
+          "score": 0.81734
+        },
+        {
+          "rank": 3,
+          "doc_name": "PEPSICO_2023_8K_dated-2023-05-30",
+          "page_num": 85,
+          "score": 0.788107
+        },
+        {
+          "rank": 4,
+          "doc_name": "PEPSICO_2023_8K_dated-2023-05-30",
+          "page_num": 9,
+          "score": 0.787066
+        },
+        {
+          "rank": 5,
+          "doc_name": "PEPSICO_2023_8K_dated-2023-05-30",
+          "page_num": 163,
+          "score": 0.778134
+        },
+        {
+          "rank": 6,
+          "doc_name": "PEPSICO_2023_8K_dated-2023-05-30",
+          "page_num": 81,
+          "score": 0.774048
+        },
+        {
+          "rank": 7,
+          "doc_name": "PEPSICO_2023_8K_dated-2023-05-30",
+          "page_num": 49,
+          "score": 0.772609
+        },
+        {
+          "rank": 8,
+          "doc_name": "PEPSICO_2023_8K_dated-2023-05-30",
+          "page_num": 78,
+          "score": 0.769914
+        },
+        {
+          "rank": 9,
+          "doc_name": "PEPSICO_2023_8K_dated-2023-05-30",
+          "page_num": 164,
+          "score": 0.769444
+        },
+        {
+          "rank": 10,
+          "doc_name": "PEPSICO_2023_8K_dated-2023-05-30",
+          "page_num": 3,
+          "score": 0.767855
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00941",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "3M_2023Q2_10Q",
+          "page_num": 1
+        }
+      ],
+      "recall_at_5": 0.0,
+      "mrr_at_10": 0.1111,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": false,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "3M_2023Q2_10Q",
+          "page_num": 71,
+          "score": 0.807026
+        },
+        {
+          "rank": 2,
+          "doc_name": "3M_2023Q2_10Q",
+          "page_num": 5,
+          "score": 0.806695
+        },
+        {
+          "rank": 3,
+          "doc_name": "3M_2023Q2_10Q",
+          "page_num": 24,
+          "score": 0.803379
+        },
+        {
+          "rank": 4,
+          "doc_name": "3M_2023Q2_10Q",
+          "page_num": 91,
+          "score": 0.798102
+        },
+        {
+          "rank": 5,
+          "doc_name": "3M_2023Q2_10Q",
+          "page_num": 70,
+          "score": 0.796611
+        },
+        {
+          "rank": 6,
+          "doc_name": "3M_2023Q2_10Q",
+          "page_num": 6,
+          "score": 0.794234
+        },
+        {
+          "rank": 7,
+          "doc_name": "3M_2023Q2_10Q",
+          "page_num": 3,
+          "score": 0.793277
+        },
+        {
+          "rank": 8,
+          "doc_name": "3M_2023Q2_10Q",
+          "page_num": 72,
+          "score": 0.790847
+        },
+        {
+          "rank": 9,
+          "doc_name": "3M_2023Q2_10Q",
+          "page_num": 1,
+          "score": 0.789362
+        },
+        {
+          "rank": 10,
+          "doc_name": "3M_2023Q2_10Q",
+          "page_num": 2,
+          "score": 0.788683
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00956",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "JOHNSON_JOHNSON_2022_10K",
+          "page_num": 28
+        }
+      ],
+      "recall_at_5": 0.0,
+      "mrr_at_10": 0.0,
+      "doc_hit_at_5": false,
+      "page_hit_at_5": false,
+      "doc_hit_at_10": false,
+      "page_hit_at_10": false,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "JOHNSON_JOHNSON_2022Q4_EARNINGS",
+          "page_num": 1,
+          "score": 0.81976
+        },
+        {
+          "rank": 2,
+          "doc_name": "JOHNSON_JOHNSON_2023Q2_EARNINGS",
+          "page_num": 1,
+          "score": 0.814756
+        },
+        {
+          "rank": 3,
+          "doc_name": "AMCOR_2023Q4_EARNINGS",
+          "page_num": 1,
+          "score": 0.813543
+        },
+        {
+          "rank": 4,
+          "doc_name": "JOHNSON_JOHNSON_2022Q4_EARNINGS",
+          "page_num": 6,
+          "score": 0.804479
+        },
+        {
+          "rank": 5,
+          "doc_name": "JOHNSON_JOHNSON_2023Q2_EARNINGS",
+          "page_num": 6,
+          "score": 0.800888
+        },
+        {
+          "rank": 6,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 73,
+          "score": 0.793538
+        },
+        {
+          "rank": 7,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 32,
+          "score": 0.790732
+        },
+        {
+          "rank": 8,
+          "doc_name": "GENERALMILLS_2022_10K",
+          "page_num": 18,
+          "score": 0.787008
+        },
+        {
+          "rank": 9,
+          "doc_name": "GENERALMILLS_2019_10K",
+          "page_num": 19,
+          "score": 0.786353
+        },
+        {
+          "rank": 10,
+          "doc_name": "GENERALMILLS_2020_10K",
+          "page_num": 20,
+          "score": 0.785254
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_01009",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 4
+        },
+        {
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 5
+        }
+      ],
+      "recall_at_5": 0.5,
+      "mrr_at_10": 0.25,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 69,
+          "score": 0.819701
+        },
+        {
+          "rank": 2,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 28,
+          "score": 0.774548
+        },
+        {
+          "rank": 3,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 482,
+          "score": 0.76649
+        },
+        {
+          "rank": 4,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 4,
+          "score": 0.765919
+        },
+        {
+          "rank": 5,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 32,
+          "score": 0.758566
+        },
+        {
+          "rank": 6,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 5,
+          "score": 0.757405
+        },
+        {
+          "rank": 7,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 491,
+          "score": 0.755801
+        },
+        {
+          "rank": 8,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 33,
+          "score": 0.754508
+        },
+        {
+          "rank": 9,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 478,
+          "score": 0.747404
+        },
+        {
+          "rank": 10,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 489,
+          "score": 0.746867
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_01028",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 155
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 0.25,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 153,
+          "score": 0.808534
+        },
+        {
+          "rank": 2,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 6,
+          "score": 0.798479
+        },
+        {
+          "rank": 3,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 5,
+          "score": 0.787776
+        },
+        {
+          "rank": 4,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 155,
+          "score": 0.784423
+        },
+        {
+          "rank": 5,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 4,
+          "score": 0.775874
+        },
+        {
+          "rank": 6,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 43,
+          "score": 0.768665
+        },
+        {
+          "rank": 7,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 152,
+          "score": 0.767792
+        },
+        {
+          "rank": 8,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 252,
+          "score": 0.764149
+        },
+        {
+          "rank": 9,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 126,
+          "score": 0.75878
+        },
+        {
+          "rank": 10,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 45,
+          "score": 0.754093
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_01077",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "BESTBUY_2023_10K",
+          "page_num": 51
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "BESTBUY_2023_10K",
+          "page_num": 51,
+          "score": 0.825183
+        },
+        {
+          "rank": 2,
+          "doc_name": "BESTBUY_2023_10K",
+          "page_num": 44,
+          "score": 0.782652
+        },
+        {
+          "rank": 3,
+          "doc_name": "BESTBUY_2023_10K",
+          "page_num": 4,
+          "score": 0.770705
+        },
+        {
+          "rank": 4,
+          "doc_name": "BESTBUY_2023_10K",
+          "page_num": 24,
+          "score": 0.769559
+        },
+        {
+          "rank": 5,
+          "doc_name": "BESTBUY_2023_10K",
+          "page_num": 23,
+          "score": 0.76584
+        },
+        {
+          "rank": 6,
+          "doc_name": "BESTBUY_2023_10K",
+          "page_num": 66,
+          "score": 0.748778
+        },
+        {
+          "rank": 7,
+          "doc_name": "BESTBUY_2023_10K",
+          "page_num": 22,
+          "score": 0.745923
+        },
+        {
+          "rank": 8,
+          "doc_name": "BESTBUY_2023_10K",
+          "page_num": 5,
+          "score": 0.743071
+        },
+        {
+          "rank": 9,
+          "doc_name": "BESTBUY_2023_10K",
+          "page_num": 26,
+          "score": 0.742504
+        },
+        {
+          "rank": 10,
+          "doc_name": "BESTBUY_2023_10K",
+          "page_num": 56,
+          "score": 0.742408
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_01226",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "3M_2022_10K",
+          "page_num": 27
+        }
+      ],
+      "recall_at_5": 0.0,
+      "mrr_at_10": 0.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": false,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": false,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "3M_2022_10K",
+          "page_num": 89,
+          "score": 0.85364
+        },
+        {
+          "rank": 2,
+          "doc_name": "3M_2022_10K",
+          "page_num": 48,
+          "score": 0.813948
+        },
+        {
+          "rank": 3,
+          "doc_name": "3M_2022_10K",
+          "page_num": 52,
+          "score": 0.807199
+        },
+        {
+          "rank": 4,
+          "doc_name": "3M_2022_10K",
+          "page_num": 92,
+          "score": 0.806032
+        },
+        {
+          "rank": 5,
+          "doc_name": "3M_2022_10K",
+          "page_num": 39,
+          "score": 0.80224
+        },
+        {
+          "rank": 6,
+          "doc_name": "3M_2022_10K",
+          "page_num": 53,
+          "score": 0.797778
+        },
+        {
+          "rank": 7,
+          "doc_name": "3M_2022_10K",
+          "page_num": 21,
+          "score": 0.784599
+        },
+        {
+          "rank": 8,
+          "doc_name": "3M_2022_10K",
+          "page_num": 42,
+          "score": 0.781735
+        },
+        {
+          "rank": 9,
+          "doc_name": "3M_2022_10K",
+          "page_num": 19,
+          "score": 0.777368
+        },
+        {
+          "rank": 10,
+          "doc_name": "3M_2022_10K",
+          "page_num": 33,
+          "score": 0.77548
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_01275",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "BESTBUY_2023_10K",
+          "page_num": 42
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "BESTBUY_2023_10K",
+          "page_num": 42,
+          "score": 0.860422
+        },
+        {
+          "rank": 2,
+          "doc_name": "BESTBUY_2023_10K",
+          "page_num": 39,
+          "score": 0.820666
+        },
+        {
+          "rank": 3,
+          "doc_name": "BESTBUY_2023_10K",
+          "page_num": 29,
+          "score": 0.784995
+        },
+        {
+          "rank": 4,
+          "doc_name": "BESTBUY_2023_10K",
+          "page_num": 36,
+          "score": 0.779596
+        },
+        {
+          "rank": 5,
+          "doc_name": "BESTBUY_2023_10K",
+          "page_num": 40,
+          "score": 0.758238
+        },
+        {
+          "rank": 6,
+          "doc_name": "BESTBUY_2023_10K",
+          "page_num": 41,
+          "score": 0.745679
+        },
+        {
+          "rank": 7,
+          "doc_name": "BESTBUY_2023_10K",
+          "page_num": 23,
+          "score": 0.744325
+        },
+        {
+          "rank": 8,
+          "doc_name": "BESTBUY_2023_10K",
+          "page_num": 44,
+          "score": 0.740712
+        },
+        {
+          "rank": 9,
+          "doc_name": "BESTBUY_2023_10K",
+          "page_num": 30,
+          "score": 0.731613
+        },
+        {
+          "rank": 10,
+          "doc_name": "BESTBUY_2023_10K",
+          "page_num": 26,
+          "score": 0.729647
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_01319",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "AES_2022_10K",
+          "page_num": 132
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "AES_2022_10K",
+          "page_num": 132,
+          "score": 0.820099
+        },
+        {
+          "rank": 2,
+          "doc_name": "AES_2022_10K",
+          "page_num": 181,
+          "score": 0.820009
+        },
+        {
+          "rank": 3,
+          "doc_name": "AES_2022_10K",
+          "page_num": 84,
+          "score": 0.817518
+        },
+        {
+          "rank": 4,
+          "doc_name": "AES_2022_10K",
+          "page_num": 86,
+          "score": 0.79847
+        },
+        {
+          "rank": 5,
+          "doc_name": "AES_2022_10K",
+          "page_num": 215,
+          "score": 0.798414
+        },
+        {
+          "rank": 6,
+          "doc_name": "AES_2022_10K",
+          "page_num": 202,
+          "score": 0.793285
+        },
+        {
+          "rank": 7,
+          "doc_name": "AES_2022_10K",
+          "page_num": 187,
+          "score": 0.792963
+        },
+        {
+          "rank": 8,
+          "doc_name": "AES_2022_10K",
+          "page_num": 199,
+          "score": 0.789986
+        },
+        {
+          "rank": 9,
+          "doc_name": "AES_2022_10K",
+          "page_num": 214,
+          "score": 0.789499
+        },
+        {
+          "rank": 10,
+          "doc_name": "AES_2022_10K",
+          "page_num": 99,
+          "score": 0.789448
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_01328",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 78
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 78,
+          "score": 0.806361
+        },
+        {
+          "rank": 2,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 49,
+          "score": 0.802205
+        },
+        {
+          "rank": 3,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 68,
+          "score": 0.79847
+        },
+        {
+          "rank": 4,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 64,
+          "score": 0.794575
+        },
+        {
+          "rank": 5,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 62,
+          "score": 0.792906
+        },
+        {
+          "rank": 6,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 79,
+          "score": 0.791475
+        },
+        {
+          "rank": 7,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 31,
+          "score": 0.787972
+        },
+        {
+          "rank": 8,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 109,
+          "score": 0.784442
+        },
+        {
+          "rank": 9,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 50,
+          "score": 0.783819
+        },
+        {
+          "rank": 10,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 55,
+          "score": 0.782976
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_01346",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "CORNING_2022_10K",
+          "page_num": 24
+        }
+      ],
+      "recall_at_5": 0.0,
+      "mrr_at_10": 0.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": false,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": false,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "CORNING_2022_10K",
+          "page_num": 77,
+          "score": 0.866577
+        },
+        {
+          "rank": 2,
+          "doc_name": "CORNING_2021_10K",
+          "page_num": 29,
+          "score": 0.853849
+        },
+        {
+          "rank": 3,
+          "doc_name": "CORNING_2021_10K",
+          "page_num": 86,
+          "score": 0.839479
+        },
+        {
+          "rank": 4,
+          "doc_name": "CORNING_2022_10K",
+          "page_num": 26,
+          "score": 0.83051
+        },
+        {
+          "rank": 5,
+          "doc_name": "CORNING_2021_10K",
+          "page_num": 87,
+          "score": 0.816976
+        },
+        {
+          "rank": 6,
+          "doc_name": "CORNING_2021_10K",
+          "page_num": 76,
+          "score": 0.803248
+        },
+        {
+          "rank": 7,
+          "doc_name": "CORNING_2021_10K",
+          "page_num": 88,
+          "score": 0.797524
+        },
+        {
+          "rank": 8,
+          "doc_name": "CORNING_2022_10K",
+          "page_num": 32,
+          "score": 0.788302
+        },
+        {
+          "rank": 9,
+          "doc_name": "CORNING_2022_10K",
+          "page_num": 79,
+          "score": 0.787542
+        },
+        {
+          "rank": 10,
+          "doc_name": "CORNING_2021_10K",
+          "page_num": 28,
+          "score": 0.786532
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_01351",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 44
+        }
+      ],
+      "recall_at_5": 0.0,
+      "mrr_at_10": 0.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": false,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": false,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 49,
+          "score": 0.841024
+        },
+        {
+          "rank": 2,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 148,
+          "score": 0.772522
+        },
+        {
+          "rank": 3,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 146,
+          "score": 0.769696
+        },
+        {
+          "rank": 4,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 163,
+          "score": 0.767428
+        },
+        {
+          "rank": 5,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 126,
+          "score": 0.765863
+        },
+        {
+          "rank": 6,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 45,
+          "score": 0.757276
+        },
+        {
+          "rank": 7,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 47,
+          "score": 0.75678
+        },
+        {
+          "rank": 8,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 92,
+          "score": 0.754805
+        },
+        {
+          "rank": 9,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 147,
+          "score": 0.753759
+        },
+        {
+          "rank": 10,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 139,
+          "score": 0.74961
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_01474",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "PEPSICO_2023Q1_EARNINGS",
+          "page_num": 1
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 0.5,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "PEPSICO_2023Q1_EARNINGS",
+          "page_num": 3,
+          "score": 0.86733
+        },
+        {
+          "rank": 2,
+          "doc_name": "PEPSICO_2023Q1_EARNINGS",
+          "page_num": 1,
+          "score": 0.864309
+        },
+        {
+          "rank": 3,
+          "doc_name": "PEPSICO_2023Q1_EARNINGS",
+          "page_num": 2,
+          "score": 0.791836
+        },
+        {
+          "rank": 4,
+          "doc_name": "PEPSICO_2023Q1_EARNINGS",
+          "page_num": 11,
+          "score": 0.782554
+        },
+        {
+          "rank": 5,
+          "doc_name": "PEPSICO_2023Q1_EARNINGS",
+          "page_num": 12,
+          "score": 0.779186
+        },
+        {
+          "rank": 6,
+          "doc_name": "PEPSICO_2023Q1_EARNINGS",
+          "page_num": 4,
+          "score": 0.77338
+        },
+        {
+          "rank": 7,
+          "doc_name": "PEPSICO_2023Q1_EARNINGS",
+          "page_num": 6,
+          "score": 0.768652
+        },
+        {
+          "rank": 8,
+          "doc_name": "PEPSICO_2023Q1_EARNINGS",
+          "page_num": 7,
+          "score": 0.764665
+        },
+        {
+          "rank": 9,
+          "doc_name": "PEPSICO_2023Q1_EARNINGS",
+          "page_num": 10,
+          "score": 0.757183
+        },
+        {
+          "rank": 10,
+          "doc_name": "PEPSICO_2023Q1_EARNINGS",
+          "page_num": 13,
+          "score": 0.755688
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_01476",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "PEPSICO_2023Q1_EARNINGS",
+          "page_num": 1
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 0.3333,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "PEPSICO_2023Q1_EARNINGS",
+          "page_num": 3,
+          "score": 0.883793
+        },
+        {
+          "rank": 2,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 65,
+          "score": 0.863635
+        },
+        {
+          "rank": 3,
+          "doc_name": "PEPSICO_2023Q1_EARNINGS",
+          "page_num": 1,
+          "score": 0.861774
+        },
+        {
+          "rank": 4,
+          "doc_name": "PEPSICO_2021_10K",
+          "page_num": 64,
+          "score": 0.859913
+        },
+        {
+          "rank": 5,
+          "doc_name": "PEPSICO_2021_10K",
+          "page_num": 63,
+          "score": 0.849274
+        },
+        {
+          "rank": 6,
+          "doc_name": "PEPSICO_2021_10K",
+          "page_num": 61,
+          "score": 0.845236
+        },
+        {
+          "rank": 7,
+          "doc_name": "PEPSICO_2021_10K",
+          "page_num": 54,
+          "score": 0.845005
+        },
+        {
+          "rank": 8,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 62,
+          "score": 0.843951
+        },
+        {
+          "rank": 9,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 63,
+          "score": 0.841943
+        },
+        {
+          "rank": 10,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 64,
+          "score": 0.839356
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_01482",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "PEPSICO_2023_8K_dated-2023-05-05",
+          "page_num": 4
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 0.5,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "PEPSICO_2023_8K_dated-2023-05-05",
+          "page_num": 3,
+          "score": 0.861625
+        },
+        {
+          "rank": 2,
+          "doc_name": "PEPSICO_2023_8K_dated-2023-05-05",
+          "page_num": 4,
+          "score": 0.825316
+        },
+        {
+          "rank": 3,
+          "doc_name": "PEPSICO_2023_8K_dated-2023-05-30",
+          "page_num": 4,
+          "score": 0.743005
+        },
+        {
+          "rank": 4,
+          "doc_name": "PEPSICO_2023_8K_dated-2023-05-05",
+          "page_num": 5,
+          "score": 0.740248
+        },
+        {
+          "rank": 5,
+          "doc_name": "PEPSICO_2023Q1_EARNINGS",
+          "page_num": 16,
+          "score": 0.738678
+        },
+        {
+          "rank": 6,
+          "doc_name": "PEPSICO_2023_8K_dated-2023-05-30",
+          "page_num": 129,
+          "score": 0.729272
+        },
+        {
+          "rank": 7,
+          "doc_name": "PEPSICO_2023Q1_EARNINGS",
+          "page_num": 1,
+          "score": 0.719867
+        },
+        {
+          "rank": 8,
+          "doc_name": "PEPSICO_2023_8K_dated-2023-05-30",
+          "page_num": 47,
+          "score": 0.717901
+        },
+        {
+          "rank": 9,
+          "doc_name": "PEPSICO_2023Q1_EARNINGS",
+          "page_num": 3,
+          "score": 0.715624
+        },
+        {
+          "rank": 10,
+          "doc_name": "PEPSICO_2023_8K_dated-2023-05-30",
+          "page_num": 49,
+          "score": 0.715491
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_01484",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "JOHNSON_JOHNSON_2022Q4_EARNINGS",
+          "page_num": 2
+        }
+      ],
+      "recall_at_5": 0.0,
+      "mrr_at_10": 0.0,
+      "doc_hit_at_5": false,
+      "page_hit_at_5": false,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": false,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "JOHNSON_JOHNSON_2022_10K",
+          "page_num": 28,
+          "score": 0.83406
+        },
+        {
+          "rank": 2,
+          "doc_name": "AMAZON_2017_10K",
+          "page_num": 25,
+          "score": 0.815912
+        },
+        {
+          "rank": 3,
+          "doc_name": "AMAZON_2019_10K",
+          "page_num": 24,
+          "score": 0.81249
+        },
+        {
+          "rank": 4,
+          "doc_name": "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30",
+          "page_num": 17,
+          "score": 0.801412
+        },
+        {
+          "rank": 5,
+          "doc_name": "GENERALMILLS_2020_10K",
+          "page_num": 26,
+          "score": 0.801154
+        },
+        {
+          "rank": 6,
+          "doc_name": "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30",
+          "page_num": 18,
+          "score": 0.798911
+        },
+        {
+          "rank": 7,
+          "doc_name": "BESTBUY_2023_10K",
+          "page_num": 24,
+          "score": 0.796067
+        },
+        {
+          "rank": 8,
+          "doc_name": "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30",
+          "page_num": 10,
+          "score": 0.787081
+        },
+        {
+          "rank": 9,
+          "doc_name": "JOHNSON_JOHNSON_2022Q4_EARNINGS",
+          "page_num": 9,
+          "score": 0.786103
+        },
+        {
+          "rank": 10,
+          "doc_name": "Pfizer_2023Q2_10Q",
+          "page_num": 47,
+          "score": 0.784425
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_01487",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "JOHNSON_JOHNSON_2023Q2_EARNINGS",
+          "page_num": 10
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 0.3333,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "JOHNSON_JOHNSON_2023Q2_EARNINGS",
+          "page_num": 11,
+          "score": 0.866101
+        },
+        {
+          "rank": 2,
+          "doc_name": "JOHNSON_JOHNSON_2022Q4_EARNINGS",
+          "page_num": 11,
+          "score": 0.859254
+        },
+        {
+          "rank": 3,
+          "doc_name": "JOHNSON_JOHNSON_2023Q2_EARNINGS",
+          "page_num": 10,
+          "score": 0.855644
+        },
+        {
+          "rank": 4,
+          "doc_name": "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30",
+          "page_num": 14,
+          "score": 0.853272
+        },
+        {
+          "rank": 5,
+          "doc_name": "JOHNSON_JOHNSON_2022Q4_EARNINGS",
+          "page_num": 10,
+          "score": 0.852441
+        },
+        {
+          "rank": 6,
+          "doc_name": "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30",
+          "page_num": 12,
+          "score": 0.850371
+        },
+        {
+          "rank": 7,
+          "doc_name": "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30",
+          "page_num": 13,
+          "score": 0.848396
+        },
+        {
+          "rank": 8,
+          "doc_name": "JOHNSON_JOHNSON_2023Q2_EARNINGS",
+          "page_num": 1,
+          "score": 0.836146
+        },
+        {
+          "rank": 9,
+          "doc_name": "JOHNSON_JOHNSON_2022Q4_EARNINGS",
+          "page_num": 1,
+          "score": 0.823249
+        },
+        {
+          "rank": 10,
+          "doc_name": "JOHNSON_JOHNSON_2022Q4_EARNINGS",
+          "page_num": 5,
+          "score": 0.816196
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_01488",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30",
+          "page_num": 4
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30",
+          "page_num": 4,
+          "score": 0.832978
+        },
+        {
+          "rank": 2,
+          "doc_name": "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30",
+          "page_num": 2,
+          "score": 0.794561
+        },
+        {
+          "rank": 3,
+          "doc_name": "JOHNSON_JOHNSON_2022_10K",
+          "page_num": 29,
+          "score": 0.77401
+        },
+        {
+          "rank": 4,
+          "doc_name": "JOHNSON_JOHNSON_2023Q2_EARNINGS",
+          "page_num": 12,
+          "score": 0.77375
+        },
+        {
+          "rank": 5,
+          "doc_name": "CVSHEALTH_2022_10K",
+          "page_num": 133,
+          "score": 0.773203
+        },
+        {
+          "rank": 6,
+          "doc_name": "JOHNSON_JOHNSON_2023Q2_EARNINGS",
+          "page_num": 22,
+          "score": 0.768711
+        },
+        {
+          "rank": 7,
+          "doc_name": "JOHNSON_JOHNSON_2023Q2_EARNINGS",
+          "page_num": 1,
+          "score": 0.767018
+        },
+        {
+          "rank": 8,
+          "doc_name": "JOHNSON_JOHNSON_2022_10K",
+          "page_num": 108,
+          "score": 0.764768
+        },
+        {
+          "rank": 9,
+          "doc_name": "CVSHEALTH_2022_10K",
+          "page_num": 180,
+          "score": 0.764162
+        },
+        {
+          "rank": 10,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 72,
+          "score": 0.762972
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_01490",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30",
+          "page_num": 4
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30",
+          "page_num": 4,
+          "score": 0.849087
+        },
+        {
+          "rank": 2,
+          "doc_name": "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30",
+          "page_num": 6,
+          "score": 0.812169
+        },
+        {
+          "rank": 3,
+          "doc_name": "JOHNSON_JOHNSON_2023Q2_EARNINGS",
+          "page_num": 1,
+          "score": 0.804826
+        },
+        {
+          "rank": 4,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 73,
+          "score": 0.804059
+        },
+        {
+          "rank": 5,
+          "doc_name": "JOHNSON_JOHNSON_2022Q4_EARNINGS",
+          "page_num": 24,
+          "score": 0.791168
+        },
+        {
+          "rank": 6,
+          "doc_name": "Pfizer_2023Q2_10Q",
+          "page_num": 15,
+          "score": 0.790026
+        },
+        {
+          "rank": 7,
+          "doc_name": "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30",
+          "page_num": 2,
+          "score": 0.789507
+        },
+        {
+          "rank": 8,
+          "doc_name": "JOHNSON_JOHNSON_2023Q2_EARNINGS",
+          "page_num": 12,
+          "score": 0.78845
+        },
+        {
+          "rank": 9,
+          "doc_name": "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30",
+          "page_num": 15,
+          "score": 0.787657
+        },
+        {
+          "rank": 10,
+          "doc_name": "JOHNSON_JOHNSON_2023Q2_EARNINGS",
+          "page_num": 22,
+          "score": 0.786993
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_01491",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30",
+          "page_num": 4
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30",
+          "page_num": 4,
+          "score": 0.863946
+        },
+        {
+          "rank": 2,
+          "doc_name": "JOHNSON_JOHNSON_2023Q2_EARNINGS",
+          "page_num": 11,
+          "score": 0.831125
+        },
+        {
+          "rank": 3,
+          "doc_name": "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30",
+          "page_num": 2,
+          "score": 0.825011
+        },
+        {
+          "rank": 4,
+          "doc_name": "JOHNSON_JOHNSON_2023Q2_EARNINGS",
+          "page_num": 10,
+          "score": 0.817933
+        },
+        {
+          "rank": 5,
+          "doc_name": "JOHNSON_JOHNSON_2023_8K_dated-2023-08-30",
+          "page_num": 6,
+          "score": 0.811592
+        },
+        {
+          "rank": 6,
+          "doc_name": "COCACOLA_2022_10K",
+          "page_num": 55,
+          "score": 0.810534
+        },
+        {
+          "rank": 7,
+          "doc_name": "JOHNSON_JOHNSON_2022_10K",
+          "page_num": 29,
+          "score": 0.805126
+        },
+        {
+          "rank": 8,
+          "doc_name": "COCACOLA_2021_10K",
+          "page_num": 54,
+          "score": 0.796064
+        },
+        {
+          "rank": 9,
+          "doc_name": "Pfizer_2023Q2_10Q",
+          "page_num": 59,
+          "score": 0.789726
+        },
+        {
+          "rank": 10,
+          "doc_name": "CVSHEALTH_2022_10K",
+          "page_num": 111,
+          "score": 0.787632
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_01858",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "3M_2023Q2_10Q",
+          "page_num": 62
+        }
+      ],
+      "recall_at_5": 0.0,
+      "mrr_at_10": 0.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": false,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": false,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "3M_2018_10K",
+          "page_num": 48,
+          "score": 0.849504
+        },
+        {
+          "rank": 2,
+          "doc_name": "3M_2022_10K",
+          "page_num": 89,
+          "score": 0.845379
+        },
+        {
+          "rank": 3,
+          "doc_name": "3M_2023Q2_10Q",
+          "page_num": 5,
+          "score": 0.8436
+        },
+        {
+          "rank": 4,
+          "doc_name": "3M_2018_10K",
+          "page_num": 54,
+          "score": 0.840107
+        },
+        {
+          "rank": 5,
+          "doc_name": "3M_2023Q2_10Q",
+          "page_num": 73,
+          "score": 0.837986
+        },
+        {
+          "rank": 6,
+          "doc_name": "3M_2022_10K",
+          "page_num": 18,
+          "score": 0.836557
+        },
+        {
+          "rank": 7,
+          "doc_name": "3M_2018_10K",
+          "page_num": 13,
+          "score": 0.833195
+        },
+        {
+          "rank": 8,
+          "doc_name": "3M_2022_10K",
+          "page_num": 37,
+          "score": 0.828593
+        },
+        {
+          "rank": 9,
+          "doc_name": "3M_2018_10K",
+          "page_num": 14,
+          "score": 0.828536
+        },
+        {
+          "rank": 10,
+          "doc_name": "3M_2023Q2_10Q",
+          "page_num": 70,
+          "score": 0.826801
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_01865",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "3M_2022_10K",
+          "page_num": 25
+        }
+      ],
+      "recall_at_5": 0.0,
+      "mrr_at_10": 0.125,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": false,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "3M_2022_10K",
+          "page_num": 32,
+          "score": 0.81153
+        },
+        {
+          "rank": 2,
+          "doc_name": "3M_2022_10K",
+          "page_num": 33,
+          "score": 0.80911
+        },
+        {
+          "rank": 3,
+          "doc_name": "3M_2022_10K",
+          "page_num": 19,
+          "score": 0.806223
+        },
+        {
+          "rank": 4,
+          "doc_name": "3M_2022_10K",
+          "page_num": 21,
+          "score": 0.79173
+        },
+        {
+          "rank": 5,
+          "doc_name": "3M_2022_10K",
+          "page_num": 31,
+          "score": 0.78994
+        },
+        {
+          "rank": 6,
+          "doc_name": "3M_2022_10K",
+          "page_num": 26,
+          "score": 0.789617
+        },
+        {
+          "rank": 7,
+          "doc_name": "3M_2022_10K",
+          "page_num": 30,
+          "score": 0.782379
+        },
+        {
+          "rank": 8,
+          "doc_name": "3M_2022_10K",
+          "page_num": 25,
+          "score": 0.782152
+        },
+        {
+          "rank": 9,
+          "doc_name": "3M_2022_10K",
+          "page_num": 61,
+          "score": 0.773686
+        },
+        {
+          "rank": 10,
+          "doc_name": "3M_2022_10K",
+          "page_num": 34,
+          "score": 0.770308
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_01902",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "BESTBUY_2024Q2_10Q",
+          "page_num": 18
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 0.25,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "BESTBUY_2024Q2_10Q",
+          "page_num": 17,
+          "score": 0.865645
+        },
+        {
+          "rank": 2,
+          "doc_name": "BESTBUY_2024Q2_10Q",
+          "page_num": 19,
+          "score": 0.845497
+        },
+        {
+          "rank": 3,
+          "doc_name": "BESTBUY_2024Q2_10Q",
+          "page_num": 14,
+          "score": 0.799613
+        },
+        {
+          "rank": 4,
+          "doc_name": "BESTBUY_2024Q2_10Q",
+          "page_num": 18,
+          "score": 0.792007
+        },
+        {
+          "rank": 5,
+          "doc_name": "BESTBUY_2024Q2_10Q",
+          "page_num": 16,
+          "score": 0.760348
+        },
+        {
+          "rank": 6,
+          "doc_name": "BESTBUY_2024Q2_10Q",
+          "page_num": 8,
+          "score": 0.723727
+        },
+        {
+          "rank": 7,
+          "doc_name": "BESTBUY_2024Q2_10Q",
+          "page_num": 13,
+          "score": 0.722554
+        },
+        {
+          "rank": 8,
+          "doc_name": "BESTBUY_2024Q2_10Q",
+          "page_num": 2,
+          "score": 0.71677
+        },
+        {
+          "rank": 9,
+          "doc_name": "BESTBUY_2024Q2_10Q",
+          "page_num": 15,
+          "score": 0.714327
+        },
+        {
+          "rank": 10,
+          "doc_name": "BESTBUY_2024Q2_10Q",
+          "page_num": 25,
+          "score": 0.695669
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_01964",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 98
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 0.5,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 92,
+          "score": 0.843417
+        },
+        {
+          "rank": 2,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 98,
+          "score": 0.831198
+        },
+        {
+          "rank": 3,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 96,
+          "score": 0.826139
+        },
+        {
+          "rank": 4,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 99,
+          "score": 0.816685
+        },
+        {
+          "rank": 5,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 47,
+          "score": 0.808141
+        },
+        {
+          "rank": 6,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 95,
+          "score": 0.802637
+        },
+        {
+          "rank": 7,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 126,
+          "score": 0.798705
+        },
+        {
+          "rank": 8,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 41,
+          "score": 0.795108
+        },
+        {
+          "rank": 9,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 139,
+          "score": 0.789874
+        },
+        {
+          "rank": 10,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 127,
+          "score": 0.77773
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_01981",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 45
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 0.25,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 126,
+          "score": 0.809203
+        },
+        {
+          "rank": 2,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 46,
+          "score": 0.796591
+        },
+        {
+          "rank": 3,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 49,
+          "score": 0.795766
+        },
+        {
+          "rank": 4,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 45,
+          "score": 0.785301
+        },
+        {
+          "rank": 5,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 28,
+          "score": 0.782678
+        },
+        {
+          "rank": 6,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 5,
+          "score": 0.782495
+        },
+        {
+          "rank": 7,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 29,
+          "score": 0.781019
+        },
+        {
+          "rank": 8,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 117,
+          "score": 0.771797
+        },
+        {
+          "rank": 9,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 57,
+          "score": 0.766742
+        },
+        {
+          "rank": 10,
+          "doc_name": "AMERICANEXPRESS_2022_10K",
+          "page_num": 9,
+          "score": 0.764819
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_02024",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "VERIZON_2021_10K",
+          "page_num": 94
+        },
+        {
+          "doc_name": "VERIZON_2021_10K",
+          "page_num": 63
+        }
+      ],
+      "recall_at_5": 0.0,
+      "mrr_at_10": 0.125,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": false,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "VERIZON_2021_10K",
+          "page_num": 89,
+          "score": 0.848024
+        },
+        {
+          "rank": 2,
+          "doc_name": "VERIZON_2021_10K",
+          "page_num": 43,
+          "score": 0.842714
+        },
+        {
+          "rank": 3,
+          "doc_name": "VERIZON_2021_10K",
+          "page_num": 50,
+          "score": 0.842624
+        },
+        {
+          "rank": 4,
+          "doc_name": "VERIZON_2021_10K",
+          "page_num": 90,
+          "score": 0.838274
+        },
+        {
+          "rank": 5,
+          "doc_name": "VERIZON_2021_10K",
+          "page_num": 33,
+          "score": 0.822817
+        },
+        {
+          "rank": 6,
+          "doc_name": "VERIZON_2021_10K",
+          "page_num": 91,
+          "score": 0.818754
+        },
+        {
+          "rank": 7,
+          "doc_name": "VERIZON_2021_10K",
+          "page_num": 92,
+          "score": 0.811375
+        },
+        {
+          "rank": 8,
+          "doc_name": "VERIZON_2021_10K",
+          "page_num": 94,
+          "score": 0.810848
+        },
+        {
+          "rank": 9,
+          "doc_name": "VERIZON_2021_10K",
+          "page_num": 41,
+          "score": 0.806034
+        },
+        {
+          "rank": 10,
+          "doc_name": "VERIZON_2021_10K",
+          "page_num": 54,
+          "score": 0.796969
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_02416",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 71
+        },
+        {
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 70
+        }
+      ],
+      "recall_at_5": 0.5,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 71,
+          "score": 0.829868
+        },
+        {
+          "rank": 2,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 113,
+          "score": 0.817951
+        },
+        {
+          "rank": 3,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 112,
+          "score": 0.803579
+        },
+        {
+          "rank": 4,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 108,
+          "score": 0.803313
+        },
+        {
+          "rank": 5,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 109,
+          "score": 0.802159
+        },
+        {
+          "rank": 6,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 78,
+          "score": 0.79996
+        },
+        {
+          "rank": 7,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 111,
+          "score": 0.794798
+        },
+        {
+          "rank": 8,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 70,
+          "score": 0.791825
+        },
+        {
+          "rank": 9,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 110,
+          "score": 0.790636
+        },
+        {
+          "rank": 10,
+          "doc_name": "PFIZER_2021_10K",
+          "page_num": 3,
+          "score": 0.790102
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_02419",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "Pfizer_2023Q2_10Q",
+          "page_num": 41
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 0.25,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "Pfizer_2023Q2_10Q",
+          "page_num": 13,
+          "score": 0.783151
+        },
+        {
+          "rank": 2,
+          "doc_name": "Pfizer_2023Q2_10Q",
+          "page_num": 38,
+          "score": 0.776249
+        },
+        {
+          "rank": 3,
+          "doc_name": "Pfizer_2023Q2_10Q",
+          "page_num": 26,
+          "score": 0.771804
+        },
+        {
+          "rank": 4,
+          "doc_name": "Pfizer_2023Q2_10Q",
+          "page_num": 41,
+          "score": 0.770499
+        },
+        {
+          "rank": 5,
+          "doc_name": "Pfizer_2023Q2_10Q",
+          "page_num": 58,
+          "score": 0.765647
+        },
+        {
+          "rank": 6,
+          "doc_name": "Pfizer_2023Q2_10Q",
+          "page_num": 12,
+          "score": 0.764108
+        },
+        {
+          "rank": 7,
+          "doc_name": "Pfizer_2023Q2_10Q",
+          "page_num": 16,
+          "score": 0.761393
+        },
+        {
+          "rank": 8,
+          "doc_name": "Pfizer_2023Q2_10Q",
+          "page_num": 17,
+          "score": 0.760506
+        },
+        {
+          "rank": 9,
+          "doc_name": "Pfizer_2023Q2_10Q",
+          "page_num": 40,
+          "score": 0.758849
+        },
+        {
+          "rank": 10,
+          "doc_name": "Pfizer_2023Q2_10Q",
+          "page_num": 8,
+          "score": 0.757921
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_02608",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "BESTBUY_2017_10K",
+          "page_num": 56
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "BESTBUY_2017_10K",
+          "page_num": 56,
+          "score": 0.866507
+        },
+        {
+          "rank": 2,
+          "doc_name": "BESTBUY_2017_10K",
+          "page_num": 57,
+          "score": 0.84373
+        },
+        {
+          "rank": 3,
+          "doc_name": "BESTBUY_2017_10K",
+          "page_num": 53,
+          "score": 0.813455
+        },
+        {
+          "rank": 4,
+          "doc_name": "BESTBUY_2017_10K",
+          "page_num": 31,
+          "score": 0.807298
+        },
+        {
+          "rank": 5,
+          "doc_name": "BESTBUY_2017_10K",
+          "page_num": 26,
+          "score": 0.799397
+        },
+        {
+          "rank": 6,
+          "doc_name": "BESTBUY_2017_10K",
+          "page_num": 34,
+          "score": 0.798854
+        },
+        {
+          "rank": 7,
+          "doc_name": "BESTBUY_2017_10K",
+          "page_num": 81,
+          "score": 0.797132
+        },
+        {
+          "rank": 8,
+          "doc_name": "BESTBUY_2017_10K",
+          "page_num": 66,
+          "score": 0.796972
+        },
+        {
+          "rank": 9,
+          "doc_name": "BESTBUY_2017_10K",
+          "page_num": 55,
+          "score": 0.792227
+        },
+        {
+          "rank": 10,
+          "doc_name": "BESTBUY_2017_10K",
+          "page_num": 27,
+          "score": 0.790347
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_02981",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "CORNING_2021_10K",
+          "page_num": 65
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "CORNING_2021_10K",
+          "page_num": 65,
+          "score": 0.856735
+        },
+        {
+          "rank": 2,
+          "doc_name": "CORNING_2021_10K",
+          "page_num": 68,
+          "score": 0.826626
+        },
+        {
+          "rank": 3,
+          "doc_name": "CORNING_2021_10K",
+          "page_num": 66,
+          "score": 0.822662
+        },
+        {
+          "rank": 4,
+          "doc_name": "CORNING_2021_10K",
+          "page_num": 104,
+          "score": 0.816621
+        },
+        {
+          "rank": 5,
+          "doc_name": "CORNING_2021_10K",
+          "page_num": 26,
+          "score": 0.799941
+        },
+        {
+          "rank": 6,
+          "doc_name": "CORNING_2021_10K",
+          "page_num": 102,
+          "score": 0.790592
+        },
+        {
+          "rank": 7,
+          "doc_name": "CORNING_2021_10K",
+          "page_num": 85,
+          "score": 0.788443
+        },
+        {
+          "rank": 8,
+          "doc_name": "CORNING_2021_10K",
+          "page_num": 28,
+          "score": 0.788136
+        },
+        {
+          "rank": 9,
+          "doc_name": "CORNING_2021_10K",
+          "page_num": 31,
+          "score": 0.78715
+        },
+        {
+          "rank": 10,
+          "doc_name": "CORNING_2021_10K",
+          "page_num": 30,
+          "score": 0.784857
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_02987",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "ACTIVISIONBLIZZARD_2019_10K",
+          "page_num": 69
+        },
+        {
+          "doc_name": "ACTIVISIONBLIZZARD_2019_10K",
+          "page_num": 70
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "ACTIVISIONBLIZZARD_2019_10K",
+          "page_num": 69,
+          "score": 0.891236
+        },
+        {
+          "rank": 2,
+          "doc_name": "ACTIVISIONBLIZZARD_2019_10K",
+          "page_num": 92,
+          "score": 0.88374
+        },
+        {
+          "rank": 3,
+          "doc_name": "ACTIVISIONBLIZZARD_2019_10K",
+          "page_num": 73,
+          "score": 0.879195
+        },
+        {
+          "rank": 4,
+          "doc_name": "ACTIVISIONBLIZZARD_2019_10K",
+          "page_num": 70,
+          "score": 0.876687
+        },
+        {
+          "rank": 5,
+          "doc_name": "ACTIVISIONBLIZZARD_2019_10K",
+          "page_num": 37,
+          "score": 0.859728
+        },
+        {
+          "rank": 6,
+          "doc_name": "ACTIVISIONBLIZZARD_2019_10K",
+          "page_num": 71,
+          "score": 0.853013
+        },
+        {
+          "rank": 7,
+          "doc_name": "ACTIVISIONBLIZZARD_2019_10K",
+          "page_num": 102,
+          "score": 0.815665
+        },
+        {
+          "rank": 8,
+          "doc_name": "ACTIVISIONBLIZZARD_2019_10K",
+          "page_num": 91,
+          "score": 0.810435
+        },
+        {
+          "rank": 9,
+          "doc_name": "ACTIVISIONBLIZZARD_2019_10K",
+          "page_num": 32,
+          "score": 0.808078
+        },
+        {
+          "rank": 10,
+          "doc_name": "ACTIVISIONBLIZZARD_2019_10K",
+          "page_num": 103,
+          "score": 0.805719
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_03029",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "3M_2018_10K",
+          "page_num": 60
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 0.3333,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "3M_2018_10K",
+          "page_num": 46,
+          "score": 0.897756
+        },
+        {
+          "rank": 2,
+          "doc_name": "3M_2018_10K",
+          "page_num": 3,
+          "score": 0.874469
+        },
+        {
+          "rank": 3,
+          "doc_name": "3M_2018_10K",
+          "page_num": 60,
+          "score": 0.874137
+        },
+        {
+          "rank": 4,
+          "doc_name": "3M_2018_10K",
+          "page_num": 81,
+          "score": 0.8631
+        },
+        {
+          "rank": 5,
+          "doc_name": "3M_2018_10K",
+          "page_num": 83,
+          "score": 0.857008
+        },
+        {
+          "rank": 6,
+          "doc_name": "3M_2018_10K",
+          "page_num": 39,
+          "score": 0.851262
+        },
+        {
+          "rank": 7,
+          "doc_name": "3M_2018_10K",
+          "page_num": 47,
+          "score": 0.832823
+        },
+        {
+          "rank": 8,
+          "doc_name": "3M_2018_10K",
+          "page_num": 58,
+          "score": 0.829628
+        },
+        {
+          "rank": 9,
+          "doc_name": "3M_2018_10K",
+          "page_num": 49,
+          "score": 0.827477
+        },
+        {
+          "rank": 10,
+          "doc_name": "3M_2018_10K",
+          "page_num": 44,
+          "score": 0.817217
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_03031",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "LOCKHEEDMARTIN_2021_10K",
+          "page_num": 68
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "LOCKHEEDMARTIN_2021_10K",
+          "page_num": 68,
+          "score": 0.890751
+        },
+        {
+          "rank": 2,
+          "doc_name": "LOCKHEEDMARTIN_2021_10K",
+          "page_num": 69,
+          "score": 0.872193
+        },
+        {
+          "rank": 3,
+          "doc_name": "LOCKHEEDMARTIN_2021_10K",
+          "page_num": 77,
+          "score": 0.853628
+        },
+        {
+          "rank": 4,
+          "doc_name": "LOCKHEEDMARTIN_2021_10K",
+          "page_num": 67,
+          "score": 0.83348
+        },
+        {
+          "rank": 5,
+          "doc_name": "LOCKHEEDMARTIN_2021_10K",
+          "page_num": 66,
+          "score": 0.829069
+        },
+        {
+          "rank": 6,
+          "doc_name": "LOCKHEEDMARTIN_2021_10K",
+          "page_num": 63,
+          "score": 0.810292
+        },
+        {
+          "rank": 7,
+          "doc_name": "LOCKHEEDMARTIN_2021_10K",
+          "page_num": 97,
+          "score": 0.808882
+        },
+        {
+          "rank": 8,
+          "doc_name": "LOCKHEEDMARTIN_2021_10K",
+          "page_num": 30,
+          "score": 0.805253
+        },
+        {
+          "rank": 9,
+          "doc_name": "LOCKHEEDMARTIN_2021_10K",
+          "page_num": 105,
+          "score": 0.803009
+        },
+        {
+          "rank": 10,
+          "doc_name": "LOCKHEEDMARTIN_2021_10K",
+          "page_num": 55,
+          "score": 0.802561
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_03282",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "NETFLIX_2017_10K",
+          "page_num": 45
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "NETFLIX_2017_10K",
+          "page_num": 45,
+          "score": 0.907967
+        },
+        {
+          "rank": 2,
+          "doc_name": "NETFLIX_2017_10K",
+          "page_num": 44,
+          "score": 0.876431
+        },
+        {
+          "rank": 3,
+          "doc_name": "NETFLIX_2017_10K",
+          "page_num": 54,
+          "score": 0.871291
+        },
+        {
+          "rank": 4,
+          "doc_name": "NETFLIX_2017_10K",
+          "page_num": 41,
+          "score": 0.865244
+        },
+        {
+          "rank": 5,
+          "doc_name": "NETFLIX_2017_10K",
+          "page_num": 42,
+          "score": 0.858056
+        },
+        {
+          "rank": 6,
+          "doc_name": "NETFLIX_2017_10K",
+          "page_num": 52,
+          "score": 0.842993
+        },
+        {
+          "rank": 7,
+          "doc_name": "NETFLIX_2017_10K",
+          "page_num": 51,
+          "score": 0.826021
+        },
+        {
+          "rank": 8,
+          "doc_name": "NETFLIX_2017_10K",
+          "page_num": 19,
+          "score": 0.820004
+        },
+        {
+          "rank": 9,
+          "doc_name": "NETFLIX_2017_10K",
+          "page_num": 59,
+          "score": 0.80512
+        },
+        {
+          "rank": 10,
+          "doc_name": "NETFLIX_2017_10K",
+          "page_num": 47,
+          "score": 0.803693
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_03471",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "GENERALMILLS_2020_10K",
+          "page_num": 50
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "GENERALMILLS_2020_10K",
+          "page_num": 50,
+          "score": 0.894777
+        },
+        {
+          "rank": 2,
+          "doc_name": "GENERALMILLS_2020_10K",
+          "page_num": 52,
+          "score": 0.853496
+        },
+        {
+          "rank": 3,
+          "doc_name": "GENERALMILLS_2020_10K",
+          "page_num": 69,
+          "score": 0.832122
+        },
+        {
+          "rank": 4,
+          "doc_name": "GENERALMILLS_2020_10K",
+          "page_num": 46,
+          "score": 0.823581
+        },
+        {
+          "rank": 5,
+          "doc_name": "GENERALMILLS_2020_10K",
+          "page_num": 27,
+          "score": 0.808877
+        },
+        {
+          "rank": 6,
+          "doc_name": "GENERALMILLS_2020_10K",
+          "page_num": 93,
+          "score": 0.807509
+        },
+        {
+          "rank": 7,
+          "doc_name": "GENERALMILLS_2020_10K",
+          "page_num": 48,
+          "score": 0.804386
+        },
+        {
+          "rank": 8,
+          "doc_name": "GENERALMILLS_2020_10K",
+          "page_num": 53,
+          "score": 0.800838
+        },
+        {
+          "rank": 9,
+          "doc_name": "GENERALMILLS_2020_10K",
+          "page_num": 66,
+          "score": 0.788521
+        },
+        {
+          "rank": 10,
+          "doc_name": "GENERALMILLS_2020_10K",
+          "page_num": 51,
+          "score": 0.781124
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_03473",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "COCACOLA_2017_10K",
+          "page_num": 76
+        },
+        {
+          "doc_name": "COCACOLA_2017_10K",
+          "page_num": 74
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 0.5,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "COCACOLA_2017_10K",
+          "page_num": 49,
+          "score": 0.866056
+        },
+        {
+          "rank": 2,
+          "doc_name": "COCACOLA_2017_10K",
+          "page_num": 74,
+          "score": 0.863869
+        },
+        {
+          "rank": 3,
+          "doc_name": "COCACOLA_2017_10K",
+          "page_num": 76,
+          "score": 0.861713
+        },
+        {
+          "rank": 4,
+          "doc_name": "COCACOLA_2017_10K",
+          "page_num": 77,
+          "score": 0.847575
+        },
+        {
+          "rank": 5,
+          "doc_name": "COCACOLA_2017_10K",
+          "page_num": 75,
+          "score": 0.839913
+        },
+        {
+          "rank": 6,
+          "doc_name": "COCACOLA_2017_10K",
+          "page_num": 82,
+          "score": 0.825444
+        },
+        {
+          "rank": 7,
+          "doc_name": "COCACOLA_2017_10K",
+          "page_num": 70,
+          "score": 0.817525
+        },
+        {
+          "rank": 8,
+          "doc_name": "COCACOLA_2017_10K",
+          "page_num": 127,
+          "score": 0.815091
+        },
+        {
+          "rank": 9,
+          "doc_name": "COCACOLA_2017_10K",
+          "page_num": 151,
+          "score": 0.806205
+        },
+        {
+          "rank": 10,
+          "doc_name": "COCACOLA_2017_10K",
+          "page_num": 105,
+          "score": 0.785036
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_03620",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 62
+        },
+        {
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 64
+        }
+      ],
+      "recall_at_5": 0.5,
+      "mrr_at_10": 0.5,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 55,
+          "score": 0.809129
+        },
+        {
+          "rank": 2,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 64,
+          "score": 0.80202
+        },
+        {
+          "rank": 3,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 65,
+          "score": 0.798645
+        },
+        {
+          "rank": 4,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 54,
+          "score": 0.782289
+        },
+        {
+          "rank": 5,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 102,
+          "score": 0.770329
+        },
+        {
+          "rank": 6,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 73,
+          "score": 0.757468
+        },
+        {
+          "rank": 7,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 86,
+          "score": 0.754742
+        },
+        {
+          "rank": 8,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 46,
+          "score": 0.753159
+        },
+        {
+          "rank": 9,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 105,
+          "score": 0.75273
+        },
+        {
+          "rank": 10,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 53,
+          "score": 0.746731
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_03718",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "LOCKHEEDMARTIN_2022_10K",
+          "page_num": 63
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "LOCKHEEDMARTIN_2022_10K",
+          "page_num": 63,
+          "score": 0.898805
+        },
+        {
+          "rank": 2,
+          "doc_name": "LOCKHEEDMARTIN_2020_10K",
+          "page_num": 67,
+          "score": 0.894449
+        },
+        {
+          "rank": 3,
+          "doc_name": "LOCKHEEDMARTIN_2020_10K",
+          "page_num": 70,
+          "score": 0.875258
+        },
+        {
+          "rank": 4,
+          "doc_name": "LOCKHEEDMARTIN_2022_10K",
+          "page_num": 65,
+          "score": 0.865867
+        },
+        {
+          "rank": 5,
+          "doc_name": "LOCKHEEDMARTIN_2022_10K",
+          "page_num": 66,
+          "score": 0.862933
+        },
+        {
+          "rank": 6,
+          "doc_name": "LOCKHEEDMARTIN_2022_10K",
+          "page_num": 64,
+          "score": 0.862099
+        },
+        {
+          "rank": 7,
+          "doc_name": "LOCKHEEDMARTIN_2020_10K",
+          "page_num": 68,
+          "score": 0.855215
+        },
+        {
+          "rank": 8,
+          "doc_name": "LOCKHEEDMARTIN_2022_10K",
+          "page_num": 60,
+          "score": 0.848674
+        },
+        {
+          "rank": 9,
+          "doc_name": "LOCKHEEDMARTIN_2020_10K",
+          "page_num": 69,
+          "score": 0.84788
+        },
+        {
+          "rank": 10,
+          "doc_name": "LOCKHEEDMARTIN_2020_10K",
+          "page_num": 64,
+          "score": 0.843627
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_03856",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "ADOBE_2017_10K",
+          "page_num": 61
+        },
+        {
+          "doc_name": "ADOBE_2017_10K",
+          "page_num": 57
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "ADOBE_2017_10K",
+          "page_num": 61,
+          "score": 0.889606
+        },
+        {
+          "rank": 2,
+          "doc_name": "ADOBE_2017_10K",
+          "page_num": 57,
+          "score": 0.858574
+        },
+        {
+          "rank": 3,
+          "doc_name": "ADOBE_2017_10K",
+          "page_num": 77,
+          "score": 0.837265
+        },
+        {
+          "rank": 4,
+          "doc_name": "ADOBE_2017_10K",
+          "page_num": 73,
+          "score": 0.827128
+        },
+        {
+          "rank": 5,
+          "doc_name": "ADOBE_2017_10K",
+          "page_num": 88,
+          "score": 0.817678
+        },
+        {
+          "rank": 6,
+          "doc_name": "ADOBE_2017_10K",
+          "page_num": 97,
+          "score": 0.809075
+        },
+        {
+          "rank": 7,
+          "doc_name": "ADOBE_2017_10K",
+          "page_num": 58,
+          "score": 0.802103
+        },
+        {
+          "rank": 8,
+          "doc_name": "ADOBE_2017_10K",
+          "page_num": 34,
+          "score": 0.788348
+        },
+        {
+          "rank": 9,
+          "doc_name": "ADOBE_2017_10K",
+          "page_num": 74,
+          "score": 0.779424
+        },
+        {
+          "rank": 10,
+          "doc_name": "ADOBE_2017_10K",
+          "page_num": 71,
+          "score": 0.77328
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_04103",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "GENERALMILLS_2019_10K",
+          "page_num": 53
+        },
+        {
+          "doc_name": "GENERALMILLS_2019_10K",
+          "page_num": 55
+        }
+      ],
+      "recall_at_5": 0.5,
+      "mrr_at_10": 0.5,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "GENERALMILLS_2019_10K",
+          "page_num": 57,
+          "score": 0.833275
+        },
+        {
+          "rank": 2,
+          "doc_name": "GENERALMILLS_2019_10K",
+          "page_num": 55,
+          "score": 0.81529
+        },
+        {
+          "rank": 3,
+          "doc_name": "GENERALMILLS_2019_10K",
+          "page_num": 86,
+          "score": 0.809224
+        },
+        {
+          "rank": 4,
+          "doc_name": "GENERALMILLS_2019_10K",
+          "page_num": 109,
+          "score": 0.789635
+        },
+        {
+          "rank": 5,
+          "doc_name": "GENERALMILLS_2019_10K",
+          "page_num": 58,
+          "score": 0.783929
+        },
+        {
+          "rank": 6,
+          "doc_name": "GENERALMILLS_2019_10K",
+          "page_num": 108,
+          "score": 0.752459
+        },
+        {
+          "rank": 7,
+          "doc_name": "GENERALMILLS_2019_10K",
+          "page_num": 103,
+          "score": 0.748653
+        },
+        {
+          "rank": 8,
+          "doc_name": "GENERALMILLS_2019_10K",
+          "page_num": 107,
+          "score": 0.747911
+        },
+        {
+          "rank": 9,
+          "doc_name": "GENERALMILLS_2019_10K",
+          "page_num": 62,
+          "score": 0.746481
+        },
+        {
+          "rank": 10,
+          "doc_name": "GENERALMILLS_2019_10K",
+          "page_num": 41,
+          "score": 0.745361
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_04209",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "COSTCO_2021_10K",
+          "page_num": 38
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "COSTCO_2021_10K",
+          "page_num": 38,
+          "score": 0.90967
+        },
+        {
+          "rank": 2,
+          "doc_name": "COSTCO_2021_10K",
+          "page_num": 40,
+          "score": 0.865655
+        },
+        {
+          "rank": 3,
+          "doc_name": "COSTCO_2021_10K",
+          "page_num": 51,
+          "score": 0.857947
+        },
+        {
+          "rank": 4,
+          "doc_name": "COSTCO_2021_10K",
+          "page_num": 53,
+          "score": 0.850007
+        },
+        {
+          "rank": 5,
+          "doc_name": "COSTCO_2021_10K",
+          "page_num": 36,
+          "score": 0.835903
+        },
+        {
+          "rank": 6,
+          "doc_name": "COSTCO_2021_10K",
+          "page_num": 33,
+          "score": 0.822359
+        },
+        {
+          "rank": 7,
+          "doc_name": "COSTCO_2021_10K",
+          "page_num": 37,
+          "score": 0.81009
+        },
+        {
+          "rank": 8,
+          "doc_name": "COSTCO_2021_10K",
+          "page_num": 47,
+          "score": 0.802076
+        },
+        {
+          "rank": 9,
+          "doc_name": "COSTCO_2021_10K",
+          "page_num": 29,
+          "score": 0.796334
+        },
+        {
+          "rank": 10,
+          "doc_name": "COSTCO_2021_10K",
+          "page_num": 39,
+          "score": 0.792256
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_04254",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "AMERICANWATERWORKS_2021_10K",
+          "page_num": 86
+        },
+        {
+          "doc_name": "AMERICANWATERWORKS_2021_10K",
+          "page_num": 88
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "AMERICANWATERWORKS_2021_10K",
+          "page_num": 88,
+          "score": 0.921153
+        },
+        {
+          "rank": 2,
+          "doc_name": "AMERICANWATERWORKS_2021_10K",
+          "page_num": 86,
+          "score": 0.900421
+        },
+        {
+          "rank": 3,
+          "doc_name": "AMERICANWATERWORKS_2021_10K",
+          "page_num": 87,
+          "score": 0.876079
+        },
+        {
+          "rank": 4,
+          "doc_name": "AMERICANWATERWORKS_2021_10K",
+          "page_num": 85,
+          "score": 0.871544
+        },
+        {
+          "rank": 5,
+          "doc_name": "AMERICANWATERWORKS_2021_10K",
+          "page_num": 84,
+          "score": 0.869907
+        },
+        {
+          "rank": 6,
+          "doc_name": "AMERICANWATERWORKS_2021_10K",
+          "page_num": 82,
+          "score": 0.835966
+        },
+        {
+          "rank": 7,
+          "doc_name": "AMERICANWATERWORKS_2021_10K",
+          "page_num": 89,
+          "score": 0.796976
+        },
+        {
+          "rank": 8,
+          "doc_name": "AMERICANWATERWORKS_2021_10K",
+          "page_num": 63,
+          "score": 0.789985
+        },
+        {
+          "rank": 9,
+          "doc_name": "AMERICANWATERWORKS_2021_10K",
+          "page_num": 136,
+          "score": 0.783423
+        },
+        {
+          "rank": 10,
+          "doc_name": "AMERICANWATERWORKS_2021_10K",
+          "page_num": 69,
+          "score": 0.781701
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_04412",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "LOCKHEEDMARTIN_2020_10K",
+          "page_num": 67
+        },
+        {
+          "doc_name": "LOCKHEEDMARTIN_2020_10K",
+          "page_num": 69
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "LOCKHEEDMARTIN_2020_10K",
+          "page_num": 69,
+          "score": 0.890414
+        },
+        {
+          "rank": 2,
+          "doc_name": "LOCKHEEDMARTIN_2020_10K",
+          "page_num": 67,
+          "score": 0.86406
+        },
+        {
+          "rank": 3,
+          "doc_name": "LOCKHEEDMARTIN_2020_10K",
+          "page_num": 70,
+          "score": 0.860386
+        },
+        {
+          "rank": 4,
+          "doc_name": "LOCKHEEDMARTIN_2020_10K",
+          "page_num": 64,
+          "score": 0.837961
+        },
+        {
+          "rank": 5,
+          "doc_name": "LOCKHEEDMARTIN_2020_10K",
+          "page_num": 68,
+          "score": 0.828292
+        },
+        {
+          "rank": 6,
+          "doc_name": "LOCKHEEDMARTIN_2020_10K",
+          "page_num": 106,
+          "score": 0.80016
+        },
+        {
+          "rank": 7,
+          "doc_name": "LOCKHEEDMARTIN_2020_10K",
+          "page_num": 57,
+          "score": 0.793748
+        },
+        {
+          "rank": 8,
+          "doc_name": "LOCKHEEDMARTIN_2020_10K",
+          "page_num": 78,
+          "score": 0.790412
+        },
+        {
+          "rank": 9,
+          "doc_name": "LOCKHEEDMARTIN_2020_10K",
+          "page_num": 111,
+          "score": 0.789125
+        },
+        {
+          "rank": 10,
+          "doc_name": "LOCKHEEDMARTIN_2020_10K",
+          "page_num": 72,
+          "score": 0.78375
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_04417",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "BESTBUY_2019_10K",
+          "page_num": 52
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "BESTBUY_2019_10K",
+          "page_num": 52,
+          "score": 0.920507
+        },
+        {
+          "rank": 2,
+          "doc_name": "BESTBUY_2019_10K",
+          "page_num": 53,
+          "score": 0.842487
+        },
+        {
+          "rank": 3,
+          "doc_name": "BESTBUY_2019_10K",
+          "page_num": 26,
+          "score": 0.83626
+        },
+        {
+          "rank": 4,
+          "doc_name": "BESTBUY_2019_10K",
+          "page_num": 50,
+          "score": 0.821738
+        },
+        {
+          "rank": 5,
+          "doc_name": "BESTBUY_2019_10K",
+          "page_num": 86,
+          "score": 0.821125
+        },
+        {
+          "rank": 6,
+          "doc_name": "BESTBUY_2019_10K",
+          "page_num": 55,
+          "score": 0.814711
+        },
+        {
+          "rank": 7,
+          "doc_name": "BESTBUY_2019_10K",
+          "page_num": 62,
+          "score": 0.8049
+        },
+        {
+          "rank": 8,
+          "doc_name": "BESTBUY_2019_10K",
+          "page_num": 82,
+          "score": 0.792053
+        },
+        {
+          "rank": 9,
+          "doc_name": "BESTBUY_2019_10K",
+          "page_num": 60,
+          "score": 0.791756
+        },
+        {
+          "rank": 10,
+          "doc_name": "BESTBUY_2019_10K",
+          "page_num": 24,
+          "score": 0.786113
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_04458",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "NETFLIX_2015_10K",
+          "page_num": 40
+        },
+        {
+          "doc_name": "NETFLIX_2015_10K",
+          "page_num": 42
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "NETFLIX_2015_10K",
+          "page_num": 42,
+          "score": 0.81888
+        },
+        {
+          "rank": 2,
+          "doc_name": "NETFLIX_2015_10K",
+          "page_num": 17,
+          "score": 0.815962
+        },
+        {
+          "rank": 3,
+          "doc_name": "NETFLIX_2015_10K",
+          "page_num": 40,
+          "score": 0.797755
+        },
+        {
+          "rank": 4,
+          "doc_name": "NETFLIX_2015_10K",
+          "page_num": 59,
+          "score": 0.797161
+        },
+        {
+          "rank": 5,
+          "doc_name": "NETFLIX_2015_10K",
+          "page_num": 46,
+          "score": 0.795737
+        },
+        {
+          "rank": 6,
+          "doc_name": "NETFLIX_2015_10K",
+          "page_num": 39,
+          "score": 0.793177
+        },
+        {
+          "rank": 7,
+          "doc_name": "NETFLIX_2015_10K",
+          "page_num": 29,
+          "score": 0.790031
+        },
+        {
+          "rank": 8,
+          "doc_name": "NETFLIX_2015_10K",
+          "page_num": 43,
+          "score": 0.780832
+        },
+        {
+          "rank": 9,
+          "doc_name": "NETFLIX_2015_10K",
+          "page_num": 48,
+          "score": 0.763851
+        },
+        {
+          "rank": 10,
+          "doc_name": "NETFLIX_2015_10K",
+          "page_num": 27,
+          "score": 0.761023
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_04481",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 62
+        },
+        {
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 64
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 64,
+          "score": 0.795445
+        },
+        {
+          "rank": 2,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 62,
+          "score": 0.792068
+        },
+        {
+          "rank": 3,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 65,
+          "score": 0.790545
+        },
+        {
+          "rank": 4,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 63,
+          "score": 0.78699
+        },
+        {
+          "rank": 5,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 66,
+          "score": 0.785968
+        },
+        {
+          "rank": 6,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 54,
+          "score": 0.760644
+        },
+        {
+          "rank": 7,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 46,
+          "score": 0.755185
+        },
+        {
+          "rank": 8,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 114,
+          "score": 0.744954
+        },
+        {
+          "rank": 9,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 49,
+          "score": 0.742144
+        },
+        {
+          "rank": 10,
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 68,
+          "score": 0.740341
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_04672",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "3M_2018_10K",
+          "page_num": 58
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 0.25,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "3M_2018_10K",
+          "page_num": 81,
+          "score": 0.87581
+        },
+        {
+          "rank": 2,
+          "doc_name": "3M_2018_10K",
+          "page_num": 106,
+          "score": 0.847895
+        },
+        {
+          "rank": 3,
+          "doc_name": "3M_2018_10K",
+          "page_num": 46,
+          "score": 0.84417
+        },
+        {
+          "rank": 4,
+          "doc_name": "3M_2018_10K",
+          "page_num": 58,
+          "score": 0.824315
+        },
+        {
+          "rank": 5,
+          "doc_name": "3M_2018_10K",
+          "page_num": 39,
+          "score": 0.823975
+        },
+        {
+          "rank": 6,
+          "doc_name": "3M_2018_10K",
+          "page_num": 83,
+          "score": 0.822052
+        },
+        {
+          "rank": 7,
+          "doc_name": "3M_2018_10K",
+          "page_num": 14,
+          "score": 0.817043
+        },
+        {
+          "rank": 8,
+          "doc_name": "3M_2018_10K",
+          "page_num": 60,
+          "score": 0.809373
+        },
+        {
+          "rank": 9,
+          "doc_name": "3M_2018_10K",
+          "page_num": 41,
+          "score": 0.809256
+        },
+        {
+          "rank": 10,
+          "doc_name": "3M_2018_10K",
+          "page_num": 47,
+          "score": 0.808652
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_04700",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "MICROSOFT_2016_10K",
+          "page_num": 52
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "MICROSOFT_2016_10K",
+          "page_num": 52,
+          "score": 0.846189
+        },
+        {
+          "rank": 2,
+          "doc_name": "MICROSOFT_2016_10K",
+          "page_num": 29,
+          "score": 0.806431
+        },
+        {
+          "rank": 3,
+          "doc_name": "MICROSOFT_2016_10K",
+          "page_num": 94,
+          "score": 0.796605
+        },
+        {
+          "rank": 4,
+          "doc_name": "MICROSOFT_2016_10K",
+          "page_num": 76,
+          "score": 0.791395
+        },
+        {
+          "rank": 5,
+          "doc_name": "MICROSOFT_2016_10K",
+          "page_num": 95,
+          "score": 0.786933
+        },
+        {
+          "rank": 6,
+          "doc_name": "MICROSOFT_2016_10K",
+          "page_num": 55,
+          "score": 0.784802
+        },
+        {
+          "rank": 7,
+          "doc_name": "MICROSOFT_2016_10K",
+          "page_num": 36,
+          "score": 0.781374
+        },
+        {
+          "rank": 8,
+          "doc_name": "MICROSOFT_2016_10K",
+          "page_num": 31,
+          "score": 0.77434
+        },
+        {
+          "rank": 9,
+          "doc_name": "MICROSOFT_2016_10K",
+          "page_num": 85,
+          "score": 0.772043
+        },
+        {
+          "rank": 10,
+          "doc_name": "MICROSOFT_2016_10K",
+          "page_num": 96,
+          "score": 0.77203
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_04735",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "ADOBE_2015_10K",
+          "page_num": 59
+        },
+        {
+          "doc_name": "ADOBE_2015_10K",
+          "page_num": 63
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "ADOBE_2015_10K",
+          "page_num": 63,
+          "score": 0.865126
+        },
+        {
+          "rank": 2,
+          "doc_name": "ADOBE_2015_10K",
+          "page_num": 78,
+          "score": 0.846154
+        },
+        {
+          "rank": 3,
+          "doc_name": "ADOBE_2015_10K",
+          "page_num": 51,
+          "score": 0.842633
+        },
+        {
+          "rank": 4,
+          "doc_name": "ADOBE_2015_10K",
+          "page_num": 79,
+          "score": 0.831502
+        },
+        {
+          "rank": 5,
+          "doc_name": "ADOBE_2015_10K",
+          "page_num": 59,
+          "score": 0.829673
+        },
+        {
+          "rank": 6,
+          "doc_name": "ADOBE_2015_10K",
+          "page_num": 104,
+          "score": 0.803792
+        },
+        {
+          "rank": 7,
+          "doc_name": "ADOBE_2015_10K",
+          "page_num": 52,
+          "score": 0.791159
+        },
+        {
+          "rank": 8,
+          "doc_name": "ADOBE_2015_10K",
+          "page_num": 68,
+          "score": 0.784494
+        },
+        {
+          "rank": 9,
+          "doc_name": "ADOBE_2015_10K",
+          "page_num": 76,
+          "score": 0.784043
+        },
+        {
+          "rank": 10,
+          "doc_name": "ADOBE_2015_10K",
+          "page_num": 72,
+          "score": 0.780714
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_04784",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "WALMART_2019_10K",
+          "page_num": 48
+        }
+      ],
+      "recall_at_5": 0.0,
+      "mrr_at_10": 0.1429,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": false,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "WALMART_2018_10K",
+          "page_num": 36,
+          "score": 0.84217
+        },
+        {
+          "rank": 2,
+          "doc_name": "WALMART_2019_10K",
+          "page_num": 52,
+          "score": 0.837825
+        },
+        {
+          "rank": 3,
+          "doc_name": "WALMART_2018_10K",
+          "page_num": 62,
+          "score": 0.827355
+        },
+        {
+          "rank": 4,
+          "doc_name": "WALMART_2019_10K",
+          "page_num": 30,
+          "score": 0.821298
+        },
+        {
+          "rank": 5,
+          "doc_name": "WALMART_2019_10K",
+          "page_num": 49,
+          "score": 0.817276
+        },
+        {
+          "rank": 6,
+          "doc_name": "WALMART_2018_10K",
+          "page_num": 80,
+          "score": 0.815425
+        },
+        {
+          "rank": 7,
+          "doc_name": "WALMART_2019_10K",
+          "page_num": 48,
+          "score": 0.815167
+        },
+        {
+          "rank": 8,
+          "doc_name": "WALMART_2018_10K",
+          "page_num": 35,
+          "score": 0.7994
+        },
+        {
+          "rank": 9,
+          "doc_name": "WALMART_2019_10K",
+          "page_num": 34,
+          "score": 0.794208
+        },
+        {
+          "rank": 10,
+          "doc_name": "WALMART_2018_10K",
+          "page_num": 53,
+          "score": 0.787584
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_04854",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "GENERALMILLS_2020_10K",
+          "page_num": 52
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "GENERALMILLS_2020_10K",
+          "page_num": 52,
+          "score": 0.916489
+        },
+        {
+          "rank": 2,
+          "doc_name": "GENERALMILLS_2020_10K",
+          "page_num": 50,
+          "score": 0.850186
+        },
+        {
+          "rank": 3,
+          "doc_name": "GENERALMILLS_2020_10K",
+          "page_num": 93,
+          "score": 0.829394
+        },
+        {
+          "rank": 4,
+          "doc_name": "GENERALMILLS_2020_10K",
+          "page_num": 37,
+          "score": 0.82729
+        },
+        {
+          "rank": 5,
+          "doc_name": "GENERALMILLS_2020_10K",
+          "page_num": 69,
+          "score": 0.809348
+        },
+        {
+          "rank": 6,
+          "doc_name": "GENERALMILLS_2020_10K",
+          "page_num": 91,
+          "score": 0.808819
+        },
+        {
+          "rank": 7,
+          "doc_name": "GENERALMILLS_2020_10K",
+          "page_num": 46,
+          "score": 0.803353
+        },
+        {
+          "rank": 8,
+          "doc_name": "GENERALMILLS_2020_10K",
+          "page_num": 48,
+          "score": 0.799359
+        },
+        {
+          "rank": 9,
+          "doc_name": "GENERALMILLS_2020_10K",
+          "page_num": 53,
+          "score": 0.797355
+        },
+        {
+          "rank": 10,
+          "doc_name": "GENERALMILLS_2020_10K",
+          "page_num": 28,
+          "score": 0.785964
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_04980",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "PEPSICO_2021_10K",
+          "page_num": 63
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 0.25,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "PEPSICO_2021_10K",
+          "page_num": 52,
+          "score": 0.912764
+        },
+        {
+          "rank": 2,
+          "doc_name": "PEPSICO_2021_10K",
+          "page_num": 54,
+          "score": 0.891277
+        },
+        {
+          "rank": 3,
+          "doc_name": "PEPSICO_2021_10K",
+          "page_num": 64,
+          "score": 0.879985
+        },
+        {
+          "rank": 4,
+          "doc_name": "PEPSICO_2021_10K",
+          "page_num": 63,
+          "score": 0.874678
+        },
+        {
+          "rank": 5,
+          "doc_name": "PEPSICO_2021_10K",
+          "page_num": 65,
+          "score": 0.858218
+        },
+        {
+          "rank": 6,
+          "doc_name": "PEPSICO_2021_10K",
+          "page_num": 61,
+          "score": 0.827041
+        },
+        {
+          "rank": 7,
+          "doc_name": "PEPSICO_2021_10K",
+          "page_num": 119,
+          "score": 0.826635
+        },
+        {
+          "rank": 8,
+          "doc_name": "PEPSICO_2021_10K",
+          "page_num": 31,
+          "score": 0.819389
+        },
+        {
+          "rank": 9,
+          "doc_name": "PEPSICO_2021_10K",
+          "page_num": 62,
+          "score": 0.811973
+        },
+        {
+          "rank": 10,
+          "doc_name": "PEPSICO_2021_10K",
+          "page_num": 53,
+          "score": 0.807812
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_05718",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "AMERICANWATERWORKS_2020_10K",
+          "page_num": 86
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "AMERICANWATERWORKS_2020_10K",
+          "page_num": 86,
+          "score": 0.93515
+        },
+        {
+          "rank": 2,
+          "doc_name": "AMERICANWATERWORKS_2020_10K",
+          "page_num": 83,
+          "score": 0.888011
+        },
+        {
+          "rank": 3,
+          "doc_name": "AMERICANWATERWORKS_2020_10K",
+          "page_num": 84,
+          "score": 0.886148
+        },
+        {
+          "rank": 4,
+          "doc_name": "AMERICANWATERWORKS_2020_10K",
+          "page_num": 82,
+          "score": 0.876201
+        },
+        {
+          "rank": 5,
+          "doc_name": "AMERICANWATERWORKS_2020_10K",
+          "page_num": 85,
+          "score": 0.874232
+        },
+        {
+          "rank": 6,
+          "doc_name": "AMERICANWATERWORKS_2020_10K",
+          "page_num": 80,
+          "score": 0.832945
+        },
+        {
+          "rank": 7,
+          "doc_name": "AMERICANWATERWORKS_2020_10K",
+          "page_num": 106,
+          "score": 0.828751
+        },
+        {
+          "rank": 8,
+          "doc_name": "AMERICANWATERWORKS_2020_10K",
+          "page_num": 67,
+          "score": 0.827615
+        },
+        {
+          "rank": 9,
+          "doc_name": "AMERICANWATERWORKS_2020_10K",
+          "page_num": 87,
+          "score": 0.816957
+        },
+        {
+          "rank": 10,
+          "doc_name": "AMERICANWATERWORKS_2020_10K",
+          "page_num": 68,
+          "score": 0.809574
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_06247",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "WALMART_2018_10K",
+          "page_num": 57
+        },
+        {
+          "doc_name": "WALMART_2018_10K",
+          "page_num": 59
+        }
+      ],
+      "recall_at_5": 0.5,
+      "mrr_at_10": 0.3333,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "WALMART_2018_10K",
+          "page_num": 62,
+          "score": 0.835259
+        },
+        {
+          "rank": 2,
+          "doc_name": "WALMART_2018_10K",
+          "page_num": 55,
+          "score": 0.827388
+        },
+        {
+          "rank": 3,
+          "doc_name": "WALMART_2018_10K",
+          "page_num": 59,
+          "score": 0.827308
+        },
+        {
+          "rank": 4,
+          "doc_name": "WALMART_2018_10K",
+          "page_num": 64,
+          "score": 0.824879
+        },
+        {
+          "rank": 5,
+          "doc_name": "WALMART_2018_10K",
+          "page_num": 36,
+          "score": 0.803057
+        },
+        {
+          "rank": 6,
+          "doc_name": "WALMART_2018_10K",
+          "page_num": 223,
+          "score": 0.790662
+        },
+        {
+          "rank": 7,
+          "doc_name": "WALMART_2018_10K",
+          "page_num": 53,
+          "score": 0.790428
+        },
+        {
+          "rank": 8,
+          "doc_name": "WALMART_2018_10K",
+          "page_num": 225,
+          "score": 0.784039
+        },
+        {
+          "rank": 9,
+          "doc_name": "WALMART_2018_10K",
+          "page_num": 67,
+          "score": 0.782939
+        },
+        {
+          "rank": 10,
+          "doc_name": "WALMART_2018_10K",
+          "page_num": 214,
+          "score": 0.782303
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_06272",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "COCACOLA_2022_10K",
+          "page_num": 63
+        },
+        {
+          "doc_name": "COCACOLA_2022_10K",
+          "page_num": 66
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "COCACOLA_2022_10K",
+          "page_num": 63,
+          "score": 0.894231
+        },
+        {
+          "rank": 2,
+          "doc_name": "COCACOLA_2022_10K",
+          "page_num": 64,
+          "score": 0.887796
+        },
+        {
+          "rank": 3,
+          "doc_name": "COCACOLA_2022_10K",
+          "page_num": 66,
+          "score": 0.885471
+        },
+        {
+          "rank": 4,
+          "doc_name": "COCACOLA_2022_10K",
+          "page_num": 65,
+          "score": 0.868287
+        },
+        {
+          "rank": 5,
+          "doc_name": "COCACOLA_2022_10K",
+          "page_num": 75,
+          "score": 0.857047
+        },
+        {
+          "rank": 6,
+          "doc_name": "COCACOLA_2022_10K",
+          "page_num": 128,
+          "score": 0.856221
+        },
+        {
+          "rank": 7,
+          "doc_name": "COCACOLA_2022_10K",
+          "page_num": 108,
+          "score": 0.848602
+        },
+        {
+          "rank": 8,
+          "doc_name": "COCACOLA_2022_10K",
+          "page_num": 67,
+          "score": 0.837141
+        },
+        {
+          "rank": 9,
+          "doc_name": "COCACOLA_2022_10K",
+          "page_num": 76,
+          "score": 0.821306
+        },
+        {
+          "rank": 10,
+          "doc_name": "COCACOLA_2022_10K",
+          "page_num": 130,
+          "score": 0.815104
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_06655",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "AMAZON_2017_10K",
+          "page_num": 38
+        },
+        {
+          "doc_name": "AMAZON_2017_10K",
+          "page_num": 40
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 0.5,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "AMAZON_2017_10K",
+          "page_num": 37,
+          "score": 0.805609
+        },
+        {
+          "rank": 2,
+          "doc_name": "AMAZON_2017_10K",
+          "page_num": 38,
+          "score": 0.804298
+        },
+        {
+          "rank": 3,
+          "doc_name": "AMAZON_2017_10K",
+          "page_num": 40,
+          "score": 0.799004
+        },
+        {
+          "rank": 4,
+          "doc_name": "AMAZON_2017_10K",
+          "page_num": 50,
+          "score": 0.786675
+        },
+        {
+          "rank": 5,
+          "doc_name": "AMAZON_2017_10K",
+          "page_num": 76,
+          "score": 0.78663
+        },
+        {
+          "rank": 6,
+          "doc_name": "AMAZON_2017_10K",
+          "page_num": 63,
+          "score": 0.784929
+        },
+        {
+          "rank": 7,
+          "doc_name": "AMAZON_2017_10K",
+          "page_num": 36,
+          "score": 0.782852
+        },
+        {
+          "rank": 8,
+          "doc_name": "AMAZON_2017_10K",
+          "page_num": 49,
+          "score": 0.780611
+        },
+        {
+          "rank": 9,
+          "doc_name": "AMAZON_2017_10K",
+          "page_num": 72,
+          "score": 0.757247
+        },
+        {
+          "rank": 10,
+          "doc_name": "AMAZON_2017_10K",
+          "page_num": 62,
+          "score": 0.756336
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_06741",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "WALMART_2020_10K",
+          "page_num": 56
+        },
+        {
+          "doc_name": "WALMART_2020_10K",
+          "page_num": 51
+        }
+      ],
+      "recall_at_5": 0.5,
+      "mrr_at_10": 0.5,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "WALMART_2018_10K",
+          "page_num": 80,
+          "score": 0.797341
+        },
+        {
+          "rank": 2,
+          "doc_name": "WALMART_2020_10K",
+          "page_num": 56,
+          "score": 0.791255
+        },
+        {
+          "rank": 3,
+          "doc_name": "WALMART_2020_10K",
+          "page_num": 55,
+          "score": 0.778089
+        },
+        {
+          "rank": 4,
+          "doc_name": "WALMART_2018_10K",
+          "page_num": 62,
+          "score": 0.777855
+        },
+        {
+          "rank": 5,
+          "doc_name": "WALMART_2018_10K",
+          "page_num": 61,
+          "score": 0.775583
+        },
+        {
+          "rank": 6,
+          "doc_name": "WALMART_2020_10K",
+          "page_num": 31,
+          "score": 0.743038
+        },
+        {
+          "rank": 7,
+          "doc_name": "WALMART_2020_10K",
+          "page_num": 35,
+          "score": 0.736547
+        },
+        {
+          "rank": 8,
+          "doc_name": "WALMART_2020_10K",
+          "page_num": 44,
+          "score": 0.736483
+        },
+        {
+          "rank": 9,
+          "doc_name": "WALMART_2018_10K",
+          "page_num": 69,
+          "score": 0.733973
+        },
+        {
+          "rank": 10,
+          "doc_name": "WALMART_2018_10K",
+          "page_num": 174,
+          "score": 0.732355
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_07507",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "ADOBE_2016_10K",
+          "page_num": 62
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "ADOBE_2016_10K",
+          "page_num": 62,
+          "score": 0.917599
+        },
+        {
+          "rank": 2,
+          "doc_name": "ADOBE_2016_10K",
+          "page_num": 92,
+          "score": 0.898052
+        },
+        {
+          "rank": 3,
+          "doc_name": "ADOBE_2016_10K",
+          "page_num": 63,
+          "score": 0.888793
+        },
+        {
+          "rank": 4,
+          "doc_name": "ADOBE_2016_10K",
+          "page_num": 65,
+          "score": 0.880534
+        },
+        {
+          "rank": 5,
+          "doc_name": "ADOBE_2015_10K",
+          "page_num": 60,
+          "score": 0.867137
+        },
+        {
+          "rank": 6,
+          "doc_name": "ADOBE_2015_10K",
+          "page_num": 63,
+          "score": 0.857977
+        },
+        {
+          "rank": 7,
+          "doc_name": "ADOBE_2016_10K",
+          "page_num": 53,
+          "score": 0.854261
+        },
+        {
+          "rank": 8,
+          "doc_name": "ADOBE_2015_10K",
+          "page_num": 61,
+          "score": 0.852745
+        },
+        {
+          "rank": 9,
+          "doc_name": "ADOBE_2016_10K",
+          "page_num": 101,
+          "score": 0.840061
+        },
+        {
+          "rank": 10,
+          "doc_name": "ADOBE_2016_10K",
+          "page_num": 82,
+          "score": 0.823018
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_07966",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "ACTIVISIONBLIZZARD_2019_10K",
+          "page_num": 73
+        },
+        {
+          "doc_name": "ACTIVISIONBLIZZARD_2019_10K",
+          "page_num": 70
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 0.5,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "ACTIVISIONBLIZZARD_2019_10K",
+          "page_num": 37,
+          "score": 0.892708
+        },
+        {
+          "rank": 2,
+          "doc_name": "ACTIVISIONBLIZZARD_2019_10K",
+          "page_num": 70,
+          "score": 0.883692
+        },
+        {
+          "rank": 3,
+          "doc_name": "ACTIVISIONBLIZZARD_2019_10K",
+          "page_num": 73,
+          "score": 0.879028
+        },
+        {
+          "rank": 4,
+          "doc_name": "ACTIVISIONBLIZZARD_2019_10K",
+          "page_num": 92,
+          "score": 0.857475
+        },
+        {
+          "rank": 5,
+          "doc_name": "ACTIVISIONBLIZZARD_2019_10K",
+          "page_num": 69,
+          "score": 0.849561
+        },
+        {
+          "rank": 6,
+          "doc_name": "ACTIVISIONBLIZZARD_2019_10K",
+          "page_num": 40,
+          "score": 0.822015
+        },
+        {
+          "rank": 7,
+          "doc_name": "ACTIVISIONBLIZZARD_2019_10K",
+          "page_num": 100,
+          "score": 0.818531
+        },
+        {
+          "rank": 8,
+          "doc_name": "ACTIVISIONBLIZZARD_2019_10K",
+          "page_num": 102,
+          "score": 0.813726
+        },
+        {
+          "rank": 9,
+          "doc_name": "ACTIVISIONBLIZZARD_2019_10K",
+          "page_num": 101,
+          "score": 0.80849
+        },
+        {
+          "rank": 10,
+          "doc_name": "ACTIVISIONBLIZZARD_2019_10K",
+          "page_num": 32,
+          "score": 0.805451
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_08135",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "AMAZON_2017_10K",
+          "page_num": 38
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "AMAZON_2017_10K",
+          "page_num": 38,
+          "score": 0.930469
+        },
+        {
+          "rank": 2,
+          "doc_name": "AMAZON_2017_10K",
+          "page_num": 37,
+          "score": 0.896672
+        },
+        {
+          "rank": 3,
+          "doc_name": "AMAZON_2017_10K",
+          "page_num": 40,
+          "score": 0.868285
+        },
+        {
+          "rank": 4,
+          "doc_name": "AMAZON_2017_10K",
+          "page_num": 76,
+          "score": 0.827787
+        },
+        {
+          "rank": 5,
+          "doc_name": "AMAZON_2017_10K",
+          "page_num": 36,
+          "score": 0.827172
+        },
+        {
+          "rank": 6,
+          "doc_name": "AMAZON_2017_10K",
+          "page_num": 26,
+          "score": 0.819174
+        },
+        {
+          "rank": 7,
+          "doc_name": "AMAZON_2017_10K",
+          "page_num": 69,
+          "score": 0.818565
+        },
+        {
+          "rank": 8,
+          "doc_name": "AMAZON_2017_10K",
+          "page_num": 25,
+          "score": 0.817208
+        },
+        {
+          "rank": 9,
+          "doc_name": "AMAZON_2017_10K",
+          "page_num": 3,
+          "score": 0.806925
+        },
+        {
+          "rank": 10,
+          "doc_name": "AMAZON_2017_10K",
+          "page_num": 19,
+          "score": 0.801665
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_08286",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "AMAZON_2019_10K",
+          "page_num": 38
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "AMAZON_2019_10K",
+          "page_num": 38,
+          "score": 0.951977
+        },
+        {
+          "rank": 2,
+          "doc_name": "AMAZON_2019_10K",
+          "page_num": 37,
+          "score": 0.925742
+        },
+        {
+          "rank": 3,
+          "doc_name": "AMAZON_2019_10K",
+          "page_num": 40,
+          "score": 0.90887
+        },
+        {
+          "rank": 4,
+          "doc_name": "AMAZON_2019_10K",
+          "page_num": 35,
+          "score": 0.885754
+        },
+        {
+          "rank": 5,
+          "doc_name": "AMAZON_2019_10K",
+          "page_num": 74,
+          "score": 0.875315
+        },
+        {
+          "rank": 6,
+          "doc_name": "AMAZON_2019_10K",
+          "page_num": 49,
+          "score": 0.822997
+        },
+        {
+          "rank": 7,
+          "doc_name": "AMAZON_2019_10K",
+          "page_num": 43,
+          "score": 0.82144
+        },
+        {
+          "rank": 8,
+          "doc_name": "AMAZON_2019_10K",
+          "page_num": 22,
+          "score": 0.818917
+        },
+        {
+          "rank": 9,
+          "doc_name": "AMAZON_2019_10K",
+          "page_num": 2,
+          "score": 0.812724
+        },
+        {
+          "rank": 10,
+          "doc_name": "AMAZON_2019_10K",
+          "page_num": 19,
+          "score": 0.809065
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_09724",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "COCACOLA_2021_10K",
+          "page_num": 62
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "COCACOLA_2021_10K",
+          "page_num": 62,
+          "score": 0.893786
+        },
+        {
+          "rank": 2,
+          "doc_name": "COCACOLA_2021_10K",
+          "page_num": 65,
+          "score": 0.864422
+        },
+        {
+          "rank": 3,
+          "doc_name": "COCACOLA_2021_10K",
+          "page_num": 63,
+          "score": 0.84472
+        },
+        {
+          "rank": 4,
+          "doc_name": "COCACOLA_2021_10K",
+          "page_num": 64,
+          "score": 0.840594
+        },
+        {
+          "rank": 5,
+          "doc_name": "COCACOLA_2021_10K",
+          "page_num": 76,
+          "score": 0.822902
+        },
+        {
+          "rank": 6,
+          "doc_name": "COCACOLA_2021_10K",
+          "page_num": 47,
+          "score": 0.821754
+        },
+        {
+          "rank": 7,
+          "doc_name": "COCACOLA_2021_10K",
+          "page_num": 68,
+          "score": 0.819327
+        },
+        {
+          "rank": 8,
+          "doc_name": "COCACOLA_2021_10K",
+          "page_num": 75,
+          "score": 0.812469
+        },
+        {
+          "rank": 9,
+          "doc_name": "COCACOLA_2021_10K",
+          "page_num": 114,
+          "score": 0.811704
+        },
+        {
+          "rank": 10,
+          "doc_name": "COCACOLA_2021_10K",
+          "page_num": 121,
+          "score": 0.811245
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_10130",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "CORNING_2020_10K",
+          "page_num": 72
+        },
+        {
+          "doc_name": "CORNING_2020_10K",
+          "page_num": 70
+        }
+      ],
+      "recall_at_5": 0.5,
+      "mrr_at_10": 0.5,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "CORNING_2020_10K",
+          "page_num": 73,
+          "score": 0.837264
+        },
+        {
+          "rank": 2,
+          "doc_name": "CORNING_2020_10K",
+          "page_num": 72,
+          "score": 0.830933
+        },
+        {
+          "rank": 3,
+          "doc_name": "CORNING_2020_10K",
+          "page_num": 66,
+          "score": 0.817998
+        },
+        {
+          "rank": 4,
+          "doc_name": "CORNING_2020_10K",
+          "page_num": 103,
+          "score": 0.814809
+        },
+        {
+          "rank": 5,
+          "doc_name": "CORNING_2020_10K",
+          "page_num": 43,
+          "score": 0.788237
+        },
+        {
+          "rank": 6,
+          "doc_name": "CORNING_2020_10K",
+          "page_num": 76,
+          "score": 0.781033
+        },
+        {
+          "rank": 7,
+          "doc_name": "CORNING_2020_10K",
+          "page_num": 121,
+          "score": 0.778278
+        },
+        {
+          "rank": 8,
+          "doc_name": "CORNING_2020_10K",
+          "page_num": 44,
+          "score": 0.778208
+        },
+        {
+          "rank": 9,
+          "doc_name": "CORNING_2020_10K",
+          "page_num": 91,
+          "score": 0.777902
+        },
+        {
+          "rank": 10,
+          "doc_name": "CORNING_2020_10K",
+          "page_num": 95,
+          "score": 0.776107
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_10136",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "GENERALMILLS_2022_10K",
+          "page_num": 49
+        },
+        {
+          "doc_name": "GENERALMILLS_2022_10K",
+          "page_num": 45
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 0.5,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "GENERALMILLS_2022_10K",
+          "page_num": 47,
+          "score": 0.892661
+        },
+        {
+          "rank": 2,
+          "doc_name": "GENERALMILLS_2022_10K",
+          "page_num": 49,
+          "score": 0.891241
+        },
+        {
+          "rank": 3,
+          "doc_name": "GENERALMILLS_2022_10K",
+          "page_num": 45,
+          "score": 0.865368
+        },
+        {
+          "rank": 4,
+          "doc_name": "GENERALMILLS_2022_10K",
+          "page_num": 88,
+          "score": 0.860401
+        },
+        {
+          "rank": 5,
+          "doc_name": "GENERALMILLS_2022_10K",
+          "page_num": 46,
+          "score": 0.854082
+        },
+        {
+          "rank": 6,
+          "doc_name": "GENERALMILLS_2022_10K",
+          "page_num": 43,
+          "score": 0.845816
+        },
+        {
+          "rank": 7,
+          "doc_name": "GENERALMILLS_2022_10K",
+          "page_num": 50,
+          "score": 0.823416
+        },
+        {
+          "rank": 8,
+          "doc_name": "GENERALMILLS_2022_10K",
+          "page_num": 48,
+          "score": 0.821774
+        },
+        {
+          "rank": 9,
+          "doc_name": "GENERALMILLS_2022_10K",
+          "page_num": 30,
+          "score": 0.812226
+        },
+        {
+          "rank": 10,
+          "doc_name": "GENERALMILLS_2022_10K",
+          "page_num": 73,
+          "score": 0.810475
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_10420",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "AES_2022_10K",
+          "page_num": 130
+        },
+        {
+          "doc_name": "AES_2022_10K",
+          "page_num": 132
+        }
+      ],
+      "recall_at_5": 0.5,
+      "mrr_at_10": 0.2,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "AES_2022_10K",
+          "page_num": 181,
+          "score": 0.865703
+        },
+        {
+          "rank": 2,
+          "doc_name": "AES_2022_10K",
+          "page_num": 111,
+          "score": 0.855721
+        },
+        {
+          "rank": 3,
+          "doc_name": "AES_2022_10K",
+          "page_num": 2,
+          "score": 0.854066
+        },
+        {
+          "rank": 4,
+          "doc_name": "AES_2022_10K",
+          "page_num": 202,
+          "score": 0.85203
+        },
+        {
+          "rank": 5,
+          "doc_name": "AES_2022_10K",
+          "page_num": 132,
+          "score": 0.84028
+        },
+        {
+          "rank": 6,
+          "doc_name": "AES_2022_10K",
+          "page_num": 130,
+          "score": 0.827582
+        },
+        {
+          "rank": 7,
+          "doc_name": "AES_2022_10K",
+          "page_num": 171,
+          "score": 0.827456
+        },
+        {
+          "rank": 8,
+          "doc_name": "AES_2022_10K",
+          "page_num": 84,
+          "score": 0.811374
+        },
+        {
+          "rank": 9,
+          "doc_name": "AES_2022_10K",
+          "page_num": 214,
+          "score": 0.807238
+        },
+        {
+          "rank": 10,
+          "doc_name": "AES_2022_10K",
+          "page_num": 199,
+          "score": 0.800819
+        }
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_10499",
+      "hyde_used": true,
+      "gold_pages": [
+        {
+          "doc_name": "KRAFTHEINZ_2019_10K",
+          "page_num": 50
+        },
+        {
+          "doc_name": "KRAFTHEINZ_2019_10K",
+          "page_num": 52
+        }
+      ],
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "doc_hit_at_5": true,
+      "page_hit_at_5": true,
+      "doc_hit_at_10": true,
+      "page_hit_at_10": true,
+      "top_10": [
+        {
+          "rank": 1,
+          "doc_name": "KRAFTHEINZ_2019_10K",
+          "page_num": 52,
+          "score": 0.853619
+        },
+        {
+          "rank": 2,
+          "doc_name": "KRAFTHEINZ_2019_10K",
+          "page_num": 47,
+          "score": 0.840834
+        },
+        {
+          "rank": 3,
+          "doc_name": "KRAFTHEINZ_2019_10K",
+          "page_num": 50,
+          "score": 0.840335
+        },
+        {
+          "rank": 4,
+          "doc_name": "KRAFTHEINZ_2019_10K",
+          "page_num": 54,
+          "score": 0.836899
+        },
+        {
+          "rank": 5,
+          "doc_name": "KRAFTHEINZ_2019_10K",
+          "page_num": 124,
+          "score": 0.836895
+        },
+        {
+          "rank": 6,
+          "doc_name": "KRAFTHEINZ_2019_10K",
+          "page_num": 67,
+          "score": 0.821331
+        },
+        {
+          "rank": 7,
+          "doc_name": "KRAFTHEINZ_2019_10K",
+          "page_num": 112,
+          "score": 0.784127
+        },
+        {
+          "rank": 8,
+          "doc_name": "KRAFTHEINZ_2019_10K",
+          "page_num": 114,
+          "score": 0.783088
+        },
+        {
+          "rank": 9,
+          "doc_name": "KRAFTHEINZ_2019_10K",
+          "page_num": 115,
+          "score": 0.782827
+        },
+        {
+          "rank": 10,
+          "doc_name": "KRAFTHEINZ_2019_10K",
+          "page_num": 111,
+          "score": 0.782024
+        }
+      ]
+    }
+  ]
+}

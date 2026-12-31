@@ -45,3 +45,13 @@ Filter: `88/100` matched (`mean 1.35` docs), `12/100` fallback-to-all (`11` `no_
 | `keyword_or` | `0.2900` | `0.2246` | `90/100` | `32/100` | `92/100` | `42/100` | `86.44 / 239.98 ms` | `0` |
 | `vector_exact` | `0.3950` | `0.3463` | `94/100` | `44/100` | `98/100` | `56/100` | `63.86 / 135.39 ms` | `0` |
 | `hybrid_rrf_k60` | `0.3850` | `0.3216` | `95/100` | `45/100` | `96/100` | `59/100` | `154.88 / 361.94 ms` | `0` |
+
+## `test` split — frozen `3g+3d` (`HyDE w=0.50` + `fin-stmt boost 0.06`, `qfilter_v2`, `100` questions, frozen in `27bdc5a`)
+
+**Note:** `test` was evaluated twice before (`results/eval_test_baseline.json` and `results/eval_test_qfilter_v2.json`). This was the third `test` run (`100` approved `gemini-3.1-flash-lite` HyDE calls, `100/100` used, `0` fallbacks, `0` flagged, `0` hidden chars removed). No tuning was performed afterwards.
+
+| Test Run | `recall@5` | `MRR@10` | `doc@5` | `page@5` | `doc@10` | `page@10` | Mean / p95 Latency | Errors |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Baseline (`vector_exact`, unfiltered) | `0.3100` | `0.2583` | `—` | `—` | `—` | `—` | `299.80 / — ms` | `0` |
+| `qfilter_v2` (`vector_exact`, `c8c0d4b`) | `0.3950` | `0.3463` | `94/100` | `44/100` | `98/100` | `56/100` | `63.86 / 135.39 ms` | `0` |
+| **`3g+3d` (`HyDE w=0.50` + `boost 0.06`, `27bdc5a`)** | **`0.6900`** | **`0.5518`** | `93/100` | **`74/100`** | `96/100` | **`81/100`** | `370.69 / 492.85 ms` DB + `1,334.19 / 2,006.74 ms` HyDE | `0` |

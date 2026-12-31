@@ -382,3 +382,17 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
   - `gemini-3.1-flash-lite`: `11` correct, `3` wrong, `4` unsure (`0` errors, `5` refusals) — of the `11` correct: **`1` refusal** (`financebench_id_00822`, `model_refusal`), **`3` missing a gold page** (`00206`, `00822`, `00995`), `1` both (`00822`), **`8` answered with all gold pages present** (`100%` verified citations).
   - `gemini-helium`: `9` correct, `6` wrong, `3` unsure (`5` errors, `4` refusals; `1` correct refusal, `2` correct missing gold page).
   - `gemini-4-hydrogen`: `10` correct, `3` wrong, `5` unsure (`1` error, `8` refusals; `1` correct refusal, `2` correct missing gold page).
+
+## 2026-12-31 — Frozen `3g+3d` `test` Run (`27bdc5a`) & Wiring Into `answer`
+
+### Done
+- Added `src/filing_rag/hyde.py` (tool-free, untrusted HyDE sanitization: `strip_hidden_chars`, NUL removal, `1,500`-char cap, rule-ID-only injection flags, embedding-only, fallback-safe, key redacted). Confirmed `apply_financial_statement_boost` (`3d`) uses only question text and retrieved page text (zero dataset labels).
+- Froze `results/frozen_3g_3d_config.json` with SHA-256 hashes of all 6 source files and committed at `27bdc5a` **before** running `test`.
+- Ran `test` ONCE (`100` q, `23` companies, **third** `test` evaluation after baseline and `qfilter_v2`; `100` approved `gemini-3.1-flash-lite` HyDE calls cached in gitignored `data/hyde_test_cache.json`; `results/eval_test_3g_3d.json`, `results/ranks_test_3g_3d.json`; **no tuning afterwards**):
+  - **`recall@5 = 0.6900`** (vs `0.3100` baseline, `0.3950` `qfilter_v2`; `+0.2950` vs `qfilter_v2`)
+  - **`MRR@10 = 0.5518`** (vs `0.2583` baseline, `0.3463` `qfilter_v2`; `+0.2055` vs `qfilter_v2`)
+  - `doc@5 = 93/100`, **`page@5 = 74/100`** (`+30` vs `qfilter_v2`), `doc@10 = 96/100`, **`page@10 = 81/100`** (`+25` vs `qfilter_v2`)
+  - `hyde_stats`: `100/100` used, `0` fallbacks, `0` flagged, `0` hidden chars removed, mean `1,334.19 ms` / p95 `2,006.74 ms`; DB mean `370.69 ms` / p95 `492.85 ms`, boost mean `0.66 ms`.
+  - Note: `fallback_reasons: {"unknown": 12}` in `eval_test_3g_3d.json` stemmed from reading `reason` instead of `fallback_reason` from `infer_target_docs_from_question()` (`88` matched / `12` fallback identical to `qfilter_v2`).
+- Gate passed (`0.6900 > 0.395` and `0.5518 >= 0.3463`), so wired `3g+3d` into `cli.py` `answer` (opt-out `--no-hyde`; falls back cleanly to plain `vector_exact` + `qfilter_v2` on HyDE failure; preserves unboosted raw similarity for `min_vector_similarity`). Added unit + CLI integration tests (`37` total).
+- Updated `results/table.md` and `README.md` with measured results only (no AI assistant mentions; disclosed two prior `test` evaluations).
