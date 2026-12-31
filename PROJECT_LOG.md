@@ -343,3 +343,6 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
   - **`hyde_weight=0.50`**: **`0.6500 / 0.4952`** (`+0.2300 / +0.1535`, `doc@5=48/50`, `page@5=34/50`, `doc@10=50/50`, `page@10=40/50`, **KEEP**).
   - `hyde_weight=0.75`: `0.6000 / 0.4589` (`doc@5=49/50`, `page@5=32/50`, **KEEP**).
   - `hyde_weight=1.00`: `0.5500 / 0.3943` (`page@5=28/50`, **KEEP**).
+- **`3a` prefixed `bge-small`** (`9,124` chunks across `28` `tune`-company docs in separate `chunks_prefixed_bge_small` table; `chunks` untouched; DB `175.09 MB`; `33m40s`; `results/item3_3a_result.json`):
+  - `47` matched: `0.4043/0.3295 →` **`0.4574 / 0.3514`** (`+0.0531 / +0.0219`, `page@5: 20→23/47`, **KEEP**).
+  - `50` total (3 fallback keep baseline): `0.4200/0.3417 →` **`0.4700 / 0.3623`** (`doc@10=50/50`, `page@10=33/50`, **KEEP**).
