@@ -1,0 +1,18 @@
+{
+  "mode": "3f_bge_reranker_base",
+  "model": "BAAI/bge-reranker-base",
+  "revision": "2cfc18c9415c912f9d8155881c133215df768a70",
+  "question_count": 50,
+  "recall_at_5": 0.34,
+  "mrr_at_10": 0.2004,
+  "doc_at_5": 49,
+  "page_at_5": 18,
+  "doc_at_10": 50,
+  "page_at_10": 27,
+  "mean_latency_ms": 47107.75,
+  "p95_latency_ms": 73296.36,
+  "chunks_split": 1305,
+  "max_pair_tokens_seen": 512,
+  "total_pairs_scored": 4767,
+  "keep_vs_baseline": false
+}

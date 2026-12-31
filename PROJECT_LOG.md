@@ -351,3 +351,6 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
   - `gemini-helium`: `13/18` ok (`5` errors: `3` `AnswerValidationError`, `1` `503`, `1` timeout), `4` refusals, `6/18` auto-correct, `60,102.0 / 61,323.7 ms` (`18/20` calls).
   - `gemini-4-hydrogen`: `17/18` ok (`1` `503` error), `8` refusals, `7/18` auto-correct, `23,103.6 / 9,405.5 ms` (`18/20` calls).
   - Blind offline HTML grading page created at gitignored `data/model_blind_grading_18.html`.
+- **`3f` `BAAI/bge-reranker-base`** (`revision=2cfc18c9415c912f9d8155881c133215df768a70`, `50` `tune` q, `qfilter_v2` top-30 pool, non-truncating sliding windows, `chunks_split=1,305`, `max_pair_tokens_seen=512`, `total_pairs_scored=4,767`; `results/item3_3f_result.json`):
+  - **REJECTED**: `recall@5=0.3400` (`-0.0800` vs `0.4200`), `MRR@10=0.2004` (`-0.1413` vs `0.3417`), `doc@5=49/50`, `page@5=18/50`, `doc@10=50/50`, `page@10=27/50`, `mean=47,107.75 ms`, `p95=73,296.36 ms`.
+- **`3e` `BAAI/bge-base-en-v1.5`** (`768`-dim): paused pending approval (~90–100 min CPU estimate for `9,124` `tune`-union chunks, over the `30`-min rule).
