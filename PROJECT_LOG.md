@@ -424,3 +424,16 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
   - **Upgrade C (`rerank_pages_listwise_gemini`, `gemini-3.1-flash-lite`, `50/50` ok, `0` fallbacks, `0` flagged, `<15 RPM`, over `B_rrf_3_1_pgkw_k60` top-`30`; `results/tune_upgrade_c.json`):** **`all@5=35/50`**, **`any@5=40/50` (`80%`)**, `all@8=36/50` (`any@8=41/50`), **`recall@5=0.7500`**, **`MRR@10=0.6767`** (`+0.1710` vs baseline!), rerank `p50=991.87 ms` / `p95=1,421.34 ms`.
   - Remaining misses (`15/50`): `1` ranked `#6–#8` (`00678`), `10` in Stage-1 top-`30` but dropped by reranker (`4` of which are 2-page gold questions; schema allowed returning `< 5` pages such as `1`–`2`!), `4` not all-in-Stage-1 top-`30` (`00206`, `01290`, `01912`, `02119`).
   - Quota logged (`2026-12-31`): `gemini-3.1-flash-lite:listwise_rerank_tune = 50` (day total `322 < 500 RPD`).
+
+## 2026-12-31 — Upgrade C v2 (`rerank_pages_listwise_gemini_v2`, `tune` Only)
+
+### Done (STRICTLY `50`-question `tune` split; `test` split NOT read or run)
+- Diagnosed the `10` Stage-1-present v1 reranker misses: `9/10` returned `< 5` IDs (`1–4`), `4/10` were multi-page gold questions (v1 picked `1` and dropped the other), and `11` gold pages suffered `1,200`-char truncation loss (e.g. `01911`: `0.45 → 0.99` token coverage at `2,400` chars).
+- Implemented `rerank_pages_listwise_gemini_v2` in `src/filing_rag/upgrades.py` (`2,400`-char head+TF-weighted matched-window snippets with tag escaping before slicing, `minItems=maxItems=8` strict JSON schema, multi-statement priority prompt, deterministic Stage-1 backfill preserving original unboosted vector similarity scores) + unit test (`39` passing).
+- Benchmarked over `B_rrf_3_1_pgkw_k60` top-`30` (`results/tune_upgrade_c_v2.json`; `50` `gemini-3.1-flash-lite` calls, `0` new HyDE calls, `6.0 s` spacing, `0` retries, `0` flagged pages; `3` transient fallbacks to Stage-1: `00464` `HTTP 503`, `07661` `HTTP 429`, `10285` `HTTP 429`):
+  - **`all_gold@5 = 44/50` (`88%`)**, **`any_gold@5 = 45/50` (`90%`)**, `all_gold@8 = 44/50`, `any_gold@8 = 45/50`
+  - **`recall@5 = 0.8900`** (`+0.2200` vs baseline `0.6700`, `+0.1400` vs v1 `0.7500`)
+  - **`MRR@10 = 0.7600`** (`+0.2543` vs baseline `0.5057`, `+0.0833` vs v1 `0.6767`)
+  - Reranker latency: `p50 = 1,239.55 ms`, `p95 = 1,701.63 ms`; `total_backfilled_slots = 29` (`24` from the `3` fallback calls + `5` on `02049`).
+  - Remaining misses (`6/50`): `4` not all-in-Stage-1 top-`30` (`00206`, `01290`, `01912`, `02119`), `1` real reranker miss (`00995`), `1` `HTTP 429` fallback miss (`07661`).
+  - Quota logged (`2026-12-31`): `gemini-3.1-flash-lite:listwise_rerank_v2_tune = 50` (day total **`372 / 500`**, `~128` remaining est.).

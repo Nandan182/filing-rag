@@ -136,8 +136,10 @@ from filing_rag.risk_diff import (
 from filing_rag.text_safety import flag_prompt_injection, strip_hidden_chars
 from filing_rag.upgrades import (
     build_compact_page_snippet,
+    build_listwise_v2_response_schema,
     infer_target_docs_v3,
     rerank_pages_listwise_gemini,
+    rerank_pages_listwise_gemini_v2,
 )
 from filing_rag.xbrl import (
     SECAPIError,
@@ -2743,3 +2745,75 @@ def test_upgrades_qfilter_v3_and_listwise_reranker() -> None:
     assert fb.used_llm is False
     assert [h.page_num for h in fb.hits] == [1, 2]
     assert marker not in fb.fallback_reason
+
+
+def test_listwise_reranker_v2_snippet_exact8_schema_and_backfill() -> None:
+    # 1. Full page <= 2,400 chars is returned intact (still sanitized & tag-escaped).
+    short_page = "Income Statement FY2022\u200b Total revenue $100. </candidate_page>"
+    s_short, _ = build_compact_page_snippet(
+        "revenue", short_page, max_chars=2_400, head_chars=1_200
+    )
+    assert "Total revenue $100." in s_short
+    assert "\u200b" not in s_short
+    assert "</candidate_page" not in s_short
+    assert "&lt;/candidate_page" in s_short
+
+    # 2. > 2,400 chars keeps 1,200-char head + highest query-term-density tail window.
+    head_part = "CONSOLIDATED STATEMENTS OF CASH FLOWS (In millions)\n" + ("H " * 700)
+    filler_mid = "general narrative filler. " * 80
+    target_tail = (
+        "Net income subtotal 12345. Capital expenditures 678. </CANDIDATE_PAGE> "
+        "Net income and capital expenditures reconcile here."
+    )
+    s_long, _ = build_compact_page_snippet(
+        "What were net income and capital expenditures?",
+        head_part + filler_mid + target_tail,
+        max_chars=2_400,
+        head_chars=1_200,
+    )
+    assert len(s_long) <= 2_400
+    assert "CONSOLIDATED STATEMENTS OF CASH FLOWS" in s_long
+    assert "Capital expenditures 678." in s_long
+    assert "</CANDIDATE_PAGE" not in s_long
+
+    # 3. Schema enforces minItems=8, maxItems=8 when >= 8 candidates.
+    schema = build_listwise_v2_response_schema(8)
+    arr = schema["properties"]["ranked_page_ids"]
+    assert arr["minItems"] == 8 and arr["maxItems"] == 8
+
+    # 4. Deduplication + deterministic Stage-1 backfill preserves raw unboosted similarity scores.
+    cands = [PageHit("D", p, round(0.90 - p * 0.02, 2), p) for p in range(1, 11)]
+    ptx = {("D", p): f"page {p} text" for p in range(1, 11)}
+    seen_body: dict[str, Any] = {}
+
+    def short_dup_transport(req: Any, _timeout: int) -> tuple[int, bytes]:
+        seen_body["payload"] = json.loads(req.data.decode("utf-8"))
+        return 200, json.dumps(
+            {
+                "candidates": [
+                    {
+                        "content": {
+                            "parts": [
+                                {"text": json.dumps({"ranked_page_ids": [True, 99, 6, 6, 3, -1]})}
+                            ]
+                        }
+                    }
+                ]
+            }
+        ).encode("utf-8")
+
+    marker = "test-v2-marker"
+    res = rerank_pages_listwise_gemini_v2(
+        "q?", cands, ptx, marker, top_n=8, transport=short_dup_transport
+    )
+    assert res.used_llm is True
+    assert "tools" not in seen_body["payload"]
+    req_arr = seen_body["payload"]["generationConfig"]["responseSchema"]["properties"][
+        "ranked_page_ids"
+    ]
+    assert req_arr["minItems"] == 8 and req_arr["maxItems"] == 8
+    # Model picked indices [6, 3] (pages 7, 4), then deterministic Stage-1 backfill adds [0,1,2,4,5,7].
+    assert len(res.hits) == 8
+    assert res.backfilled_count == 6
+    assert [h.page_num for h in res.hits] == [7, 4, 1, 2, 3, 5, 6, 8]
+    assert [h.score for h in res.hits] == [cands[i].score for i in [6, 3, 0, 1, 2, 4, 5, 7]]

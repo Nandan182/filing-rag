@@ -1,0 +1,121 @@
+{
+  "split": "tune",
+  "pool_choice": "candidates_30",
+  "stage1_method": "B_rrf_3_1_pgkw_k60",
+  "model": "gemini-3.1-flash-lite",
+  "max_snippet_chars": 2400,
+  "head_chars": 1200,
+  "exact_ids_required": 8,
+  "calls_made_this_run": 50,
+  "used_llm_count": 47,
+  "fallback_count": 3,
+  "total_backfilled_slots": 29,
+  "flagged_candidate_pages": 0,
+  "all_gold_at_5": 44,
+  "any_gold_at_5": 45,
+  "all_gold_at_8": 44,
+  "any_gold_at_8": 45,
+  "recall_at_5": 0.89,
+  "mrr_at_10": 0.76,
+  "rerank_p50_ms": 1239.55,
+  "rerank_p95_ms": 1701.63,
+  "flash_lite_quota_used_today": 372,
+  "flash_lite_quota_remaining_today_est": 128,
+  "remaining_miss_count": 6,
+  "remaining_miss_buckets": {
+    "in_stage1_top30_but_missed_by_reranker": 2,
+    "not_in_stage1_top30": 4
+  },
+  "remaining_misses": [
+    {
+      "id": "financebench_id_00206",
+      "category": "not_in_stage1_top30",
+      "gold_pages": [
+        [
+          "JPMORGAN_2022_10K",
+          3
+        ]
+      ],
+      "in_top8": false,
+      "in_stage1_top30": false,
+      "backfilled_count": 0
+    },
+    {
+      "id": "financebench_id_00995",
+      "category": "in_stage1_top30_but_missed_by_reranker",
+      "gold_pages": [
+        [
+          "AMD_2022_10K",
+          4
+        ]
+      ],
+      "in_top8": false,
+      "in_stage1_top30": true,
+      "backfilled_count": 0
+    },
+    {
+      "id": "financebench_id_01290",
+      "category": "not_in_stage1_top30",
+      "gold_pages": [
+        [
+          "BOEING_2022_10K",
+          8
+        ],
+        [
+          "BOEING_2022_10K",
+          10
+        ],
+        [
+          "BOEING_2022_10K",
+          14
+        ]
+      ],
+      "in_top8": false,
+      "in_stage1_top30": false,
+      "backfilled_count": 0
+    },
+    {
+      "id": "financebench_id_01912",
+      "category": "not_in_stage1_top30",
+      "gold_pages": [
+        [
+          "MGMRESORTS_2022Q4_EARNINGS",
+          3
+        ],
+        [
+          "MGMRESORTS_2022Q4_EARNINGS",
+          4
+        ]
+      ],
+      "in_top8": false,
+      "in_stage1_top30": false,
+      "backfilled_count": 0
+    },
+    {
+      "id": "financebench_id_02119",
+      "category": "not_in_stage1_top30",
+      "gold_pages": [
+        [
+          "JPMORGAN_2021Q1_10Q",
+          6
+        ]
+      ],
+      "in_top8": false,
+      "in_stage1_top30": false,
+      "backfilled_count": 0
+    },
+    {
+      "id": "financebench_id_07661",
+      "category": "in_stage1_top30_but_missed_by_reranker",
+      "gold_pages": [
+        [
+          "BLOCK_2020_10K",
+          90
+        ]
+      ],
+      "in_top8": false,
+      "in_stage1_top30": true,
+      "backfilled_count": 8
+    }
+  ]
+}
