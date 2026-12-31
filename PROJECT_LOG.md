@@ -372,3 +372,13 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
   - `3g + 3d + 3a + 3b` (`+ layout tables`): `0.6000 / 0.4672` (`-0.0300 / -0.0044` vs `3g+3d+3a`, **REJECT**).
   - Reference `3g + 3d + 3b` (no `3a`): `0.6500 / 0.5193` (`-0.0200` `recall@5`, `+0.0136` `MRR@10` vs `3g+3d`, **REJECT**).
 - `test` split NOT run, `answer` retriever NOT changed, default models NOT switched, unanswerable tests NOT run.
+
+## 2026-12-31 — Item 4 Blind Human Grades Summary (`model_blind_grades_18_export.json`)
+
+### Done
+- Copied `model_blind_grades_18_export.json` into gitignored `data/` (verified via `git check-ignore`).
+- Kept `gemini-3.1-flash-lite` as default primary model; skipped unanswerable tests for `gemini-helium` and `gemini-4-hydrogen`.
+- Saved counts, IDs, and page numbers only (no question, answer, or filing text) to `results/item4_blind_grades_summary.{json,md}`:
+  - `gemini-3.1-flash-lite`: `11` correct, `3` wrong, `4` unsure (`0` errors, `5` refusals) — of the `11` correct: **`1` refusal** (`financebench_id_00822`, `model_refusal`), **`3` missing a gold page** (`00206`, `00822`, `00995`), `1` both (`00822`), **`8` answered with all gold pages present** (`100%` verified citations).
+  - `gemini-helium`: `9` correct, `6` wrong, `3` unsure (`5` errors, `4` refusals; `1` correct refusal, `2` correct missing gold page).
+  - `gemini-4-hydrogen`: `10` correct, `3` wrong, `5` unsure (`1` error, `8` refusals; `1` correct refusal, `2` correct missing gold page).

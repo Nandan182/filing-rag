@@ -1,0 +1,534 @@
+{
+  "sample_count": 18,
+  "scope": "qfilter_v2_top5",
+  "default_model_kept": "gemini-3.1-flash-lite",
+  "unanswerables_helium_hydrogen": "skipped",
+  "gold_all_pages_present_in_sample": 9,
+  "gold_any_page_present_in_sample": 9,
+  "models": {
+    "gemini-3.1-flash-lite": {
+      "grades": {
+        "correct": 11,
+        "wrong": 3,
+        "unsure": 4,
+        "ungraded": 0
+      },
+      "error_count": 0,
+      "refusal_count": 5,
+      "correct_total": 11,
+      "correct_refusals": 1,
+      "correct_missing_any_gold_page": 3,
+      "correct_missing_all_gold_pages": 3,
+      "correct_refusal_and_missing_gold": 1,
+      "correct_answered_with_all_gold_pages": 8
+    },
+    "gemini-helium": {
+      "grades": {
+        "correct": 9,
+        "wrong": 6,
+        "unsure": 3,
+        "ungraded": 0
+      },
+      "error_count": 5,
+      "refusal_count": 4,
+      "correct_total": 9,
+      "correct_refusals": 1,
+      "correct_missing_any_gold_page": 2,
+      "correct_missing_all_gold_pages": 2,
+      "correct_refusal_and_missing_gold": 1,
+      "correct_answered_with_all_gold_pages": 7
+    },
+    "gemini-4-hydrogen": {
+      "grades": {
+        "correct": 10,
+        "wrong": 3,
+        "unsure": 5,
+        "ungraded": 0
+      },
+      "error_count": 1,
+      "refusal_count": 8,
+      "correct_total": 10,
+      "correct_refusals": 1,
+      "correct_missing_any_gold_page": 2,
+      "correct_missing_all_gold_pages": 2,
+      "correct_refusal_and_missing_gold": 1,
+      "correct_answered_with_all_gold_pages": 8
+    }
+  },
+  "flash_lite_correct_breakdown": {
+    "correct_total": 11,
+    "refusals": 1,
+    "missing_any_gold_page": 3,
+    "missing_all_gold_pages": 3,
+    "both_refusal_and_missing_gold": 1,
+    "answered_with_all_gold_pages": 8,
+    "evidence_ids_and_pages_only": [
+      {
+        "financebench_id": "financebench_id_00206",
+        "human_grade": "correct",
+        "refused": false,
+        "refusal_source": "",
+        "error_type": null,
+        "auto_correct": false,
+        "citation_count": 2,
+        "verified_citation_count": 2,
+        "all_gold_pages_present": false,
+        "any_gold_page_present": false,
+        "gold_pages": [
+          {
+            "doc_name": "JPMORGAN_2022_10K",
+            "page_num": 3
+          }
+        ],
+        "missing_gold_pages": [
+          {
+            "doc_name": "JPMORGAN_2022_10K",
+            "page_num": 3
+          }
+        ],
+        "retrieved_pages": [
+          {
+            "doc_name": "JPMORGAN_2021Q1_10Q",
+            "page_num": 31
+          },
+          {
+            "doc_name": "JPMORGAN_2021Q1_10Q",
+            "page_num": 75
+          },
+          {
+            "doc_name": "JPMORGAN_2022_10K",
+            "page_num": 152
+          },
+          {
+            "doc_name": "JPMORGAN_2022_10K",
+            "page_num": 167
+          },
+          {
+            "doc_name": "JPMORGAN_2023Q2_10Q",
+            "page_num": 92
+          }
+        ]
+      },
+      {
+        "financebench_id": "financebench_id_00407",
+        "human_grade": "correct",
+        "refused": false,
+        "refusal_source": "",
+        "error_type": null,
+        "auto_correct": false,
+        "citation_count": 1,
+        "verified_citation_count": 1,
+        "all_gold_pages_present": true,
+        "any_gold_page_present": true,
+        "gold_pages": [
+          {
+            "doc_name": "MGMRESORTS_2023Q2_10Q",
+            "page_num": 11
+          }
+        ],
+        "missing_gold_pages": [],
+        "retrieved_pages": [
+          {
+            "doc_name": "MGMRESORTS_2023Q2_10Q",
+            "page_num": 1
+          },
+          {
+            "doc_name": "MGMRESORTS_2023Q2_10Q",
+            "page_num": 11
+          },
+          {
+            "doc_name": "MGMRESORTS_2023Q2_10Q",
+            "page_num": 18
+          },
+          {
+            "doc_name": "MGMRESORTS_2023Q2_10Q",
+            "page_num": 35
+          },
+          {
+            "doc_name": "MGMRESORTS_2023Q2_10Q",
+            "page_num": 37
+          }
+        ]
+      },
+      {
+        "financebench_id": "financebench_id_00494",
+        "human_grade": "correct",
+        "refused": false,
+        "refusal_source": "",
+        "error_type": null,
+        "auto_correct": false,
+        "citation_count": 1,
+        "verified_citation_count": 1,
+        "all_gold_pages_present": true,
+        "any_gold_page_present": true,
+        "gold_pages": [
+          {
+            "doc_name": "BOEING_2022_10K",
+            "page_num": 9
+          }
+        ],
+        "missing_gold_pages": [],
+        "retrieved_pages": [
+          {
+            "doc_name": "BOEING_2022_10K",
+            "page_num": 9
+          },
+          {
+            "doc_name": "BOEING_2022_10K",
+            "page_num": 35
+          },
+          {
+            "doc_name": "BOEING_2022_10K",
+            "page_num": 43
+          },
+          {
+            "doc_name": "BOEING_2022_10K",
+            "page_num": 55
+          },
+          {
+            "doc_name": "BOEING_2022_10K",
+            "page_num": 81
+          }
+        ]
+      },
+      {
+        "financebench_id": "financebench_id_00822",
+        "human_grade": "correct",
+        "refused": true,
+        "refusal_source": "model_refusal",
+        "error_type": null,
+        "auto_correct": false,
+        "citation_count": 0,
+        "verified_citation_count": 0,
+        "all_gold_pages_present": false,
+        "any_gold_page_present": false,
+        "gold_pages": [
+          {
+            "doc_name": "FOOTLOCKER_2022_8K_dated-2022-05-20",
+            "page_num": 2
+          }
+        ],
+        "missing_gold_pages": [
+          {
+            "doc_name": "FOOTLOCKER_2022_8K_dated-2022-05-20",
+            "page_num": 2
+          }
+        ],
+        "retrieved_pages": [
+          {
+            "doc_name": "AMERICANWATERWORKS_2020_10K",
+            "page_num": 140
+          },
+          {
+            "doc_name": "AMERICANWATERWORKS_2021_10K",
+            "page_num": 148
+          },
+          {
+            "doc_name": "AMERICANWATERWORKS_2022_10K",
+            "page_num": 145
+          },
+          {
+            "doc_name": "MGMRESORTS_2020_10K",
+            "page_num": 119
+          },
+          {
+            "doc_name": "WALMART_2020_10K",
+            "page_num": 92
+          }
+        ]
+      },
+      {
+        "financebench_id": "financebench_id_00839",
+        "human_grade": "correct",
+        "refused": false,
+        "refusal_source": "",
+        "error_type": null,
+        "auto_correct": true,
+        "citation_count": 1,
+        "verified_citation_count": 1,
+        "all_gold_pages_present": true,
+        "any_gold_page_present": true,
+        "gold_pages": [
+          {
+            "doc_name": "FOOTLOCKER_2022_8K_dated_2022-08-19",
+            "page_num": 2
+          }
+        ],
+        "missing_gold_pages": [],
+        "retrieved_pages": [
+          {
+            "doc_name": "FOOTLOCKER_2022_8K_dated_2022-08-19",
+            "page_num": 2
+          },
+          {
+            "doc_name": "FOOTLOCKER_2022_8K_dated_2022-08-19",
+            "page_num": 5
+          },
+          {
+            "doc_name": "FOOTLOCKER_2022_8K_dated_2022-08-19",
+            "page_num": 12
+          },
+          {
+            "doc_name": "FOOTLOCKER_2022_8K_dated_2022-08-19",
+            "page_num": 29
+          },
+          {
+            "doc_name": "FOOTLOCKER_2022_8K_dated_2022-08-19",
+            "page_num": 30
+          }
+        ]
+      },
+      {
+        "financebench_id": "financebench_id_00995",
+        "human_grade": "correct",
+        "refused": false,
+        "refusal_source": "",
+        "error_type": null,
+        "auto_correct": true,
+        "citation_count": 1,
+        "verified_citation_count": 1,
+        "all_gold_pages_present": false,
+        "any_gold_page_present": false,
+        "gold_pages": [
+          {
+            "doc_name": "AMD_2022_10K",
+            "page_num": 4
+          }
+        ],
+        "missing_gold_pages": [
+          {
+            "doc_name": "AMD_2022_10K",
+            "page_num": 4
+          }
+        ],
+        "retrieved_pages": [
+          {
+            "doc_name": "AMD_2015_10K",
+            "page_num": 8
+          },
+          {
+            "doc_name": "AMD_2015_10K",
+            "page_num": 9
+          },
+          {
+            "doc_name": "AMD_2015_10K",
+            "page_num": 36
+          },
+          {
+            "doc_name": "AMD_2022_10K",
+            "page_num": 11
+          },
+          {
+            "doc_name": "AMD_2022_10K",
+            "page_num": 60
+          }
+        ]
+      },
+      {
+        "financebench_id": "financebench_id_01163",
+        "human_grade": "correct",
+        "refused": false,
+        "refusal_source": "",
+        "error_type": null,
+        "auto_correct": false,
+        "citation_count": 1,
+        "verified_citation_count": 1,
+        "all_gold_pages_present": true,
+        "any_gold_page_present": true,
+        "gold_pages": [
+          {
+            "doc_name": "NIKE_2023_10K",
+            "page_num": 62
+          }
+        ],
+        "missing_gold_pages": [],
+        "retrieved_pages": [
+          {
+            "doc_name": "NIKE_2023_10K",
+            "page_num": 32
+          },
+          {
+            "doc_name": "NIKE_2023_10K",
+            "page_num": 49
+          },
+          {
+            "doc_name": "NIKE_2023_10K",
+            "page_num": 61
+          },
+          {
+            "doc_name": "NIKE_2023_10K",
+            "page_num": 62
+          },
+          {
+            "doc_name": "NIKE_2023_10K",
+            "page_num": 74
+          }
+        ]
+      },
+      {
+        "financebench_id": "financebench_id_01244",
+        "human_grade": "correct",
+        "refused": false,
+        "refusal_source": "",
+        "error_type": null,
+        "auto_correct": false,
+        "citation_count": 2,
+        "verified_citation_count": 2,
+        "all_gold_pages_present": true,
+        "any_gold_page_present": true,
+        "gold_pages": [
+          {
+            "doc_name": "CVSHEALTH_2022_10K",
+            "page_num": 68
+          }
+        ],
+        "missing_gold_pages": [],
+        "retrieved_pages": [
+          {
+            "doc_name": "CVSHEALTH_2022_10K",
+            "page_num": 68
+          },
+          {
+            "doc_name": "CVSHEALTH_2022_10K",
+            "page_num": 70
+          },
+          {
+            "doc_name": "CVSHEALTH_2022_10K",
+            "page_num": 92
+          },
+          {
+            "doc_name": "CVSHEALTH_2022_10K",
+            "page_num": 113
+          },
+          {
+            "doc_name": "CVSHEALTH_2022_10K",
+            "page_num": 167
+          }
+        ]
+      },
+      {
+        "financebench_id": "financebench_id_03838",
+        "human_grade": "correct",
+        "refused": false,
+        "refusal_source": "",
+        "error_type": null,
+        "auto_correct": true,
+        "citation_count": 1,
+        "verified_citation_count": 1,
+        "all_gold_pages_present": true,
+        "any_gold_page_present": true,
+        "gold_pages": [
+          {
+            "doc_name": "BLOCK_2020_10K",
+            "page_num": 86
+          }
+        ],
+        "missing_gold_pages": [],
+        "retrieved_pages": [
+          {
+            "doc_name": "BLOCK_2020_10K",
+            "page_num": 17
+          },
+          {
+            "doc_name": "BLOCK_2020_10K",
+            "page_num": 63
+          },
+          {
+            "doc_name": "BLOCK_2020_10K",
+            "page_num": 85
+          },
+          {
+            "doc_name": "BLOCK_2020_10K",
+            "page_num": 86
+          },
+          {
+            "doc_name": "BLOCK_2020_10K",
+            "page_num": 118
+          }
+        ]
+      },
+      {
+        "financebench_id": "financebench_id_04171",
+        "human_grade": "correct",
+        "refused": false,
+        "refusal_source": "",
+        "error_type": null,
+        "auto_correct": true,
+        "citation_count": 1,
+        "verified_citation_count": 1,
+        "all_gold_pages_present": true,
+        "any_gold_page_present": true,
+        "gold_pages": [
+          {
+            "doc_name": "MGMRESORTS_2018_10K",
+            "page_num": 57
+          }
+        ],
+        "missing_gold_pages": [],
+        "retrieved_pages": [
+          {
+            "doc_name": "MGMRESORTS_2018_10K",
+            "page_num": 43
+          },
+          {
+            "doc_name": "MGMRESORTS_2018_10K",
+            "page_num": 57
+          },
+          {
+            "doc_name": "MGMRESORTS_2018_10K",
+            "page_num": 58
+          },
+          {
+            "doc_name": "MGMRESORTS_2018_10K",
+            "page_num": 82
+          },
+          {
+            "doc_name": "MGMRESORTS_2018_10K",
+            "page_num": 188
+          }
+        ]
+      },
+      {
+        "financebench_id": "financebench_id_07661",
+        "human_grade": "correct",
+        "refused": false,
+        "refusal_source": "",
+        "error_type": null,
+        "auto_correct": true,
+        "citation_count": 1,
+        "verified_citation_count": 1,
+        "all_gold_pages_present": true,
+        "any_gold_page_present": true,
+        "gold_pages": [
+          {
+            "doc_name": "BLOCK_2020_10K",
+            "page_num": 90
+          }
+        ],
+        "missing_gold_pages": [],
+        "retrieved_pages": [
+          {
+            "doc_name": "BLOCK_2016_10K",
+            "page_num": 73
+          },
+          {
+            "doc_name": "BLOCK_2016_10K",
+            "page_num": 76
+          },
+          {
+            "doc_name": "BLOCK_2020_10K",
+            "page_num": 22
+          },
+          {
+            "doc_name": "BLOCK_2020_10K",
+            "page_num": 86
+          },
+          {
+            "doc_name": "BLOCK_2020_10K",
+            "page_num": 90
+          }
+        ]
+      }
+    ]
+  }
+}
