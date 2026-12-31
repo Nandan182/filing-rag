@@ -274,3 +274,13 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
   - `vector_exact`: `recall@5=0.4200`, `MRR@10=0.3417`, `doc@5=48/50`, `page@5=22/50`, `doc@10=49/50`, `page@10=30/50`, `mean=63.48 ms`, `p95=137.14 ms`, `err=0`.
   - `hybrid_rrf_k60`: `recall@5=0.3400`, `MRR@10=0.2452`, `doc@5=45/50`, `page@5=18/50`, `doc@10=49/50`, `page@10=28/50`, `mean=143.11 ms`, `p95=231.52 ms`, `err=0`.
 - Frozen configuration written to `results/frozen_qfilter_v2_config.json` with SHA-256 hashes of `ablations.py`, `retrievers.py`, `embeddings.py`, and `config.py` before running `test` once.
+
+## 2026-12-31 — Step 3b: Single Frozen `test/qfilter_v2` Evaluation (`c8c0d4b`)
+
+### Done
+- Ran `keyword_or`, `vector_exact`, and `hybrid_rrf_k60` once on `test` (`100` q, `23` companies) with the frozen v2 `qfilter` (`results/eval_test_qfilter_v2.json`, `results/ranks_test_qfilter_v2.json`, SHA-256 verified against `c8c0d4b`; **no tuning afterwards**):
+  - Filter: `88/100` matched (`mean 1.35` docs), `12/100` fallback-to-all (`11` `no_company_match`, `1` `requested_year_not_indexed`), `gold_doc_in_filter=100/100`.
+  - `keyword_or`: `recall@5=0.2900`, `MRR@10=0.2246`, `doc@5=90/100`, `page@5=32/100`, `doc@10=92/100`, `page@10=42/100`, `mean=86.44 ms`, `p95=239.98 ms`, `err=0`.
+  - `vector_exact`: `recall@5=0.3950`, `MRR@10=0.3463`, `doc@5=94/100`, `page@5=44/100`, `doc@10=98/100`, `page@10=56/100`, `mean=63.86 ms`, `p95=135.39 ms`, `err=0`.
+  - `hybrid_rrf_k60`: `recall@5=0.3850`, `MRR@10=0.3216`, `doc@5=95/100`, `page@5=45/100`, `doc@10=96/100`, `page@10=59/100`, `mean=154.88 ms`, `p95=361.94 ms`, `err=0`.
+- Updated `results/table.md` with both `tune/qfilter_v2` and frozen `test/qfilter_v2` tables (preserving earlier baseline tables verbatim).
