@@ -396,3 +396,16 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
   - Note: `fallback_reasons: {"unknown": 12}` in `eval_test_3g_3d.json` stemmed from reading `reason` instead of `fallback_reason` from `infer_target_docs_from_question()` (`88` matched / `12` fallback identical to `qfilter_v2`).
 - Gate passed (`0.6900 > 0.395` and `0.5518 >= 0.3463`), so wired `3g+3d` into `cli.py` `answer` (opt-out `--no-hyde`; falls back cleanly to plain `vector_exact` + `qfilter_v2` on HyDE failure; preserves unboosted raw similarity for `min_vector_similarity`). Added unit + CLI integration tests (`37` total).
 - Updated `results/table.md` and `README.md` with measured results only (no AI assistant mentions; disclosed two prior `test` evaluations).
+
+## 2026-12-31 — Risk-Diff v2 Manual Grades Summary & Close-Out Checks
+
+### Done
+- Copied `risk_grades_20_v2_export.json` from Downloads into gitignored `data/` (verified via `git check-ignore`).
+- Saved counts-only summary (no filing text, quotes, summaries, or notes) to `results/risk_grades_20_v2_summary.{json,md}`:
+  - Raw model labels (`20` items, `seed=42`): `11` correct, `7` wrong, `2` unsure, `0` ungraded (`11/18` decided).
+  - Verifier-downgraded (`2` items, both raw `"added"`, both graded `wrong`): `MSFT:14`, `AMD:23`.
+  - After verifier: **`11/16` decided items correct** (`5` wrong, `2` unsure, `2` downgraded).
+- Updated `README.md` to state risk comparison is experimental (`11 of 16` decided items correct in the 20-item sample; `2` unsure, `2` downgraded; no AI assistant mentions).
+
+### Pending Approval
+- Re-running both unanswerable suites (`10` easy + `10` hard = `20` questions) with the current `answer` pipeline (HyDE on): **`20` HyDE calls + up to `20` answer calls = up to `40` `gemini-3.1-flash-lite` calls** (recommended with `allow_fallback=False` so `gemini-4-hydrogen` stays untouched; waiting for user OK).

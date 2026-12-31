@@ -102,7 +102,8 @@ Across `84` PDFs / `12,013` pages: `0/84` failed, `93` low-text pages (`< 50` ch
 | `NKE` | `4` | `0` | `0` | `1` | `3` | `0` (`0` / `0`) | `0` | `0` |
 | **Total** | **`64`** | **`7`** | **`3`** | **`33`** | **`18`** | **`3`** (`0` / `3`) | **`0`** | **`0`** |
 
-- A fresh `20`-item stratified sample (`seed=42`, excluding all old `20` items by passage text including shifted `120`-char overlap) is staged in gitignored `data/risk_review_items_v2.json` and offline `data/risk_grading_20_v2.html` (no prefilled grades; verdicts hidden until export).
+- A fresh `20`-item stratified sample (`seed=42`, excluding all old `20` items by passage text including shifted `120`-char overlap) is staged in gitignored `data/risk_review_items_v2.json` and offline `data/risk_grading_20_v2.html`. Manual grading counts are recorded in [`results/risk_grades_20_v2_summary.md`](results/risk_grades_20_v2_summary.md) (`11` correct, `7` wrong, `2` unsure raw; both verifier-downgraded items, `MSFT:14` and `AMD:23`, were graded `wrong`).
+- **Status:** risk comparison is experimental; after the verifier, 11 of 16 decided items in a 20-item sample were correct (2 unsure, 2 downgraded).
 
 ## Security Controls & CI
 
@@ -113,7 +114,7 @@ Across `84` PDFs / `12,013` pages: `0/84` failed, `93` low-text pages (`< 50` ch
 ## Known Limitations
 
 1. **Test split reuse:** the `100`-question `test` split has now been evaluated three times (`eval_test_baseline.json`, `eval_test_qfilter_v2.json`, and `eval_test_3g_3d.json`).
-2. **Manual grading pending:** the fresh v2 risk-diff page (`data/risk_grading_20_v2.html`) has not been graded by hand yet.
+2. **Risk comparison is experimental:** after the verifier, 11 of 16 decided items in the fresh 20-item v2 sample were correct (2 unsure, 2 downgraded; `5` remained wrong).
 3. **Small-sample model comparison:** the blind human-graded comparison covered `18` `tune` questions; `gemini-helium` and `gemini-4-hydrogen` were not evaluated on the unanswerable refusal suites.
 4. **HyDE dependency & cost:** `answer` now makes one extra `gemini-3.1-flash-lite` call per query for HyDE (`~1.3 s` mean on `test`), falling back to plain `vector_exact` + `qfilter_v2` on any failure; unanswerable refusal suites have not yet been re-run with HyDE enabled.
 5. **Verification scope:** quote matching checks exact substring or token overlap, not semantic entailment; XBRL `"match"` confirms only that single figure/period/unit; `hard_refusal_eval.json` retains `all_absence_checks_zero: false` for raw substring hits (documented with word-boundary checks in [`PROJECT_LOG.md`](PROJECT_LOG.md)).

@@ -1,0 +1,114 @@
+{
+  "version": "v2",
+  "sample_count": 20,
+  "sample_seed": 42,
+  "counts_raw_model_label": {
+    "correct": 11,
+    "wrong": 7,
+    "unsure": 2,
+    "ungraded": 0,
+    "decided": 18
+  },
+  "verifier_impact_in_sample": {
+    "downgraded_to_unclear": 2,
+    "remaining_non_downgraded": 18,
+    "remaining_unsure": 2,
+    "remaining_decided_correct": 11,
+    "remaining_decided_wrong": 5,
+    "remaining_decided_total": 16,
+    "downgraded_item_ids_only": [
+      {
+        "id": "MSFT:14",
+        "ticker": "MSFT",
+        "model_label": "added",
+        "final_label": "unclear",
+        "human_grade": "wrong"
+      },
+      {
+        "id": "AMD:23",
+        "ticker": "AMD",
+        "model_label": "added",
+        "final_label": "unclear",
+        "human_grade": "wrong"
+      }
+    ]
+  },
+  "counts_by_company": {
+    "AMD": {
+      "correct": 5,
+      "wrong": 5,
+      "unsure": 0,
+      "ungraded": 0
+    },
+    "MSFT": {
+      "correct": 4,
+      "wrong": 2,
+      "unsure": 1,
+      "ungraded": 0
+    },
+    "NKE": {
+      "correct": 2,
+      "wrong": 0,
+      "unsure": 1,
+      "ungraded": 0
+    }
+  },
+  "counts_by_model_label": {
+    "added": {
+      "correct": 3,
+      "wrong": 2,
+      "unsure": 0,
+      "ungraded": 0
+    },
+    "materially_changed": {
+      "correct": 4,
+      "wrong": 2,
+      "unsure": 1,
+      "ungraded": 0
+    },
+    "removed": {
+      "correct": 1,
+      "wrong": 1,
+      "unsure": 0,
+      "ungraded": 0
+    },
+    "unchanged": {
+      "correct": 3,
+      "wrong": 2,
+      "unsure": 1,
+      "ungraded": 0
+    }
+  },
+  "counts_by_final_label": {
+    "added": {
+      "correct": 3,
+      "wrong": 0,
+      "unsure": 0,
+      "ungraded": 0
+    },
+    "materially_changed": {
+      "correct": 4,
+      "wrong": 2,
+      "unsure": 1,
+      "ungraded": 0
+    },
+    "removed": {
+      "correct": 1,
+      "wrong": 1,
+      "unsure": 0,
+      "ungraded": 0
+    },
+    "unchanged": {
+      "correct": 3,
+      "wrong": 2,
+      "unsure": 1,
+      "ungraded": 0
+    },
+    "unclear": {
+      "correct": 0,
+      "wrong": 2,
+      "unsure": 0,
+      "ungraded": 0
+    }
+  }
+}
