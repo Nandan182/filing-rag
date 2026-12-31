@@ -407,5 +407,9 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
   - After verifier: **`11/16` decided items correct** (`5` wrong, `2` unsure, `2` downgraded).
 - Updated `README.md` to state risk comparison is experimental (`11 of 16` decided items correct in the 20-item sample; `2` unsure, `2` downgraded; no AI assistant mentions).
 
-### Pending Approval
-- Re-running both unanswerable suites (`10` easy + `10` hard = `20` questions) with the current `answer` pipeline (HyDE on): **`20` HyDE calls + up to `20` answer calls = up to `40` `gemini-3.1-flash-lite` calls** (recommended with `allow_fallback=False` so `gemini-4-hydrogen` stays untouched; waiting for user OK).
+### Done (Unanswerable Suites Re-Run With HyDE On)
+- Ran both unanswerable suites (`10` easy + `10` hard = `20` questions) through the current `answer` pipeline (`3g` HyDE `w=0.50` + `3d` boost `0.06` + `qfilter_v2`, `allow_fallback=False`, `gemini-3.1-flash-lite`, `<15 RPM`, read-only DB; **`20` HyDE + `20` answer = `40` calls**, `0` errors):
+  - Easy (`results/refusal_eval_hyde.json`): `similarity_threshold=0/10` (`top_raw_similarity` `0.6501–0.8627`, up from `0.4651` on `unans_01` without HyDE), **`model=10/10`**, `citation_check=0/10`, `not_refused=0/10`, `error=0/10`.
+  - Hard (`results/hard_refusal_eval_hyde.json`): `similarity_threshold=0/10` (`top_raw_similarity` `0.7363–0.8232`), **`model=10/10`**, `citation_check=0/10`, `not_refused=0/10`, `error=0/10`.
+  - Updated `README.md` with the measured results and limitation that HyDE lifts off-topic similarity past the `0.50` gate (`0/20` stopped pre-LLM; `20/20` refused by the model).
+- Project close-out complete (`test` run frozen & disclosed, `answer` wired to `3g+3d`, read-only DB role verified, blind model grades + risk-diff v2 grades recorded, unanswerables verified with HyDE on).

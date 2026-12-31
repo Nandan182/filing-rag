@@ -78,8 +78,11 @@ Across `84` PDFs / `12,013` pages: `0/84` failed, `93` low-text pages (`< 50` ch
 | `gemini-4-hydrogen` | `17/18` / `1` | `10` / `3` / `5` | `8` | `1` | `2` | `8` | `23,103.6 / 9,405.5 ms` |
 
 - **Unanswerable refusal evaluations (`gemini-3.1-flash-lite`; skipped for `helium` and `hydrogen`):**
-  - Easy synthetic (`10` q, [`results/refusal_eval.json`](results/refusal_eval.json)): `1` `similarity_threshold`, `9` `model`, `0` `citation_check`, `0` `not_refused`.
-  - Harder covered-company unreported metrics (`10` q, [`results/hard_refusal_eval.json`](results/hard_refusal_eval.json)): `0` `similarity_threshold`, `10` `model`, `0` `citation_check`, `0` `not_refused`.
+  - Without HyDE — easy synthetic (`10` q, [`results/refusal_eval.json`](results/refusal_eval.json)): `1` `similarity_threshold`, `9` `model`, `0` `citation_check`, `0` `not_refused`.
+  - Without HyDE — harder covered-company metrics (`10` q, [`results/hard_refusal_eval.json`](results/hard_refusal_eval.json)): `0` `similarity_threshold`, `10` `model`, `0` `citation_check`, `0` `not_refused`.
+  - **With current HyDE pipeline (`3g+3d`, `qfilter_v2`, `allow_fallback=False`, `40` calls total: `20` HyDE + `20` answer):**
+    - Easy synthetic (`10` q, [`results/refusal_eval_hyde.json`](results/refusal_eval_hyde.json)): `0` `similarity_threshold` (`top_raw_similarity` `0.6501–0.8627`), **`10` `model`**, `0` `citation_check`, `0` `not_refused`, `0` `error`.
+    - Harder covered-company metrics (`10` q, [`results/hard_refusal_eval_hyde.json`](results/hard_refusal_eval_hyde.json)): `0` `similarity_threshold` (`top_raw_similarity` `0.7363–0.8232`), **`10` `model`**, `0` `citation_check`, `0` `not_refused`, `0` `error`.
 
 ## SEC XBRL Number Verification
 
@@ -116,7 +119,7 @@ Across `84` PDFs / `12,013` pages: `0/84` failed, `93` low-text pages (`< 50` ch
 1. **Test split reuse:** the `100`-question `test` split has now been evaluated three times (`eval_test_baseline.json`, `eval_test_qfilter_v2.json`, and `eval_test_3g_3d.json`).
 2. **Risk comparison is experimental:** after the verifier, 11 of 16 decided items in the fresh 20-item v2 sample were correct (2 unsure, 2 downgraded; `5` remained wrong).
 3. **Small-sample model comparison:** the blind human-graded comparison covered `18` `tune` questions; `gemini-helium` and `gemini-4-hydrogen` were not evaluated on the unanswerable refusal suites.
-4. **HyDE dependency & cost:** `answer` now makes one extra `gemini-3.1-flash-lite` call per query for HyDE (`~1.3 s` mean on `test`), falling back to plain `vector_exact` + `qfilter_v2` on any failure; unanswerable refusal suites have not yet been re-run with HyDE enabled.
+4. **HyDE dependency, cost, and similarity gate:** `answer` makes one extra `gemini-3.1-flash-lite` call per query for HyDE (`~1.3 s` mean on `test`), falling back to plain `vector_exact` + `qfilter_v2` on failure. Because SEC-style HyDE text lifts similarity even for off-topic queries (`0.6501–0.8627` on the easy unanswerable suite), the `0.50` pre-LLM gate caught `0/20` unanswerable questions with HyDE on; refusal relied on the model (`20/20` refused) and citation checks.
 5. **Verification scope:** quote matching checks exact substring or token overlap, not semantic entailment; XBRL `"match"` confirms only that single figure/period/unit; `hard_refusal_eval.json` retains `all_absence_checks_zero: false` for raw substring hits (documented with word-boundary checks in [`PROJECT_LOG.md`](PROJECT_LOG.md)).
 6. **Retrieval / eval gaps:** `doc@k`/`page@k` are `—` on the frozen unfiltered `test` baseline; end-to-end LLM answer generation has not been evaluated on the `100` `test` questions; keyword/BM25 baselines do not index document titles/years; `eval_test_3g_3d.json` logged `fallback_reasons: {"unknown": 12}` due to reading key `reason` instead of `fallback_reason`.
 7. **Prompt-injection & HTML parsing:** heuristic regexes cannot guarantee detection of novel indirect prompt injection (structural safety relies on zero LLM tools).

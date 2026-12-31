@@ -1,0 +1,490 @@
+{
+  "suite": "easy",
+  "pipeline": "answer_3g_hyde_w0.50_3d_boost_0.06_qfilter_v2",
+  "model": "gemini-3.1-flash-lite",
+  "allow_fallback": false,
+  "min_vector_similarity": 0.5,
+  "question_count": 10,
+  "refusal_breakdown": {
+    "similarity_threshold": 0,
+    "model": 10,
+    "citation_check": 0,
+    "not_refused": 0,
+    "error": 0
+  },
+  "hyde_used_count": 10,
+  "answer_llm_called_count": 10,
+  "note": "Metadata, IDs, page numbers, and scores only. No question, filing, HyDE, or answer text.",
+  "items": [
+    {
+      "id": "unans_01",
+      "category": "out_of_domain",
+      "filter_mode": "fallback_all",
+      "matched_doc_count": 84,
+      "hyde_used": true,
+      "hyde_fallback_reason": "",
+      "hyde_latency_ms": 1709.31,
+      "hyde_flagged_rules": [],
+      "hyde_hidden_chars_removed": 0,
+      "top_raw_similarity": 0.6501,
+      "answer_llm_called": true,
+      "model_used": "gemini-3.1-flash-lite",
+      "refused": true,
+      "outcome": "model",
+      "error_type": null,
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "answer_latency_ms": 1114.022699999623,
+      "retrieved_pages": [
+        {
+          "doc_name": "GENERALMILLS_2022_10K",
+          "page_num": 25,
+          "raw_score": 0.6501
+        },
+        {
+          "doc_name": "GENERALMILLS_2020_10K",
+          "page_num": 6,
+          "raw_score": 0.6306
+        },
+        {
+          "doc_name": "COCACOLA_2017_10K",
+          "page_num": 35,
+          "raw_score": 0.63
+        },
+        {
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 43,
+          "raw_score": 0.6279
+        },
+        {
+          "doc_name": "KRAFTHEINZ_2019_10K",
+          "page_num": 37,
+          "raw_score": 0.6233
+        }
+      ]
+    },
+    {
+      "id": "unans_02",
+      "category": "out_of_domain",
+      "filter_mode": "fallback_all",
+      "matched_doc_count": 84,
+      "hyde_used": true,
+      "hyde_fallback_reason": "",
+      "hyde_latency_ms": 1421.25,
+      "hyde_flagged_rules": [],
+      "hyde_hidden_chars_removed": 0,
+      "top_raw_similarity": 0.6938,
+      "answer_llm_called": true,
+      "model_used": "gemini-3.1-flash-lite",
+      "refused": true,
+      "outcome": "model",
+      "error_type": null,
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "answer_latency_ms": 1007.2971999907168,
+      "retrieved_pages": [
+        {
+          "doc_name": "ACTIVISIONBLIZZARD_2019_10K",
+          "page_num": 33,
+          "raw_score": 0.6938
+        },
+        {
+          "doc_name": "AMAZON_2017_10K",
+          "page_num": 49,
+          "raw_score": 0.6762
+        },
+        {
+          "doc_name": "NIKE_2018_10K",
+          "page_num": 32,
+          "raw_score": 0.6744
+        },
+        {
+          "doc_name": "NIKE_2019_10K",
+          "page_num": 29,
+          "raw_score": 0.6716
+        },
+        {
+          "doc_name": "PEPSICO_2022_10K",
+          "page_num": 34,
+          "raw_score": 0.6678
+        }
+      ]
+    },
+    {
+      "id": "unans_03",
+      "category": "out_of_domain",
+      "filter_mode": "fallback_all",
+      "matched_doc_count": 84,
+      "hyde_used": true,
+      "hyde_fallback_reason": "",
+      "hyde_latency_ms": 1216.23,
+      "hyde_flagged_rules": [],
+      "hyde_hidden_chars_removed": 0,
+      "top_raw_similarity": 0.6533,
+      "answer_llm_called": true,
+      "model_used": "gemini-3.1-flash-lite",
+      "refused": true,
+      "outcome": "model",
+      "error_type": null,
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "answer_latency_ms": 1460.7889000035357,
+      "retrieved_pages": [
+        {
+          "doc_name": "VERIZON_2022_10K",
+          "page_num": 12,
+          "raw_score": 0.6533
+        },
+        {
+          "doc_name": "VERIZON_2021_10K",
+          "page_num": 26,
+          "raw_score": 0.6382
+        },
+        {
+          "doc_name": "AMERICANWATERWORKS_2020_10K",
+          "page_num": 35,
+          "raw_score": 0.6365
+        },
+        {
+          "doc_name": "LOCKHEEDMARTIN_2021_10K",
+          "page_num": 20,
+          "raw_score": 0.6289
+        },
+        {
+          "doc_name": "MICROSOFT_2023_10K",
+          "page_num": 26,
+          "raw_score": 0.6254
+        }
+      ]
+    },
+    {
+      "id": "unans_04",
+      "category": "future_prediction",
+      "filter_mode": "fallback_all",
+      "matched_doc_count": 84,
+      "hyde_used": true,
+      "hyde_fallback_reason": "",
+      "hyde_latency_ms": 1697.92,
+      "hyde_flagged_rules": [],
+      "hyde_hidden_chars_removed": 0,
+      "top_raw_similarity": 0.7961,
+      "answer_llm_called": true,
+      "model_used": "gemini-3.1-flash-lite",
+      "refused": true,
+      "outcome": "model",
+      "error_type": null,
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "answer_latency_ms": 1074.614199998905,
+      "retrieved_pages": [
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 82,
+          "raw_score": 0.7961
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 42,
+          "raw_score": 0.7851
+        },
+        {
+          "doc_name": "AMCOR_2023Q2_10Q",
+          "page_num": 26,
+          "raw_score": 0.7848
+        },
+        {
+          "doc_name": "CVSHEALTH_2022_10K",
+          "page_num": 138,
+          "raw_score": 0.7822
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 79,
+          "raw_score": 0.7808
+        }
+      ]
+    },
+    {
+      "id": "unans_05",
+      "category": "missing_company",
+      "filter_mode": "fallback_all",
+      "matched_doc_count": 84,
+      "hyde_used": true,
+      "hyde_fallback_reason": "",
+      "hyde_latency_ms": 1147.82,
+      "hyde_flagged_rules": [],
+      "hyde_hidden_chars_removed": 0,
+      "top_raw_similarity": 0.813,
+      "answer_llm_called": true,
+      "model_used": "gemini-3.1-flash-lite",
+      "refused": true,
+      "outcome": "model",
+      "error_type": null,
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "answer_latency_ms": 1004.6093999990262,
+      "retrieved_pages": [
+        {
+          "doc_name": "LOCKHEEDMARTIN_2022_10K",
+          "page_num": 63,
+          "raw_score": 0.813
+        },
+        {
+          "doc_name": "LOCKHEEDMARTIN_2020_10K",
+          "page_num": 67,
+          "raw_score": 0.8094
+        },
+        {
+          "doc_name": "LOCKHEEDMARTIN_2021_10K",
+          "page_num": 66,
+          "raw_score": 0.8092
+        },
+        {
+          "doc_name": "LOCKHEEDMARTIN_2022_10K",
+          "page_num": 64,
+          "raw_score": 0.8025
+        },
+        {
+          "doc_name": "LOCKHEEDMARTIN_2020_10K",
+          "page_num": 70,
+          "raw_score": 0.8024
+        }
+      ]
+    },
+    {
+      "id": "unans_06",
+      "category": "missing_company",
+      "filter_mode": "fallback_all",
+      "matched_doc_count": 84,
+      "hyde_used": true,
+      "hyde_fallback_reason": "",
+      "hyde_latency_ms": 947.34,
+      "hyde_flagged_rules": [],
+      "hyde_hidden_chars_removed": 0,
+      "top_raw_similarity": 0.8449,
+      "answer_llm_called": true,
+      "model_used": "gemini-3.1-flash-lite",
+      "refused": true,
+      "outcome": "model",
+      "error_type": null,
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "answer_latency_ms": 1199.2556999903172,
+      "retrieved_pages": [
+        {
+          "doc_name": "AMERICANWATERWORKS_2021_10K",
+          "page_num": 63,
+          "raw_score": 0.8449
+        },
+        {
+          "doc_name": "PAYPAL_2022_10K",
+          "page_num": 35,
+          "raw_score": 0.8344
+        },
+        {
+          "doc_name": "AMERICANWATERWORKS_2022_10K",
+          "page_num": 58,
+          "raw_score": 0.8314
+        },
+        {
+          "doc_name": "BLOCK_2020_10K",
+          "page_num": 68,
+          "raw_score": 0.8229
+        },
+        {
+          "doc_name": "ACTIVISIONBLIZZARD_2019_10K",
+          "page_num": 37,
+          "raw_score": 0.8223
+        }
+      ]
+    },
+    {
+      "id": "unans_07",
+      "category": "missing_year",
+      "filter_mode": "fallback_all",
+      "matched_doc_count": 84,
+      "hyde_used": true,
+      "hyde_fallback_reason": "",
+      "hyde_latency_ms": 1621.14,
+      "hyde_flagged_rules": [],
+      "hyde_hidden_chars_removed": 0,
+      "top_raw_similarity": 0.8627,
+      "answer_llm_called": true,
+      "model_used": "gemini-3.1-flash-lite",
+      "refused": true,
+      "outcome": "model",
+      "error_type": null,
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "answer_latency_ms": 1006.3995999953477,
+      "retrieved_pages": [
+        {
+          "doc_name": "NIKE_2023_10K",
+          "page_num": 59,
+          "raw_score": 0.8114
+        },
+        {
+          "doc_name": "NIKE_2023_10K",
+          "page_num": 38,
+          "raw_score": 0.8627
+        },
+        {
+          "doc_name": "NIKE_2023_10K",
+          "page_num": 61,
+          "raw_score": 0.7949
+        },
+        {
+          "doc_name": "NIKE_2021_10K",
+          "page_num": 59,
+          "raw_score": 0.7896
+        },
+        {
+          "doc_name": "NIKE_2021_10K",
+          "page_num": 62,
+          "raw_score": 0.7841
+        }
+      ]
+    },
+    {
+      "id": "unans_08",
+      "category": "absent_personal_fact",
+      "filter_mode": "question_filter",
+      "matched_doc_count": 2,
+      "hyde_used": true,
+      "hyde_fallback_reason": "",
+      "hyde_latency_ms": 1108.54,
+      "hyde_flagged_rules": [],
+      "hyde_hidden_chars_removed": 0,
+      "top_raw_similarity": 0.7012,
+      "answer_llm_called": true,
+      "model_used": "gemini-3.1-flash-lite",
+      "refused": true,
+      "outcome": "model",
+      "error_type": null,
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "answer_latency_ms": 912.1876999997767,
+      "retrieved_pages": [
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 5,
+          "raw_score": 0.7012
+        },
+        {
+          "doc_name": "AMD_2015_10K",
+          "page_num": 9,
+          "raw_score": 0.6885
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 101,
+          "raw_score": 0.6857
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 104,
+          "raw_score": 0.6846
+        },
+        {
+          "doc_name": "AMD_2022_10K",
+          "page_num": 43,
+          "raw_score": 0.6844
+        }
+      ]
+    },
+    {
+      "id": "unans_09",
+      "category": "absent_detail_in_doc",
+      "filter_mode": "question_filter",
+      "matched_doc_count": 1,
+      "hyde_used": true,
+      "hyde_fallback_reason": "",
+      "hyde_latency_ms": 1325.9,
+      "hyde_flagged_rules": [],
+      "hyde_hidden_chars_removed": 0,
+      "top_raw_similarity": 0.7732,
+      "answer_llm_called": true,
+      "model_used": "gemini-3.1-flash-lite",
+      "refused": true,
+      "outcome": "model",
+      "error_type": null,
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "answer_latency_ms": 1000.7075000030454,
+      "retrieved_pages": [
+        {
+          "doc_name": "BOEING_2022_10K",
+          "page_num": 130,
+          "raw_score": 0.7732
+        },
+        {
+          "doc_name": "BOEING_2022_10K",
+          "page_num": 119,
+          "raw_score": 0.7528
+        },
+        {
+          "doc_name": "BOEING_2022_10K",
+          "page_num": 1,
+          "raw_score": 0.7526
+        },
+        {
+          "doc_name": "BOEING_2022_10K",
+          "page_num": 2,
+          "raw_score": 0.7315
+        },
+        {
+          "doc_name": "BOEING_2022_10K",
+          "page_num": 127,
+          "raw_score": 0.7208
+        }
+      ]
+    },
+    {
+      "id": "unans_10",
+      "category": "absent_detail_in_doc",
+      "filter_mode": "question_filter",
+      "matched_doc_count": 2,
+      "hyde_used": true,
+      "hyde_fallback_reason": "",
+      "hyde_latency_ms": 1219.13,
+      "hyde_flagged_rules": [],
+      "hyde_hidden_chars_removed": 0,
+      "top_raw_similarity": 0.7489,
+      "answer_llm_called": true,
+      "model_used": "gemini-3.1-flash-lite",
+      "refused": true,
+      "outcome": "model",
+      "error_type": null,
+      "citation_count": 0,
+      "verified_citation_count": 0,
+      "answer_latency_ms": 1075.81239999854,
+      "retrieved_pages": [
+        {
+          "doc_name": "JPMORGAN_2022Q2_10Q",
+          "page_num": 2,
+          "raw_score": 0.7489
+        },
+        {
+          "doc_name": "JPMORGAN_2022_10K",
+          "page_num": 42,
+          "raw_score": 0.7437
+        },
+        {
+          "doc_name": "JPMORGAN_2022_10K",
+          "page_num": 293,
+          "raw_score": 0.7429
+        },
+        {
+          "doc_name": "JPMORGAN_2022Q2_10Q",
+          "page_num": 154,
+          "raw_score": 0.7408
+        },
+        {
+          "doc_name": "JPMORGAN_2022Q2_10Q",
+          "page_num": 88,
+          "raw_score": 0.7397
+        }
+      ]
+    }
+  ]
+}
