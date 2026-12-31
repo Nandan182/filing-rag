@@ -85,6 +85,14 @@ from filing_rag.evaluate import (
     recall_at_k,
     render_results_table_md,
 )
+from filing_rag.experiments import (
+    apply_financial_statement_boost,
+    blend_hyde_query_vector,
+    format_chunk_prefix,
+    is_financial_statement_page,
+    is_metric_question,
+    score_pages_then_chunks,
+)
 from filing_rag.pdf_chunker import (
     DocumentParseResult,
     ParsedPage,
@@ -2366,3 +2374,57 @@ def test_readonly_database_url_fails_closed_and_is_hidden_from_repr() -> None:
     )
     assert cfg.database_url == ""
     assert ro_marker not in repr(cfg)
+
+
+def test_retrieval_experiment_helpers() -> None:
+    pref = format_chunk_prefix(
+        "MICROSOFT_2023_10K",
+        95,
+        "CONSOLIDATED STATEMENTS OF INCOME\nRevenue 211,915\n",
+    )
+    assert "Company: Microsoft" in pref
+    assert "Period: 2023" in pref
+    assert "Form: 10K" in pref
+    assert "Page: 95" in pref
+    assert "CONSOLIDATED STATEMENTS OF INCOME" in pref
+
+    assert is_metric_question("What was FY2023 revenue?") is True
+    assert is_metric_question("Who is the CEO?") is False
+    stmt_page = "Consolidated Balance Sheets\n" + " ".join(str(1000 + i) for i in range(20))
+    toc_page = "Table of Contents\nConsolidated Balance Sheets ... page 55\n"
+    assert is_financial_statement_page(stmt_page) is True
+    assert is_financial_statement_page(toc_page) is False
+
+    hits = [PageHit("D", 1, 0.72, 1), PageHit("D", 55, 0.70, 2)]
+    boosted = apply_financial_statement_boost(
+        hits,
+        {("D", 1): toc_page, ("D", 55): stmt_page},
+        "What were total assets?",
+        boost=0.04,
+        top_k=2,
+    )
+    assert boosted[0].page_num == 55
+    # Non-metric questions are never boosted.
+    unchanged = apply_financial_statement_boost(
+        hits,
+        {("D", 1): toc_page, ("D", 55): stmt_page},
+        "Describe corporate governance.",
+        boost=0.04,
+        top_k=2,
+    )
+    assert unchanged[0].page_num == 1
+
+    # Whole-page pooling favors consistent page over single noisy chunk.
+    ranked = score_pages_then_chunks(
+        [1.0, 0.0],
+        {
+            ("D", 1): [[1.0, 0.0], [0.0, 1.0], [0.0, 1.0]],
+            ("D", 2): [[0.9, 0.4], [0.9, 0.4]],
+        },
+        page_weight=0.7,
+        top_k=2,
+    )
+    assert ranked[0].page_num == 2
+
+    blended = blend_hyde_query_vector([1.0, 0.0], [0.0, 1.0], hyde_weight=0.5)
+    assert abs((blended[0] ** 2 + blended[1] ** 2) - 1.0) < 1e-6

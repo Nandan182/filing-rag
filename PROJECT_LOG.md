@@ -329,3 +329,12 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
 
 ### Pending Approval
 - Awaiting OK on running **`64`** Gemini calls for Item 2 v2 (then building the fresh 20-item offline grading page from the new results excluding old 20 passage texts) and whether to keep or remove the similarity-only downgrade.
+
+## 2026-12-31 — Item 3b/3c/3d Fast Retrieval Experiments (`tune/qfilter_v2`)
+
+### Done
+- Added `src/filing_rag/experiments.py` (prefix builder, metric-question/statement-page boost, whole-page pooling, `pypdf` layout table extractor, HyDE blender) and unit test `test_retrieval_experiment_helpers()` (`35` tests passing with `pgvector` blocked, `ruff` clean).
+- Measured `3b`, `3c`, `3d` on `50` `tune` questions (`qfilter_v2`; baseline `0.4200 / 0.3417`; keep gate `recall@5 >= 0.4600` AND `MRR@10 >= 0.3417`; `results/item3_fast_experiments.json`):
+  - `3c` whole-page pooling: **rejected** (`alpha=0.3`: `0.4400/0.3421`, `0.5`: `0.3500/0.3193`, `0.7`: `0.3500/0.3024`, `1.0`: `0.3300/0.2604`).
+  - `3d` financial-statement page boost (metric questions only): **KEEP** (`0.02`: `0.4600/0.3564`, `0.04`: `0.4700/0.3620`, `0.06`: **`0.4700/0.3718`**, `doc@5=49/50`, `page@5=25/50`).
+  - `3b` `pypdf` layout extraction (`272` dense-table top-30 candidate pages, `734` chunks, label-free): **KEEP** (**`0.4700/0.3620`**, `doc@5=49/50`, `page@5=25/50`).
