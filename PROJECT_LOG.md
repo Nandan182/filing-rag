@@ -460,5 +460,10 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
 - Fixed: removed nested `maxItems` from `ANSWER_V2_RESPONSE_SCHEMA` (strict Python bounds remain enforced in `parse_answer_v2_json()`), added redacted `error.message` extraction on non-200 responses, and added fail-fast on HTTP `400/401/403/404`.
 - Stopped immediately without making extra calls beyond the `36`-call cap. Daily quota logged (`2026-12-31`): `408` attempts recorded (`~92` remaining est. if `400`s counted against RPD).
 
-### Pending Approval
-- Run **1** schema smoke call + **36** `tune` benchmark calls (`2 × 18`) on `gemini-3.1-flash-lite` (or wait for daily RPD reset if preferred).
+### Done (Live Schema Smoke Probe & `36`-Call `tune` Benchmark — `e83392f` Schema Fix Confirmed)
+- 1-call schema smoke probe on `gemini-3.1-flash-lite` returned **`HTTP 200`** (`verdict_status="pass"`, `cits="1/1"`, `calcs=1`, `1,189.5 ms`), confirming nested `maxItems` was the root cause of the earlier `HTTP 400`s.
+- Ran `36`-call `tune` benchmark (`results/tune_verifier_v2_eval.json`, `2 × 18`, `allow_fallback=False`, `temperature=0.0`, `0` new HyDE/rerank calls, zero `test` split access):
+  - **Baseline (`qfilter_v2 + v1`):** `9/18` gold-in-top-5, `13` answered / `5` refused / `0` err, `19/19` cit (`100%`), `0` calcs / `0` reconciled, `6/18` auto-correct, `p50=1,316.99 ms` / `p95=2,617.44 ms`.
+  - **Pass 2 (`qfilter_v2 + verifier_v2`):** `9/18` gold-in-top-5, `11` answered / `7` refused / `0` err / `0` `needs_review`, `16/16` cit (`100%`), `3` calcs / `1` reconciled (**`04080`: `3.43 → 3.46`!**; **`00684`: refused cleanly!**), **`8/18` auto-correct** (`7/9` gold-in-top-5!), `p50=1,555.33 ms` / `p95=2,926.39 ms`.
+  - **Full Preview (`Upgrade C v2 + verifier_v2`):** **`14/18` gold-in-top-5** (`+5`!), `14` answered / `2` refused / `2` `AnswerValidationError` (`00684`, `02119`) / `0` `needs_review`, `22/22` cit (`100%`), **`8` calcs / `4` answers reconciled** (`04080`: `3.43 → 3.46`; `03838`: `101.4 → 101.5`; `00790`: `0.845668 → 0.85`; `00799`: `0.5728 → 0.57`, `0.5311 → 0.53`), `8/18` auto-correct (`7/14` gold-in-top-5), `p50=1,643.80 ms` / `p95=3,689.38 ms`.
+- Quota logged (`2026-12-31`, `gemini-3.1-flash-lite`): **`445 / 500`** (`~55` remaining est.).
