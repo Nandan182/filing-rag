@@ -447,3 +447,18 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
   - `gemini-3.5-flash-lite`: `17/18` ok (`1` `HTTP 503`, `0` `429`), `6` refusals, `11/18` answered, `15/15` citations verified (`100%`), `auto_correct = 9/18` (`8/9` gold-in-top-5), `p50=1,780.33 ms` / `p95=2,890.09 ms`.
 - Diff check (key result): all `3` `auto_correct` gains (`00494`, `01163`, `01244`) were already human-graded `correct` on `3.1-flash-lite`; on **`04080`** (gold `3.46`), `3.5-flash-lite` gave **`3.48`** (worse arithmetic drift than `3.1`'s **`3.45`**; both passed `1.5%` auto-tolerance). `3.5` refused `00684` (better than `3.1`'s wrong answer) and `00206` (worse than `3.1`'s correct answer), and hit `503` on `00799`.
 - Kept `gemini-3.1-flash-lite` as default primary; deterministic Python arithmetic is needed to fix `04080`.
+
+## 2026-12-31 — Pure-AST Calculator (`calculator.py`) & Verifier v2 (`verifier_v2.py`)
+
+### Done (STRICTLY `tune` split; `cli.py` defaults unchanged; `test` split NOT read or run)
+- Added `src/filing_rag/calculator.py`: pure-AST `Decimal` evaluator (`ast.parse(..., mode="eval")`, never `eval`/`exec`, strict node/depth `<=12`/nodes `<=50`/chars `<=200`/exponent `<=10`/integer-only power, `ROUND_HALF_UP`).
+- Added `src/filing_rag/verifier_v2.py`: anti-metric-substitution system prompt, structured `calculations` schema, operand quote + value grounding on verified cited pages, `> 0.005` abs / `> 0.2%` rel mismatch detection, deterministic answer reconciliation (`math_reconciled=True`), citation-completeness and `xbrl_mismatch` `"needs_review"` gates.
+- Added unit tests (`41 passed`, `ruff` clean, `bandit` exit `0`, leak check clean).
+
+### Failed / Blocked (Honest Report)
+- Live `36`-call `tune` benchmark (`2 × 18`, `gemini-3.1-flash-lite`, `allow_fallback=False`) hit **`HTTP 400`** on all `36/36` calls because `step4_eval_verifier_v2.py` lacked fail-fast on HTTP `400` and `verifier_v2.py` did not yet include the redacted `error.message` snippet. Likely cause: nested `maxItems` (`5 × 12`) in `ANSWER_V2_RESPONSE_SCHEMA` (not yet confirmed live).
+- Fixed: removed nested `maxItems` from `ANSWER_V2_RESPONSE_SCHEMA` (strict Python bounds remain enforced in `parse_answer_v2_json()`), added redacted `error.message` extraction on non-200 responses, and added fail-fast on HTTP `400/401/403/404`.
+- Stopped immediately without making extra calls beyond the `36`-call cap. Daily quota logged (`2026-12-31`): `408` attempts recorded (`~92` remaining est. if `400`s counted against RPD).
+
+### Pending Approval
+- Run **1** schema smoke call + **36** `tune` benchmark calls (`2 × 18`) on `gemini-3.1-flash-lite` (or wait for daily RPD reset if preferred).

@@ -33,6 +33,11 @@ from filing_rag.answers import (
     score_answer_correctness,
     verify_citations,
 )
+from filing_rag.calculator import (
+    UnsafeExpressionError,
+    evaluate_financial_formula,
+    round_financial,
+)
 from filing_rag.cli import main as cli_main
 from filing_rag.config import (
     BGE_QUERY_PREFIX,
@@ -140,6 +145,12 @@ from filing_rag.upgrades import (
     infer_target_docs_v3,
     rerank_pages_listwise_gemini,
     rerank_pages_listwise_gemini_v2,
+)
+from filing_rag.verifier_v2 import (
+    CalcOperand,
+    GeminiAnswerV2Client,
+    ParsedCalculation,
+    verify_and_reconcile_calculations,
 )
 from filing_rag.xbrl import (
     SECAPIError,
@@ -2817,3 +2828,156 @@ def test_listwise_reranker_v2_snippet_exact8_schema_and_backfill() -> None:
     assert res.backfilled_count == 6
     assert [h.page_num for h in res.hits] == [7, 4, 1, 2, 3, 5, 6, 8]
     assert [h.score for h in res.hits] == [cands[i].score for i in [6, 3, 0, 1, 2, 4, 5, 7]]
+
+
+def test_calculator_decimal_math_and_ast_security() -> None:
+    from decimal import Decimal
+
+    res = evaluate_financial_formula(
+        "cogs / ((inv_2021 + inv_2020) / 2)",
+        {"cogs": 24576, "inv_2021": 6854, "inv_2020": 7367},
+        rounding_decimals=2,
+    )
+    assert res.rounded_value == Decimal("3.46")
+    assert res.rounded_float == 3.46
+    assert round_financial(Decimal("3.455"), 2) == Decimal("3.46")
+
+    # Division by zero and oversized / unsafe AST nodes rejected.
+    for bad_expr in [
+        "10 / 0",
+        "__import__('os').system('id')",
+        "round.__self__",
+        "sum([1, 2, 3])",
+        "[x for x in (1, 2)]",
+        "2 ** 11",
+        "4 ** 0.5",
+        "unknown_var + 1",
+        "1 + " * 60 + "1",
+        "-" * 15 + "1",
+    ]:
+        with pytest.raises(UnsafeExpressionError):
+            evaluate_financial_formula(bad_expr, {"a": 1})
+
+
+def test_verifier_v2_reconciles_math_flags_ungrounded_incomplete_cits_and_xbrl_mismatch() -> None:
+    pages = [
+        RetrievedPage("NIKE_2021_10K", 59, 0.80, 1, "Cost of sales $24,576 million in FY2021."),
+        RetrievedPage(
+            "NIKE_2021_10K",
+            61,
+            0.78,
+            2,
+            "Inventories May 31, 2021: $6,854 million; May 31, 2020: $7,367 million.",
+        ),
+    ]
+    ver_cits = verify_citations(
+        [
+            Citation("NIKE_2021_10K", 59, "Cost of sales $24,576 million"),
+            Citation("NIKE_2021_10K", 61, "Inventories May 31, 2021: $6,854 million"),
+        ],
+        pages,
+    )
+    calc_04080 = ParsedCalculation(
+        label="inventory_turnover",
+        operands=(
+            CalcOperand(
+                "cogs", 24576, "USD_millions", "NIKE_2021_10K", 59, "Cost of sales $24,576"
+            ),
+            CalcOperand("inv_2021", 6854, "USD_millions", "NIKE_2021_10K", 61, "$6,854 million"),
+            CalcOperand("inv_2020", 7367, "USD_millions", "NIKE_2021_10K", 61, "$7,367 million"),
+        ),
+        formula="cogs / ((inv_2021 + inv_2020) / 2)",
+        result_unit="ratio",
+        claimed_result=3.45,
+        rounding_decimals=2,
+    )
+    text_out, audits, mismatch, reconciled, flags = verify_and_reconcile_calculations(
+        [calc_04080],
+        "Nike's FY2021 inventory turnover ratio was 3.45.",
+        ver_cits,
+        pages,
+    )
+    assert mismatch is True and reconciled is True and not flags
+    assert "3.46" in text_out and "3.45" not in text_out
+    assert audits[0]["computed_value"] == 3.46
+
+    # Ungrounded operand is flagged and NOT reconciled.
+    bad_calc = ParsedCalculation(
+        label="bad_ratio",
+        operands=(CalcOperand("x", 99999, "USD", "NIKE_2021_10K", 59, "Cost of sales $24,576"),),
+        formula="x * 2",
+        result_unit="USD",
+        claimed_result=10.0,
+        rounding_decimals=2,
+    )
+    _t2, a2, mm2, rec2, f2 = verify_and_reconcile_calculations(
+        [bad_calc], "Val is 10.0", ver_cits, pages
+    )
+    assert mm2 is False and rec2 is False
+    assert "operand_ungrounded" in f2
+    assert a2[0]["status"] == "operand_ungrounded"
+
+    # Incomplete citations + XBRL mismatch flag verdict_status="needs_review".
+    class _MismatchXBRL:
+        def resolve_cik(self, _c: str, *, refresh: bool = False) -> str:
+            del refresh
+            return "0000320187"
+
+        def get_company_facts(self, _cik: str, *, refresh: bool = False) -> dict[str, Any]:
+            del refresh
+            return {
+                "facts": {
+                    "us-gaap": {
+                        "CostOfGoodsAndServicesSold": {
+                            "units": {
+                                "USD": [
+                                    {
+                                        "start": "2020-06-01",
+                                        "end": "2021-05-31",
+                                        "val": 99000000000,
+                                        "form": "10-K",
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+
+    def fake_v2_transport(_req: Any, _timeout: int) -> tuple[int, bytes]:
+        payload = {
+            "refused": False,
+            "refusal_reason": "",
+            "answer": "Cost of sales was $24,576 million.",
+            "citations": [
+                {
+                    "doc_name": "NIKE_2021_10K",
+                    "page_num": 59,
+                    "quote": "Cost of sales $24,576 million",
+                },
+                {"doc_name": "NIKE_2021_10K", "page_num": 61, "quote": "fabricated quote xyz"},
+            ],
+            "numeric_claims": [
+                {
+                    "company": "Nike",
+                    "metric": "cost_of_revenue",
+                    "value": 24576000000,
+                    "unit": "USD",
+                    "period_kind": "annual",
+                    "period_start": "2020-06-01",
+                    "period_end": "2021-05-31",
+                }
+            ],
+            "calculations": [],
+        }
+        return 200, json.dumps(
+            {"candidates": [{"content": {"parts": [{"text": json.dumps(payload)}]}}]}
+        ).encode("utf-8")
+
+    client = GeminiAnswerV2Client("test-v2-key-marker", transport=fake_v2_transport)
+    out = client.answer("What was FY21 cost of sales?", pages, xbrl_client=_MismatchXBRL())
+    assert out.verdict_status == "needs_review"
+    assert out.verified_citation_count == 1
+    assert out.unverified_citation_count == 1
+    assert "incomplete_citation_verification" in out.gate_flags
+    assert "xbrl_mismatch" in out.gate_flags
