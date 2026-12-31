@@ -264,3 +264,13 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
 - Added `risk-diff` CLI subcommand in `src/filing_rag/cli.py` (local-only by default, `--run-llm` gated by `--max-calls 50` unless `--allow-over-max`, `<15 RPM` default `4.5 s` interval, metadata-only `--output`, optional gitignored `--review-output`).
 - Added `test_risk_diff_cli_local_only_and_max_calls_guard()` (`30` total tests passing with `pgvector` blocked, `ruff` clean).
 - Saved zero-model-call replay of the MGM and MSFT XBRL close-out checks to `results/xbrl_closeout_checks.json`: MGM `total_assets` `$416,420,000` vs `$42,905,829,000` → `mismatch`; MSFT FY2023 `revenue` `$211,915,000,000` → `match`.
+
+## 2026-12-31 — Step 3a: `tune/qfilter_v2` Evaluation & Config Freeze
+
+### Done
+- Added `qfilter_search_pages()` in `src/filing_rag/ablations.py` (fixed `k=rrf_k` bug caught during initial `tune` fallback run) with unit test (`31` total passing with `pgvector` blocked, `ruff` clean).
+- Ran `keyword_or`, `vector_exact`, and `hybrid_rrf_k60` on `tune` (`50` q) with the exact same hardened v2 `qfilter` (`results/eval_tune_qfilter_v2.json`, `results/ranks_tune_qfilter_v2.json`):
+  - `keyword_or`: `recall@5=0.2800`, `MRR@10=0.1838`, `doc@5=46/50`, `page@5=14/50`, `doc@10=48/50`, `page@10=21/50`, `mean=73.37 ms`, `p95=121.14 ms`, `err=0`.
+  - `vector_exact`: `recall@5=0.4200`, `MRR@10=0.3417`, `doc@5=48/50`, `page@5=22/50`, `doc@10=49/50`, `page@10=30/50`, `mean=63.48 ms`, `p95=137.14 ms`, `err=0`.
+  - `hybrid_rrf_k60`: `recall@5=0.3400`, `MRR@10=0.2452`, `doc@5=45/50`, `page@5=18/50`, `doc@10=49/50`, `page@10=28/50`, `mean=143.11 ms`, `p95=231.52 ms`, `err=0`.
+- Frozen configuration written to `results/frozen_qfilter_v2_config.json` with SHA-256 hashes of `ablations.py`, `retrievers.py`, `embeddings.py`, and `config.py` before running `test` once.

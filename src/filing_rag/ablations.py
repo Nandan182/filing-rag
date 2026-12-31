@@ -9,8 +9,15 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from filing_rag.config import DEFAULT_RRF_K
-from filing_rag.retrievers import PageHit, validate_query_text
+from filing_rag.config import DEFAULT_CANDIDATE_PAGES, DEFAULT_RRF_K
+from filing_rag.retrievers import (
+    PageHit,
+    hybrid_rrf_search_pages,
+    keyword_search_pages,
+    reciprocal_rank_fusion,
+    validate_query_text,
+    vector_search_pages,
+)
 
 _WORD_RE = re.compile(r"[a-z0-9]+")
 _YEAR_RE = re.compile(r"\b(?:fy\s*)?(20[12]\d)\b", re.IGNORECASE)
@@ -463,3 +470,39 @@ def vector_search_pages_in_docs(
         PageHit(doc_name=str(doc), page_num=int(pg), score=1.0 - float(dist), rank=idx)
         for idx, (doc, pg, dist) in enumerate(rows, start=1)
     ]
+
+
+def qfilter_search_pages(
+    conn: Any,
+    method: str,
+    query: str,
+    query_embedding: Sequence[float],
+    target_docs: frozenset[str] | None,
+    *,
+    top_k: int = 10,
+    rrf_k: int = DEFAULT_RRF_K,
+    candidate_pages: int = DEFAULT_CANDIDATE_PAGES,
+) -> list[PageHit]:
+    """Run keyword_or, vector_exact, or hybrid_rrf_k60 using the same optional doc filter."""
+    if method == "keyword_or":
+        if target_docs is None:
+            return keyword_search_pages(conn, query, top_k=top_k)
+        return keyword_search_pages_in_docs(conn, query, target_docs, top_k=top_k)
+    if method == "vector_exact":
+        if target_docs is None:
+            return vector_search_pages(conn, query_embedding, top_k=top_k)
+        return vector_search_pages_in_docs(conn, query_embedding, target_docs, top_k=top_k)
+    if method == "hybrid_rrf_k60":
+        if target_docs is None:
+            return hybrid_rrf_search_pages(
+                conn,
+                query,
+                query_embedding,
+                top_k=top_k,
+                k=rrf_k,
+                candidate_pages=candidate_pages,
+            )
+        kw = keyword_search_pages_in_docs(conn, query, target_docs, top_k=candidate_pages)
+        vec = vector_search_pages_in_docs(conn, query_embedding, target_docs, top_k=candidate_pages)
+        return reciprocal_rank_fusion([kw, vec], k=rrf_k, top_k=top_k)
+    raise ValueError(f"Unknown qfilter retrieval method: {method}")

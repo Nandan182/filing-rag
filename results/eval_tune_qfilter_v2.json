@@ -1,0 +1,81 @@
+{
+  "split": "tune",
+  "scope": "qfilter_v2",
+  "seed": 42,
+  "question_count": 50,
+  "corpus_counts": {
+    "documents": 84,
+    "chunks": 26086
+  },
+  "db_size_mb": 160.08,
+  "settings": {
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "embedding_revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+    "chunk_content_tokens": 448,
+    "chunk_overlap_tokens": 64,
+    "rrf_k": 60,
+    "candidate_pages": 100,
+    "vector_index": "none (exact cosine scan)",
+    "qfilter": "infer_target_docs_from_question (v2 hardened aliases)"
+  },
+  "filter_stats": {
+    "matched_questions": 47,
+    "fallback_all": 3,
+    "fallback_reasons": {
+      "no_company_match": 2,
+      "requested_year_not_indexed": 1
+    },
+    "gold_doc_in_filter": 50,
+    "mean_filtered_docs": 1.72
+  },
+  "results": [
+    {
+      "retriever": "keyword_or",
+      "split": "tune",
+      "scope": "qfilter_v2",
+      "question_count": 50,
+      "recall_at_5": 0.28,
+      "mrr_at_10": 0.1838,
+      "doc_hit_at_5": 46,
+      "page_hit_at_5": 14,
+      "doc_hit_at_10": 48,
+      "page_hit_at_10": 21,
+      "mean_latency_ms": 73.37,
+      "total_ms": 3668.63,
+      "error_count": 0,
+      "p95_latency_ms": 121.14
+    },
+    {
+      "retriever": "vector_exact",
+      "split": "tune",
+      "scope": "qfilter_v2",
+      "question_count": 50,
+      "recall_at_5": 0.42,
+      "mrr_at_10": 0.3417,
+      "doc_hit_at_5": 48,
+      "page_hit_at_5": 22,
+      "doc_hit_at_10": 49,
+      "page_hit_at_10": 30,
+      "mean_latency_ms": 63.48,
+      "total_ms": 3173.96,
+      "error_count": 0,
+      "p95_latency_ms": 137.14
+    },
+    {
+      "retriever": "hybrid_rrf_k60",
+      "split": "tune",
+      "scope": "qfilter_v2",
+      "question_count": 50,
+      "recall_at_5": 0.34,
+      "mrr_at_10": 0.2452,
+      "doc_hit_at_5": 45,
+      "page_hit_at_5": 18,
+      "doc_hit_at_10": 49,
+      "page_hit_at_10": 28,
+      "mean_latency_ms": 143.11,
+      "total_ms": 7155.34,
+      "error_count": 0,
+      "p95_latency_ms": 231.52
+    }
+  ]
+}

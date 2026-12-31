@@ -16,6 +16,7 @@ from filing_rag.ablations import (
     BM25PageIndex,
     infer_target_docs_from_question,
     percentile_ms,
+    qfilter_search_pages,
     weighted_reciprocal_rank_fusion,
 )
 from filing_rag.answers import (
@@ -2077,3 +2078,72 @@ def test_risk_diff_cli_local_only_and_max_calls_guard(
     bad_ext = tmp_path / "bad.txt"
     bad_ext.write_text("hi", encoding="utf-8")
     assert cli_main(["risk-diff", "--prev-html", str(bad_ext), "--curr-html", str(curr_html)]) == 2
+
+
+def test_qfilter_search_pages_dispatches_all_three_retrievers_consistently() -> None:
+    calls: list[str] = []
+    hit_kw = [PageHit("DOC_A", 1, 0.9, 1), PageHit("DOC_A", 2, 0.5, 2)]
+    hit_vec = [PageHit("DOC_A", 2, 0.9, 1), PageHit("DOC_A", 3, 0.8, 2)]
+    docs = frozenset({"DOC_A"})
+
+    def _kw_all(conn: object, q: str, *, top_k: int = 10) -> list[PageHit]:
+        calls.append("kw_all")
+        return hit_kw[:top_k]
+
+    def _kw_docs(
+        conn: object, q: str, doc_names: frozenset[str], *, top_k: int = 10
+    ) -> list[PageHit]:
+        calls.append(f"kw_docs:{sorted(doc_names)}")
+        return hit_kw[:top_k]
+
+    def _vec_all(conn: object, emb: list[float], *, top_k: int = 10) -> list[PageHit]:
+        calls.append("vec_all")
+        return hit_vec[:top_k]
+
+    def _vec_docs(
+        conn: object, emb: list[float], doc_names: frozenset[str], *, top_k: int = 10
+    ) -> list[PageHit]:
+        calls.append(f"vec_docs:{sorted(doc_names)}")
+        return hit_vec[:top_k]
+
+    def _hyb_all(
+        conn: object,
+        q: str,
+        emb: list[float],
+        *,
+        top_k: int = 10,
+        k: int = 60,
+        candidate_pages: int = 100,
+    ) -> list[PageHit]:
+        calls.append(f"hyb_all:{k}:{candidate_pages}")
+        return hit_vec[:top_k]
+
+    with (
+        patch("filing_rag.ablations.keyword_search_pages", _kw_all),
+        patch("filing_rag.ablations.keyword_search_pages_in_docs", _kw_docs),
+        patch("filing_rag.ablations.vector_search_pages", _vec_all),
+        patch("filing_rag.ablations.vector_search_pages_in_docs", _vec_docs),
+        patch("filing_rag.ablations.hybrid_rrf_search_pages", _hyb_all),
+    ):
+        assert qfilter_search_pages(None, "keyword_or", "q", [0.1], docs, top_k=2) == hit_kw
+        assert qfilter_search_pages(None, "vector_exact", "q", [0.1], docs, top_k=2) == hit_vec
+        hyb = qfilter_search_pages(
+            None, "hybrid_rrf_k60", "q", [0.1], docs, top_k=2, rrf_k=60, candidate_pages=100
+        )
+        assert (hyb[0].doc_name, hyb[0].page_num) == ("DOC_A", 2)
+        qfilter_search_pages(None, "keyword_or", "q", [0.1], None, top_k=2)
+        qfilter_search_pages(None, "vector_exact", "q", [0.1], None, top_k=2)
+        qfilter_search_pages(
+            None, "hybrid_rrf_k60", "q", [0.1], None, top_k=2, rrf_k=60, candidate_pages=100
+        )
+    assert calls == [
+        "kw_docs:['DOC_A']",
+        "vec_docs:['DOC_A']",
+        "kw_docs:['DOC_A']",
+        "vec_docs:['DOC_A']",
+        "kw_all",
+        "vec_all",
+        "hyb_all:60:100",
+    ]
+    with pytest.raises(ValueError, match="Unknown"):
+        qfilter_search_pages(None, "bogus", "q", [0.1], None)
