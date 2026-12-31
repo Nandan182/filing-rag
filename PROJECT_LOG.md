@@ -437,3 +437,13 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
   - Reranker latency: `p50 = 1,239.55 ms`, `p95 = 1,701.63 ms`; `total_backfilled_slots = 29` (`24` from the `3` fallback calls + `5` on `02049`).
   - Remaining misses (`6/50`): `4` not all-in-Stage-1 top-`30` (`00206`, `01290`, `01912`, `02119`), `1` real reranker miss (`00995`), `1` `HTTP 429` fallback miss (`07661`).
   - Quota logged (`2026-12-31`): `gemini-3.1-flash-lite:listwise_rerank_v2_tune = 50` (day total **`372 / 500`**, `~128` remaining est.).
+
+## 2026-12-31 — `gemini-3.5-flash-lite` Discovery & `18`-Question `tune` A/B
+
+### Done (STRICTLY `tune` split; `test` split NOT read or run; production defaults unchanged)
+- Listed `v1beta/models` (`75` total, `27` `flash`): **`gemini-3.5-flash-lite`** is available (plus `3.5-flash`, `3.6-flash`, `3.7-flash`, `3.8-flash`) and returned `HTTP 200` on a 1-call structured-JSON smoke probe.
+- Ran apples-to-apples `18`-question `tune` A/B (`results/tune_model_ab_35_flash_lite.json`, exact same `qfilter_v2` top-5 pages as `item4_model_compare_store.json`, `temperature=0.0`, `allow_fallback=False`, `18` calls, `0` `429`s, `1` `HTTP 503`):
+  - `gemini-3.1-flash-lite`: `18/18` ok (`0` err, `0` `429`), `5` refusals, `13/18` answered, `19/19` citations verified (`100%`), `auto_correct = 6/18` (`5/9` gold-in-top-5), `p50=1,316.99 ms` / `p95=2,617.44 ms`.
+  - `gemini-3.5-flash-lite`: `17/18` ok (`1` `HTTP 503`, `0` `429`), `6` refusals, `11/18` answered, `15/15` citations verified (`100%`), `auto_correct = 9/18` (`8/9` gold-in-top-5), `p50=1,780.33 ms` / `p95=2,890.09 ms`.
+- Diff check (key result): all `3` `auto_correct` gains (`00494`, `01163`, `01244`) were already human-graded `correct` on `3.1-flash-lite`; on **`04080`** (gold `3.46`), `3.5-flash-lite` gave **`3.48`** (worse arithmetic drift than `3.1`'s **`3.45`**; both passed `1.5%` auto-tolerance). `3.5` refused `00684` (better than `3.1`'s wrong answer) and `00206` (worse than `3.1`'s correct answer), and hit `503` on `00799`.
+- Kept `gemini-3.1-flash-lite` as default primary; deterministic Python arithmetic is needed to fix `04080`.
