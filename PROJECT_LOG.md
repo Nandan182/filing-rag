@@ -315,3 +315,17 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
 - Wired `eval`, `answer`, `edgar-answer`, and `compare-models` in `src/filing_rag/cli.py` to `DATABASE_READONLY_URL` exclusively; owner `DATABASE_URL` remains strictly for `ingest` / `edgar-ingest`.
 - Added unit test `test_readonly_database_url_fails_closed_and_is_hidden_from_repr()` (`33` total passing with `pgvector` blocked).
 - Verified live on Neon: `filing_rag_ro` has `rolsuper=False, rolcreatedb=False, rolcreaterole=False, rolbypassrls=False, rolcanlogin=True`; `SELECT` works on all `4` tables (`84`, `26,086`, `9`, `1,668`); `INSERT`, `UPDATE`, `DELETE`, and `CREATE TABLE` are blocked (both session read-only and grant-level checks verified below).
+
+## 2026-12-31 — Item 2: Risk-Diff Diagnosis, Header/Context Fixes & Local Re-Match
+
+### Done
+- Analyzed all `10` `wrong` items from `data/risk_grades_20_export.json` (`8` correct, `10` wrong, `2` unsure; verifier already downgraded `4/10` wrong items as `unclear`):
+  - `5/10` caused by running page headers (`"17\nPART I"`, `"2026 FORM 10-K 17\nTable of Contents"`, `"2025 FORM 10-K 21\nTable of Contents"`) splitting paragraphs mid-sentence (`MSFT:13`, `MSFT:32`, `NKE:5`, `NKE:13`, `NKE:17`).
+  - `3/10` caused by one-sided `(none)` prompts hiding closest other-year passages (`MSFT:24`, `MSFT:31`, `AMD:26`).
+  - `2/10` caused by 1-to-1 pairing missing adjacent/generalized passages (`AMD:2`, `AMD:22`).
+- Measured similarity-downgrade impact on the prior `85` items (`15` other-`Item 1A` downgrades + `1` missing quote): `7` exact normalized substring (`NKE:5`, `NKE:17` graded `wrong`) vs **`8` similarity-only** (`MSFT:24`, `MSFT:32` graded `wrong`!). Kept similarity downgrade active as instructed.
+- Fixed `src/filing_rag/risk_diff.py` (strip running headers, rejoin mid-sentence lowercase continuations and colon+bullet intros, attach top-3 closest other-year passages for `added`/`removed` and adjacent neighbors for `materially_changed` inside `<other_year_context>` with closing-tag escaping and rule-ID injection flags) and added non-truncating `LocalEmbedder.embed_texts_windowed()` in `src/filing_rag/embeddings.py` (wired in `cli.py` `risk-diff`). Tests: `34` passing with `pgvector` blocked, `ruff` clean.
+- Re-ran local matching (`results/risk_diff_v2_local_summary.json`, `0` Gemini calls): total candidates dropped **`85 → 64`** (`MSFT: 29`, `AMD: 31`, `NKE: 4`; **`51` fresh** excluding old `20` passage texts).
+
+### Pending Approval
+- Awaiting OK on running **`64`** Gemini calls for Item 2 v2 (then building the fresh 20-item offline grading page from the new results excluding old 20 passage texts) and whether to keep or remove the similarity-only downgrade.

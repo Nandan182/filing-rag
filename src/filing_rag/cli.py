@@ -1119,8 +1119,8 @@ def _cmd_risk_diff(args: argparse.Namespace) -> int:
     curr_doc, curr_sec_id, curr_text = _extract_item_1a_text(
         args.curr_html, max_parse_seconds=args.max_parse_seconds
     )
-    prev_passages = split_risk_passages(prev_text, max_chars=1_600)
-    curr_passages = split_risk_passages(curr_text, max_chars=1_600)
+    prev_passages = split_risk_passages(prev_text, max_chars=2_400)
+    curr_passages = split_risk_passages(curr_text, max_chars=2_400)
 
     embedder = LocalEmbedder(
         cfg.embedding_model,
@@ -1128,8 +1128,12 @@ def _cmd_risk_diff(args: argparse.Namespace) -> int:
         expected_dim=cfg.embedding_dim,
         max_model_tokens=cfg.max_model_tokens,
     )
-    prev_vecs = embedder.embed_texts([p.text for p in prev_passages]) if prev_passages else []
-    curr_vecs = embedder.embed_texts([p.text for p in curr_passages]) if curr_passages else []
+    prev_vecs = (
+        embedder.embed_texts_windowed([p.text for p in prev_passages]) if prev_passages else []
+    )
+    curr_vecs = (
+        embedder.embed_texts_windowed([p.text for p in curr_passages]) if curr_passages else []
+    )
     candidates, local_stats = match_risk_passages_locally(
         prev_passages, curr_passages, prev_vecs, curr_vecs
     )

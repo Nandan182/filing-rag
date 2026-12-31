@@ -130,6 +130,73 @@ class LocalEmbedder:
         )
         return [[float(x) for x in row] for row in vectors]
 
+    def embed_texts_windowed(
+        self,
+        texts: Sequence[str],
+        *,
+        batch_size: int = 16,
+        window_tokens: int = 448,
+        overlap_tokens: int = 64,
+    ) -> list[list[float]]:
+        """Embed arbitrarily long sanitized passages via normalized sliding windows (no truncation)."""
+        if not texts:
+            return []
+        import math
+
+        model = self._ensure_loaded()
+        tok = self.tokenizer
+        flat_windows: list[str] = []
+        slices: list[tuple[int, int]] = []
+        step = max(1, window_tokens - overlap_tokens)
+
+        for raw in texts:
+            clean = validate_query_text(raw, max_chars=20_000)
+            total = tok.count_total_tokens(clean)
+            if total <= self.max_model_tokens:
+                start = len(flat_windows)
+                flat_windows.append(clean)
+                slices.append((start, start + 1))
+                continue
+            offsets = tok.encode_offsets(clean)
+            start = len(flat_windows)
+            pos = 0
+            while pos < len(offsets):
+                end = min(len(offsets), pos + window_tokens)
+                snippet = clean[offsets[pos][0] : offsets[end - 1][1]].strip()
+                while (
+                    snippet
+                    and tok.count_total_tokens(snippet) > self.max_model_tokens
+                    and end > pos + 1
+                ):
+                    end = max(pos + 1, end - 8)
+                    snippet = clean[offsets[pos][0] : offsets[end - 1][1]].strip()
+                if snippet:
+                    flat_windows.append(snippet)
+                if end >= len(offsets):
+                    break
+                pos += step
+            slices.append((start, len(flat_windows)))
+
+        win_vecs = model.encode(  # type: ignore[attr-defined]
+            flat_windows,
+            batch_size=batch_size,
+            normalize_embeddings=True,
+            show_progress_bar=False,
+        )
+        out: list[list[float]] = []
+        for s_idx, e_idx in slices:
+            if e_idx - s_idx == 1:
+                out.append([float(x) for x in win_vecs[s_idx]])
+                continue
+            dim = len(win_vecs[s_idx])
+            avg = [0.0] * dim
+            for wi in range(s_idx, e_idx):
+                for d in range(dim):
+                    avg[d] += float(win_vecs[wi][d])
+            norm = math.sqrt(sum(v * v for v in avg))
+            out.append([v / norm for v in avg] if norm > 0.0 else avg)
+        return out
+
     def embed_query(self, query: str) -> list[float]:
         """Embed one retrieval query using BGE v1.5's recommended query instruction prefix."""
         cleaned = validate_query_text(query)

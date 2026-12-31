@@ -1,0 +1,47 @@
+{
+  "similarity_downgrade_kept": true,
+  "model_calls_made": 0,
+  "total_llm_candidates_v2": 64,
+  "fresh_candidates_excluding_old_20_text": 51,
+  "companies": {
+    "MSFT": {
+      "prev_doc": "MSFT_20250630_10K_EDGAR",
+      "curr_doc": "MSFT_20260630_10K_EDGAR",
+      "prev_passages": 81,
+      "curr_passages": 93,
+      "unchanged_curr": 68,
+      "unchanged_prev": 68,
+      "candidate_added": 9,
+      "candidate_removed": 4,
+      "candidate_materially_changed": 16,
+      "total_llm_candidates": 29,
+      "fresh_candidates_excluding_old_20_text": 23
+    },
+    "AMD": {
+      "prev_doc": "AMD_20241228_10K_EDGAR",
+      "curr_doc": "AMD_20251227_10K_EDGAR",
+      "prev_passages": 131,
+      "curr_passages": 137,
+      "unchanged_curr": 113,
+      "unchanged_prev": 112,
+      "candidate_added": 10,
+      "candidate_removed": 7,
+      "candidate_materially_changed": 14,
+      "total_llm_candidates": 31,
+      "fresh_candidates_excluding_old_20_text": 24
+    },
+    "NKE": {
+      "prev_doc": "NKE_20250531_10K_EDGAR",
+      "curr_doc": "NKE_20260531_10K_EDGAR",
+      "prev_passages": 107,
+      "curr_passages": 105,
+      "unchanged_curr": 102,
+      "unchanged_prev": 102,
+      "candidate_added": 2,
+      "candidate_removed": 1,
+      "candidate_materially_changed": 1,
+      "total_llm_candidates": 4,
+      "fresh_candidates_excluding_old_20_text": 4
+    }
+  }
+}
