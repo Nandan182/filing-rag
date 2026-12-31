@@ -413,3 +413,14 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
   - Hard (`results/hard_refusal_eval_hyde.json`): `similarity_threshold=0/10` (`top_raw_similarity` `0.7363–0.8232`), **`model=10/10`**, `citation_check=0/10`, `not_refused=0/10`, `error=0/10`.
   - Updated `README.md` with the measured results and limitation that HyDE lifts off-topic similarity past the `0.50` gate (`0/20` stopped pre-LLM; `20/20` refused by the model).
 - Project close-out complete (`test` run frozen & disclosed, `answer` wired to `3g+3d`, read-only DB role verified, blind model grades + risk-diff v2 grades recorded, unanswerables verified with HyDE on).
+
+## 2026-12-31 — `tune`-Only Retrieval Upgrades A, B & C (`src/filing_rag/upgrades.py`)
+
+### Done (STRICTLY `50`-question `tune` split; `test` split NOT read or run; `answer` NOT yet changed)
+- Diagnosed the `18` `tune` misses under `3g+3d+qfilter_v2`: `2`-digit `FY22` regex gap (`3` AMD misses), `10-Q`/`8-K` leakage on full-year questions (while `Q4_EARNINGS` holds `5` gold hits), multi-year comparative range leakage, and zero-company-mention `00822`; lexical search rescued `00995`, `01290:p10`, and `01912:p4` into top-`35`.
+- Added clean, general, non-overfitting `src/filing_rag/upgrades.py` + unit/security test (`38` passing; fixed tag-escaping-before-truncation bug in `build_compact_page_snippet()` caught by test):
+  - **Upgrade A (`infer_target_docs_v3` / `qfilter_v3` + `3g` + `3d`):** `gold_in_filter=50/50`, `mean_docs=1.72 → 1.32`, **`all@5: 32 → 35/50`**, `any@5: 35 → 37/50`, **`all@30: 43 → 46/50`**, `recall@5: 0.6700 → 0.7200`, `MRR@10: 0.5057 → 0.5289` (`p50=308 ms`, `p95=420 ms`).
+  - **Upgrade B (`B_rrf_3_1_pgkw_k60` best of `7` RRF variants, `results/tune_upgrades_ab.json`):** hurt standalone `@5` (`29/50 all@5`, `30/50 any@5`, `recall@5=0.5900`, `MRR@10=0.4342`), **but** raised Stage-1 `top-30` ceiling to **`46/50 all@30`, `48/50 any@30`** (`96%`, rescuing `01290:p10` `#21` and `01912:p4` `#15`).
+  - **Upgrade C (`rerank_pages_listwise_gemini`, `gemini-3.1-flash-lite`, `50/50` ok, `0` fallbacks, `0` flagged, `<15 RPM`, over `B_rrf_3_1_pgkw_k60` top-`30`; `results/tune_upgrade_c.json`):** **`all@5=35/50`**, **`any@5=40/50` (`80%`)**, `all@8=36/50` (`any@8=41/50`), **`recall@5=0.7500`**, **`MRR@10=0.6767`** (`+0.1710` vs baseline!), rerank `p50=991.87 ms` / `p95=1,421.34 ms`.
+  - Remaining misses (`15/50`): `1` ranked `#6–#8` (`00678`), `10` in Stage-1 top-`30` but dropped by reranker (`4` of which are 2-page gold questions; schema allowed returning `< 5` pages such as `1`–`2`!), `4` not all-in-Stage-1 top-`30` (`00206`, `01290`, `01912`, `02119`).
+  - Quota logged (`2026-12-31`): `gemini-3.1-flash-lite:listwise_rerank_tune = 50` (day total `322 < 500 RPD`).

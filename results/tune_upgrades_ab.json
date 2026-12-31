@@ -1,0 +1,124 @@
+{
+  "split": "tune",
+  "qfilter_v2_stats": {
+    "matched": 47,
+    "gold_doc_in_filter": 50,
+    "mean_docs": 1.72
+  },
+  "qfilter_v3_stats": {
+    "matched": 47,
+    "gold_doc_in_filter": 50,
+    "mean_docs": 1.32
+  },
+  "best_stage1_for_upgrade_c": "B_rrf_3_1_pgkw_k60",
+  "rows": [
+    {
+      "method": "baseline_3g_qfilter_v2_3d",
+      "all_gold_at_5": 32,
+      "any_gold_at_5": 35,
+      "all_gold_at_8": 39,
+      "any_gold_at_8": 40,
+      "all_gold_at_30": 43,
+      "recall_at_5": 0.67,
+      "mrr_at_10": 0.5057,
+      "p50_ms": 306.7,
+      "p95_ms": 409.03
+    },
+    {
+      "method": "upgrade_A_3g_qfilter_v3_3d",
+      "all_gold_at_5": 35,
+      "any_gold_at_5": 37,
+      "all_gold_at_8": 40,
+      "any_gold_at_8": 41,
+      "all_gold_at_30": 46,
+      "recall_at_5": 0.72,
+      "mrr_at_10": 0.5289,
+      "p50_ms": 308.17,
+      "p95_ms": 419.5
+    },
+    {
+      "method": "B_rrf_1_1_pgkw_k60",
+      "all_gold_at_5": 23,
+      "any_gold_at_5": 26,
+      "all_gold_at_8": 27,
+      "any_gold_at_8": 30,
+      "all_gold_at_30": 44,
+      "recall_at_5": 0.49,
+      "mrr_at_10": 0.3558,
+      "p50_ms": 613.39,
+      "p95_ms": 921.05
+    },
+    {
+      "method": "B_rrf_2_1_pgkw_k60",
+      "all_gold_at_5": 25,
+      "any_gold_at_5": 28,
+      "all_gold_at_8": 32,
+      "any_gold_at_8": 33,
+      "all_gold_at_30": 46,
+      "recall_at_5": 0.53,
+      "mrr_at_10": 0.4173,
+      "p50_ms": 613.39,
+      "p95_ms": 921.05
+    },
+    {
+      "method": "B_rrf_3_1_pgkw_k60",
+      "all_gold_at_5": 29,
+      "any_gold_at_5": 30,
+      "all_gold_at_8": 32,
+      "any_gold_at_8": 33,
+      "all_gold_at_30": 46,
+      "recall_at_5": 0.59,
+      "mrr_at_10": 0.4342,
+      "p50_ms": 613.39,
+      "p95_ms": 921.05
+    },
+    {
+      "method": "B_rrf_1_1_bm25_k60",
+      "all_gold_at_5": 22,
+      "any_gold_at_5": 25,
+      "all_gold_at_8": 30,
+      "any_gold_at_8": 31,
+      "all_gold_at_30": 44,
+      "recall_at_5": 0.47,
+      "mrr_at_10": 0.374,
+      "p50_ms": 308.31,
+      "p95_ms": 614.76
+    },
+    {
+      "method": "B_rrf_2_1_bm25_k60",
+      "all_gold_at_5": 27,
+      "any_gold_at_5": 29,
+      "all_gold_at_8": 31,
+      "any_gold_at_8": 32,
+      "all_gold_at_30": 45,
+      "recall_at_5": 0.56,
+      "mrr_at_10": 0.443,
+      "p50_ms": 308.31,
+      "p95_ms": 614.76
+    },
+    {
+      "method": "B_rrf_3_1_bm25_k60",
+      "all_gold_at_5": 27,
+      "any_gold_at_5": 29,
+      "all_gold_at_8": 33,
+      "any_gold_at_8": 34,
+      "all_gold_at_30": 45,
+      "recall_at_5": 0.56,
+      "mrr_at_10": 0.4973,
+      "p50_ms": 308.31,
+      "p95_ms": 614.76
+    },
+    {
+      "method": "B_rrf_2_1_bm25_raw_k60",
+      "all_gold_at_5": 26,
+      "any_gold_at_5": 29,
+      "all_gold_at_8": 31,
+      "any_gold_at_8": 33,
+      "all_gold_at_30": 44,
+      "recall_at_5": 0.55,
+      "mrr_at_10": 0.4413,
+      "p50_ms": 308.31,
+      "p95_ms": 614.76
+    }
+  ]
+}
