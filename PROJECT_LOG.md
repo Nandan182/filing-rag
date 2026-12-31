@@ -338,3 +338,8 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
   - `3c` whole-page pooling: **rejected** (`alpha=0.3`: `0.4400/0.3421`, `0.5`: `0.3500/0.3193`, `0.7`: `0.3500/0.3024`, `1.0`: `0.3300/0.2604`).
   - `3d` financial-statement page boost (metric questions only): **KEEP** (`0.02`: `0.4600/0.3564`, `0.04`: `0.4700/0.3620`, `0.06`: **`0.4700/0.3718`**, `doc@5=49/50`, `page@5=25/50`).
   - `3b` `pypdf` layout extraction (`272` dense-table top-30 candidate pages, `734` chunks, label-free): **KEEP** (**`0.4700/0.3620`**, `doc@5=49/50`, `page@5=25/50`).
+- **`3g` HyDE query expansion** (`50/50` approved `gemini-3.1-flash-lite` calls, `0` errors, cached in gitignored `data/hyde_tune_cache.json`; `results/item3_3g_hyde_result.json`):
+  - `hyde_weight=0.25`: `0.5800 / 0.4586` (`page@5=30/50`, `doc@10=50/50`, `page@10=38/50`, **KEEP**).
+  - **`hyde_weight=0.50`**: **`0.6500 / 0.4952`** (`+0.2300 / +0.1535`, `doc@5=48/50`, `page@5=34/50`, `doc@10=50/50`, `page@10=40/50`, **KEEP**).
+  - `hyde_weight=0.75`: `0.6000 / 0.4589` (`doc@5=49/50`, `page@5=32/50`, **KEEP**).
+  - `hyde_weight=1.00`: `0.5500 / 0.3943` (`page@5=28/50`, **KEEP**).
