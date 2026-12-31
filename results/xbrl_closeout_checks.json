@@ -1,0 +1,42 @@
+{
+  "model_calls_made": 0,
+  "cache_dir": "data/sec_cache (gitignored)",
+  "rel_tol": 0.01,
+  "note": "Standalone replay of the MGM (financebench_id_00407) and Microsoft FY2023 revenue close-out claims against cached SEC EDGAR XBRL Company Facts. No model API calls made.",
+  "checks": [
+    {
+      "check_id": "mgm_financebench_id_00407_recheck",
+      "status": "mismatch",
+      "reason": "value_differs_beyond_tolerance",
+      "company": "MGM Resorts International",
+      "cik": "0000789570",
+      "metric": "total_assets",
+      "concept": "Assets",
+      "unit": "USD",
+      "claimed_value": 416420000.0,
+      "sec_value": 42905829000.0,
+      "period_start": null,
+      "period_end": "2023-06-30",
+      "filed_date": "2023-08-02",
+      "form": "10-Q",
+      "rel_diff": 0.990295
+    },
+    {
+      "check_id": "msft_fy2023_revenue_closeout",
+      "status": "match",
+      "reason": "within_tolerance",
+      "company": "Microsoft",
+      "cik": "0000789019",
+      "metric": "revenue",
+      "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+      "unit": "USD",
+      "claimed_value": 211915000000.0,
+      "sec_value": 211915000000.0,
+      "period_start": "2022-07-01",
+      "period_end": "2023-06-30",
+      "filed_date": "2025-07-30",
+      "form": "10-K",
+      "rel_diff": 0.0
+    }
+  ]
+}

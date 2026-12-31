@@ -257,3 +257,10 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
 - Backed up (gitignored `data/backups/` with SHA-256 checksums) the `31` hidden-char chunks and the `2` EDGAR `10-K` filings (`439` chunk rows) prior to any DB write.
 - Sanitized and re-embedded all `31` chunks (`CORNING_2020_10K`: `26`, `CORNING_2021_10K`: `4`, `JPMORGAN_2022_10K`: `1`): **`226` hidden chars removed**, **`0` hidden chars / `0` `U+200E`/`U+009F` remaining** across `26,086` chunks.
 - Re-ingested `AMD_20251227_10K_EDGAR` (`24` sections, `224` chunks; stray `item_6` removed, `p2_item_6_reserved` captured) and `NKE_20260531_10K_EDGAR` (`24` sections, `217` chunks; `p2_item_6_reserved` captured). Updated `results/edgar_ingest_report.json` (`edgar_documents=9`, `edgar_chunks=1,668`, `chunks_ingested_this_run=1012`, `db_size_mb=160.05`, `documents=84`/`chunks=26,086` untouched).
+
+## 2026-12-31 — Step 2: `risk-diff` CLI Command & XBRL Close-Out Results
+
+### Done
+- Added `risk-diff` CLI subcommand in `src/filing_rag/cli.py` (local-only by default, `--run-llm` gated by `--max-calls 50` unless `--allow-over-max`, `<15 RPM` default `4.5 s` interval, metadata-only `--output`, optional gitignored `--review-output`).
+- Added `test_risk_diff_cli_local_only_and_max_calls_guard()` (`30` total tests passing with `pgvector` blocked, `ruff` clean).
+- Saved zero-model-call replay of the MGM and MSFT XBRL close-out checks to `results/xbrl_closeout_checks.json`: MGM `total_assets` `$416,420,000` vs `$42,905,829,000` → `mismatch`; MSFT FY2023 `revenue` `$211,915,000,000` → `match`.

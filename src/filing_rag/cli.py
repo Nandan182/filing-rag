@@ -73,6 +73,11 @@ from filing_rag.retrievers import (
     keyword_search_pages,
     vector_search_pages,
 )
+from filing_rag.risk_diff import (
+    classify_risk_candidate_llm,
+    match_risk_passages_locally,
+    split_risk_passages,
+)
 from filing_rag.text_safety import flag_prompt_injection
 from filing_rag.xbrl import SECCompanyFactsClient, XBRLClaim, verify_claim_live
 
@@ -1076,6 +1081,141 @@ def _cmd_edgar_answer(args: argparse.Namespace) -> int:
     return 0
 
 
+def _extract_item_1a_text(html_path: Path, *, max_parse_seconds: float) -> tuple[str, str, str]:
+    raw = html_path.read_bytes()
+    doc_name = html_path.stem
+    parsed = parse_edgar_html(doc_name, raw, max_parse_seconds=max_parse_seconds)
+    if parsed.status != "ok":
+        raise ValueError(f"Failed to parse {html_path.name}: {parsed.error}")
+    hits = [s for s in parsed.sections if "item_1a" in s.section_id]
+    if not hits:
+        raise ValueError(f"No Item 1A section found in {html_path.name}.")
+    best = max(hits, key=lambda s: len(s.text))
+    return doc_name, best.section_id, best.text
+
+
+def _cmd_risk_diff(args: argparse.Namespace) -> int:
+    """Compare Item 1A risk factors between two local EDGAR HTML 10-K files."""
+    if not args.prev_html.is_file() or not args.curr_html.is_file():
+        print("Both --prev-html and --curr-html must point to existing files.")
+        return 2
+    if args.prev_html.suffix.lower() not in (
+        ".htm",
+        ".html",
+    ) or args.curr_html.suffix.lower() not in (
+        ".htm",
+        ".html",
+    ):
+        print("Both --prev-html and --curr-html must be .htm or .html files.")
+        return 2
+    if args.max_calls < 0:
+        print("--max-calls must be non-negative.")
+        return 2
+
+    cfg = Config.from_env(require_db=False, require_gemini=bool(args.run_llm))
+    prev_doc, prev_sec_id, prev_text = _extract_item_1a_text(
+        args.prev_html, max_parse_seconds=args.max_parse_seconds
+    )
+    curr_doc, curr_sec_id, curr_text = _extract_item_1a_text(
+        args.curr_html, max_parse_seconds=args.max_parse_seconds
+    )
+    prev_passages = split_risk_passages(prev_text)
+    curr_passages = split_risk_passages(curr_text)
+
+    embedder = LocalEmbedder(
+        cfg.embedding_model,
+        revision=cfg.embedding_revision,
+        expected_dim=cfg.embedding_dim,
+        max_model_tokens=cfg.max_model_tokens,
+    )
+    prev_vecs = embedder.embed_texts([p.text for p in prev_passages]) if prev_passages else []
+    curr_vecs = embedder.embed_texts([p.text for p in curr_passages]) if curr_passages else []
+    candidates, local_stats = match_risk_passages_locally(
+        prev_passages, curr_passages, prev_vecs, curr_vecs
+    )
+
+    summary: dict[str, Any] = {
+        "prev_doc": prev_doc,
+        "prev_section_id": prev_sec_id,
+        "curr_doc": curr_doc,
+        "curr_section_id": curr_sec_id,
+        "local_stats": local_stats,
+        "llm_called": False,
+    }
+
+    if args.run_llm:
+        total = len(candidates)
+        if total > args.max_calls and not args.allow_over_max:
+            print(
+                f"Refusing to run {total} LLM calls (> --max-calls {args.max_calls}). "
+                "Pass --allow-over-max to proceed."
+            )
+            return 2
+        models = validate_model_order(args.models.split(",")) if args.models else cfg.gemini_models
+        labels: dict[str, int] = {}
+        review_items: list[dict[str, Any]] = []
+        last_ts = 0.0
+        for idx, cand in enumerate(candidates):
+            if args.min_interval_seconds > 0 and last_ts > 0.0:
+                gap = args.min_interval_seconds - (time.monotonic() - last_ts)
+                if gap > 0.0:
+                    time.sleep(gap)
+            last_ts = time.monotonic()
+            res = classify_risk_candidate_llm(
+                cand,
+                prev_text,
+                curr_text,
+                cfg.gemini_api_key,
+                prev_passages=prev_passages,
+                curr_passages=curr_passages,
+                models=models,
+                allow_fallback=not args.no_fallback,
+            )
+            fl = str(res["final_label"])
+            labels[fl] = labels.get(fl, 0) + 1
+            if args.review_output is not None:
+                review_items.append(
+                    {
+                        "index": idx,
+                        "candidate_kind": cand.kind,
+                        "original_label": res["original_label"],
+                        "final_label": fl,
+                        "downgrade_reason": res["downgrade_reason"],
+                        "prev_quote_verified": res["prev_quote_verified"],
+                        "curr_quote_verified": res["curr_quote_verified"],
+                        "summary": res["summary"],
+                        "prev_quote": res["prev_quote"],
+                        "curr_quote": res["curr_quote"],
+                        "prev_passage": cand.prev_passage.text if cand.prev_passage else None,
+                        "curr_passage": cand.curr_passage.text if cand.curr_passage else None,
+                    }
+                )
+        summary["llm_called"] = True
+        summary["models"] = list(models)
+        summary["allow_fallback"] = not args.no_fallback
+        summary["final_labels"] = dict(sorted(labels.items()))
+        if args.review_output is not None:
+            args.review_output.parent.mkdir(parents=True, exist_ok=True)
+            args.review_output.write_text(
+                json.dumps(
+                    {
+                        "prev_doc": prev_doc,
+                        "curr_doc": curr_doc,
+                        "items": review_items,
+                    },
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+
+    if args.output is not None:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(summary, indent=2))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="filing-rag Step 1 CLI (no LLM answers or UI).")
     sub = p.add_subparsers(dest="command", required=True)
@@ -1180,6 +1320,25 @@ def build_parser() -> argparse.ArgumentParser:
     ea.add_argument("--timeout-seconds", type=int, default=None)
     ea.add_argument("--min-similarity", type=float, default=None)
     ea.set_defaults(func=_cmd_edgar_answer)
+
+    rd = sub.add_parser(
+        "risk-diff",
+        help="Compare Item 1A risk factors between two local EDGAR HTML 10-K files.",
+    )
+    rd.add_argument("--prev-html", type=Path, required=True)
+    rd.add_argument("--curr-html", type=Path, required=True)
+    rd.add_argument("--max-parse-seconds", type=float, default=MAX_HTML_PARSE_SECONDS)
+    rd.add_argument(
+        "--run-llm", action="store_true", help="Classify flagged candidates via Gemini."
+    )
+    rd.add_argument("--max-calls", type=int, default=50)
+    rd.add_argument("--allow-over-max", action="store_true")
+    rd.add_argument("--models", default=None)
+    rd.add_argument("--no-fallback", action="store_true")
+    rd.add_argument("--min-interval-seconds", type=float, default=4.5)
+    rd.add_argument("--output", type=Path, default=None)
+    rd.add_argument("--review-output", type=Path, default=None)
+    rd.set_defaults(func=_cmd_risk_diff)
     return p
 
 

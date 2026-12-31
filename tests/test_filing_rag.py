@@ -1996,3 +1996,84 @@ def test_update_sanitized_chunks_validates_and_uses_parameterized_sql() -> None:
             update_sanitized_chunks(
                 _FakeConn(), [(1, "clean", "a" * 64, 600, [0.5, 0.5])], expected_dim=2
             )
+
+
+def test_risk_diff_cli_local_only_and_max_calls_guard(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    prev_html = tmp_path / "TEST_20250630_10K_EDGAR.htm"
+    curr_html = tmp_path / "TEST_20260630_10K_EDGAR.htm"
+    prev_html.write_text(
+        "<html><body><div>PART I</div><div>ITEM 1A. RISK FACTORS</div>"
+        "<p>Legacy optical disc drive warranty liabilities from discontinued products "
+        "could require unexpected cash reserves over the next several fiscal quarters.</p>"
+        "<div>ITEM 1B. UNRESOLVED STAFF COMMENTS</div><p>None.</p></body></html>",
+        encoding="utf-8",
+    )
+    curr_html.write_text(
+        "<html><body><div>PART I</div><div>ITEM 1A. RISK FACTORS</div>"
+        "<p>Quantum cryptography export licensing restrictions enacted by foreign regulators "
+        "could halt shipments of specialized accelerators and reduce international bookings.</p>"
+        "<div>ITEM 1B. UNRESOLVED STAFF COMMENTS</div><p>None.</p></body></html>",
+        encoding="utf-8",
+    )
+    out_path = tmp_path / "risk_out.json"
+
+    class _FakeEmbedder:
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            pass
+
+        def embed_texts(self, texts: list[str]) -> list[list[float]]:
+            return [[1.0, 0.0] if "optical" in t.lower() else [0.0, 1.0] for t in texts]
+
+    with patch("filing_rag.cli.LocalEmbedder", _FakeEmbedder):
+        rc = cli_main(
+            [
+                "risk-diff",
+                "--prev-html",
+                str(prev_html),
+                "--curr-html",
+                str(curr_html),
+                "--output",
+                str(out_path),
+            ]
+        )
+    assert rc == 0
+    report = json.loads(out_path.read_text(encoding="utf-8"))
+    assert report["llm_called"] is False
+    assert report["local_stats"]["candidate_added"] == 1
+    assert report["local_stats"]["candidate_removed"] == 1
+    # Metadata-only output must not contain filing text.
+    assert "quantum cryptography" not in out_path.read_text(encoding="utf-8").lower()
+
+    # --run-llm refuses cleanly when candidate count exceeds --max-calls without override.
+    with (
+        patch("filing_rag.cli.LocalEmbedder", _FakeEmbedder),
+        patch(
+            "filing_rag.cli.Config.from_env",
+            return_value=Config(
+                database_url=None,
+                data_dir=tmp_path,
+                gemini_api_key="fake-key",
+            ),
+        ),
+    ):
+        rc_blocked = cli_main(
+            [
+                "risk-diff",
+                "--prev-html",
+                str(prev_html),
+                "--curr-html",
+                str(curr_html),
+                "--run-llm",
+                "--max-calls",
+                "1",
+            ]
+        )
+    assert rc_blocked == 2
+    assert "Refusing to run 2 LLM calls" in capsys.readouterr().out
+
+    # Non-HTML extension rejected.
+    bad_ext = tmp_path / "bad.txt"
+    bad_ext.write_text("hi", encoding="utf-8")
+    assert cli_main(["risk-diff", "--prev-html", str(bad_ext), "--curr-html", str(curr_html)]) == 2
