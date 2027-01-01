@@ -1,0 +1,438 @@
+{
+  "split": "test",
+  "scope": "blind_human_grades_25_v2_frozen_9040fbd",
+  "frozen_commit_sha": "9040fbdf3e567c8148bb39982fbbb7b387ab608d",
+  "gemini_calls_made": 0,
+  "seed": 42,
+  "sample_count": 25,
+  "overall": {
+    "n": 25,
+    "correct": 22,
+    "wrong": 2,
+    "unsure": 1,
+    "accuracy_excl_unsure": 0.9167,
+    "accuracy_strict_to_gold": 0.88
+  },
+  "by_verdict_status": {
+    "pass": {
+      "n": 17,
+      "correct": 16,
+      "wrong": 0,
+      "unsure": 1,
+      "accuracy_excl_unsure": 1.0,
+      "accuracy_strict_to_gold": 0.9412
+    },
+    "needs_review": {
+      "n": 8,
+      "correct": 6,
+      "wrong": 2,
+      "unsure": 0,
+      "accuracy_excl_unsure": 0.75,
+      "accuracy_strict_to_gold": 0.75
+    }
+  },
+  "needs_review_flag_audit": {
+    "wrong_item_count": 2,
+    "correct_item_count": 6,
+    "unsure_item_count": 0,
+    "flags_on_wrong": {
+      "calc_result_not_in_answer_text": 1,
+      "operand_ungrounded": 1,
+      "xbrl_mismatch": 1
+    },
+    "flags_on_correct": {
+      "operand_ungrounded": 1,
+      "xbrl_mismatch": 5
+    },
+    "flags_on_unsure": {},
+    "wrong_item_ids_and_flags": [
+      {
+        "sample_index": 6,
+        "id": "financebench_id_00723",
+        "gate_flags": [
+          "operand_ungrounded",
+          "calc_result_not_in_answer_text"
+        ]
+      },
+      {
+        "sample_index": 11,
+        "id": "financebench_id_01902",
+        "gate_flags": [
+          "xbrl_mismatch"
+        ]
+      }
+    ],
+    "pass_wrong_item_ids": [],
+    "unsure_item_ids": [
+      {
+        "sample_index": 25,
+        "id": "financebench_id_02419",
+        "verdict_status": "pass",
+        "gate_flags": []
+      }
+    ]
+  },
+  "population_weighted_answered_83": {
+    "population_pass": 58,
+    "population_needs_review": 25,
+    "population_answered": 83,
+    "sample_weight_pass": 0.6988,
+    "sample_weight_needs_review": 0.3012,
+    "weighted_accuracy_excl_unsure": 0.9247,
+    "weighted_accuracy_strict_to_gold": 0.8836
+  },
+  "citation_supports_claim": {
+    "overall": {
+      "n": 25,
+      "yes": 22,
+      "partial": 2,
+      "no": 1,
+      "yes_rate": 0.88,
+      "yes_or_partial_rate": 0.96
+    },
+    "pass": {
+      "n": 17,
+      "yes": 17,
+      "partial": 0,
+      "no": 0,
+      "yes_rate": 1.0,
+      "yes_or_partial_rate": 1.0
+    },
+    "needs_review": {
+      "n": 8,
+      "yes": 5,
+      "partial": 2,
+      "no": 1,
+      "yes_rate": 0.625,
+      "yes_or_partial_rate": 0.875
+    }
+  },
+  "auto_correct_vs_human": {
+    "auto_true_human_correct": 14,
+    "auto_true_human_wrong": 0,
+    "auto_true_human_unsure": 0,
+    "auto_false_human_correct": 8,
+    "auto_false_human_wrong": 2,
+    "auto_false_human_unsure": 1,
+    "sample_auto_correct_count": 14
+  },
+  "per_item_metadata_only": [
+    {
+      "sample_index": 1,
+      "id": "financebench_id_10136",
+      "verdict_status": "pass",
+      "grade": "correct",
+      "citation_supports_claim": "yes",
+      "gate_flags": [],
+      "math_reconciled": false,
+      "auto_correct": true,
+      "all_gold_in_top5": true
+    },
+    {
+      "sample_index": 2,
+      "id": "financebench_id_01328",
+      "verdict_status": "pass",
+      "grade": "correct",
+      "citation_supports_claim": "yes",
+      "gate_flags": [],
+      "math_reconciled": false,
+      "auto_correct": false,
+      "all_gold_in_top5": true
+    },
+    {
+      "sample_index": 3,
+      "id": "financebench_id_04700",
+      "verdict_status": "pass",
+      "grade": "correct",
+      "citation_supports_claim": "yes",
+      "gate_flags": [],
+      "math_reconciled": false,
+      "auto_correct": true,
+      "all_gold_in_top5": true
+    },
+    {
+      "sample_index": 4,
+      "id": "financebench_id_01482",
+      "verdict_status": "pass",
+      "grade": "correct",
+      "citation_supports_claim": "yes",
+      "gate_flags": [],
+      "math_reconciled": false,
+      "auto_correct": true,
+      "all_gold_in_top5": true
+    },
+    {
+      "sample_index": 5,
+      "id": "financebench_id_02987",
+      "verdict_status": "pass",
+      "grade": "correct",
+      "citation_supports_claim": "yes",
+      "gate_flags": [],
+      "math_reconciled": true,
+      "auto_correct": true,
+      "all_gold_in_top5": true
+    },
+    {
+      "sample_index": 6,
+      "id": "financebench_id_00723",
+      "verdict_status": "needs_review",
+      "grade": "wrong",
+      "citation_supports_claim": "no",
+      "gate_flags": [
+        "operand_ungrounded",
+        "calc_result_not_in_answer_text"
+      ],
+      "math_reconciled": false,
+      "auto_correct": false,
+      "all_gold_in_top5": false
+    },
+    {
+      "sample_index": 7,
+      "id": "financebench_id_01319",
+      "verdict_status": "pass",
+      "grade": "correct",
+      "citation_supports_claim": "yes",
+      "gate_flags": [],
+      "math_reconciled": false,
+      "auto_correct": true,
+      "all_gold_in_top5": true
+    },
+    {
+      "sample_index": 8,
+      "id": "financebench_id_01858",
+      "verdict_status": "needs_review",
+      "grade": "correct",
+      "citation_supports_claim": "yes",
+      "gate_flags": [
+        "xbrl_mismatch"
+      ],
+      "math_reconciled": false,
+      "auto_correct": false,
+      "all_gold_in_top5": false
+    },
+    {
+      "sample_index": 9,
+      "id": "financebench_id_00438",
+      "verdict_status": "pass",
+      "grade": "correct",
+      "citation_supports_claim": "yes",
+      "gate_flags": [],
+      "math_reconciled": false,
+      "auto_correct": false,
+      "all_gold_in_top5": true
+    },
+    {
+      "sample_index": 10,
+      "id": "financebench_id_00603",
+      "verdict_status": "needs_review",
+      "grade": "correct",
+      "citation_supports_claim": "yes",
+      "gate_flags": [
+        "operand_ungrounded"
+      ],
+      "math_reconciled": false,
+      "auto_correct": false,
+      "all_gold_in_top5": true
+    },
+    {
+      "sample_index": 11,
+      "id": "financebench_id_01902",
+      "verdict_status": "needs_review",
+      "grade": "wrong",
+      "citation_supports_claim": "partial",
+      "gate_flags": [
+        "xbrl_mismatch"
+      ],
+      "math_reconciled": false,
+      "auto_correct": false,
+      "all_gold_in_top5": false
+    },
+    {
+      "sample_index": 12,
+      "id": "financebench_id_04784",
+      "verdict_status": "pass",
+      "grade": "correct",
+      "citation_supports_claim": "yes",
+      "gate_flags": [],
+      "math_reconciled": false,
+      "auto_correct": true,
+      "all_gold_in_top5": false
+    },
+    {
+      "sample_index": 13,
+      "id": "financebench_id_00705",
+      "verdict_status": "pass",
+      "grade": "correct",
+      "citation_supports_claim": "yes",
+      "gate_flags": [],
+      "math_reconciled": false,
+      "auto_correct": true,
+      "all_gold_in_top5": true
+    },
+    {
+      "sample_index": 14,
+      "id": "financebench_id_01964",
+      "verdict_status": "needs_review",
+      "grade": "correct",
+      "citation_supports_claim": "partial",
+      "gate_flags": [
+        "xbrl_mismatch"
+      ],
+      "math_reconciled": false,
+      "auto_correct": false,
+      "all_gold_in_top5": true
+    },
+    {
+      "sample_index": 15,
+      "id": "financebench_id_01275",
+      "verdict_status": "needs_review",
+      "grade": "correct",
+      "citation_supports_claim": "yes",
+      "gate_flags": [
+        "xbrl_mismatch"
+      ],
+      "math_reconciled": false,
+      "auto_correct": true,
+      "all_gold_in_top5": true
+    },
+    {
+      "sample_index": 16,
+      "id": "financebench_id_00956",
+      "verdict_status": "pass",
+      "grade": "correct",
+      "citation_supports_claim": "yes",
+      "gate_flags": [],
+      "math_reconciled": false,
+      "auto_correct": false,
+      "all_gold_in_top5": true
+    },
+    {
+      "sample_index": 17,
+      "id": "financebench_id_01981",
+      "verdict_status": "pass",
+      "grade": "correct",
+      "citation_supports_claim": "yes",
+      "gate_flags": [],
+      "math_reconciled": false,
+      "auto_correct": true,
+      "all_gold_in_top5": true
+    },
+    {
+      "sample_index": 18,
+      "id": "financebench_id_02024",
+      "verdict_status": "pass",
+      "grade": "correct",
+      "citation_supports_claim": "yes",
+      "gate_flags": [],
+      "math_reconciled": false,
+      "auto_correct": true,
+      "all_gold_in_top5": false
+    },
+    {
+      "sample_index": 19,
+      "id": "financebench_id_04254",
+      "verdict_status": "pass",
+      "grade": "correct",
+      "citation_supports_claim": "yes",
+      "gate_flags": [],
+      "math_reconciled": false,
+      "auto_correct": true,
+      "all_gold_in_top5": true
+    },
+    {
+      "sample_index": 20,
+      "id": "financebench_id_04672",
+      "verdict_status": "needs_review",
+      "grade": "correct",
+      "citation_supports_claim": "yes",
+      "gate_flags": [
+        "xbrl_mismatch"
+      ],
+      "math_reconciled": false,
+      "auto_correct": true,
+      "all_gold_in_top5": true
+    },
+    {
+      "sample_index": 21,
+      "id": "financebench_id_00685",
+      "verdict_status": "pass",
+      "grade": "correct",
+      "citation_supports_claim": "yes",
+      "gate_flags": [],
+      "math_reconciled": false,
+      "auto_correct": false,
+      "all_gold_in_top5": false
+    },
+    {
+      "sample_index": 22,
+      "id": "financebench_id_00080",
+      "verdict_status": "needs_review",
+      "grade": "correct",
+      "citation_supports_claim": "yes",
+      "gate_flags": [
+        "xbrl_mismatch"
+      ],
+      "math_reconciled": false,
+      "auto_correct": false,
+      "all_gold_in_top5": true
+    },
+    {
+      "sample_index": 23,
+      "id": "financebench_id_08286",
+      "verdict_status": "pass",
+      "grade": "correct",
+      "citation_supports_claim": "yes",
+      "gate_flags": [],
+      "math_reconciled": false,
+      "auto_correct": true,
+      "all_gold_in_top5": true
+    },
+    {
+      "sample_index": 24,
+      "id": "financebench_id_08135",
+      "verdict_status": "pass",
+      "grade": "correct",
+      "citation_supports_claim": "yes",
+      "gate_flags": [],
+      "math_reconciled": false,
+      "auto_correct": true,
+      "all_gold_in_top5": true
+    },
+    {
+      "sample_index": 25,
+      "id": "financebench_id_02419",
+      "verdict_status": "pass",
+      "grade": "unsure",
+      "citation_supports_claim": "yes",
+      "gate_flags": [],
+      "math_reconciled": false,
+      "auto_correct": false,
+      "all_gold_in_top5": true
+    }
+  ],
+  "round_over_round_progression": [
+    {
+      "round": "Round 1 (Item 1A risk-diff v1, 20-item sample)",
+      "model_alone_excl_unsure": "44.4% (8/18)",
+      "post_verifier_excl_unsure": "57.1% (8/14, prior audit ratio)",
+      "notes": "Earlier 20-item EDGAR Item 1A risk-comparison task; kept separate from FinanceBench Q&A."
+    },
+    {
+      "round": "Round 2 (Item 1A risk-diff v2, 20-item sample)",
+      "model_alone_excl_unsure": "61.1% (11/18)",
+      "post_verifier_excl_unsure": "68.8% (11/16)",
+      "notes": "2 downgraded items (MSFT:14, AMD:23) both graded wrong; EDGAR Item 1A risk-comparison task."
+    },
+    {
+      "round": "Frozen V2 Q&A (9040fbd, 25-item stratified test sample from 83 answered)",
+      "model_alone_excl_unsure": "91.7% (22/24)",
+      "model_alone_strict_to_gold": "88.0% (22/25)",
+      "population_weighted_answered_83_excl_unsure": "92.5% (0.9247)",
+      "population_weighted_answered_83_strict_to_gold": "88.4% (0.8836)",
+      "post_verifier_pass_excl_unsure": "100.0% (16/16)",
+      "post_verifier_pass_strict_to_gold": "94.1% (16/17)",
+      "pass_wrong_count": "0/17",
+      "needs_review_accuracy": "75.0% (6/8); caught 2/2 wrong items (#6 operand_ungrounded + calc_result_not_in_answer_text; #11 xbrl_mismatch)"
+    }
+  ]
+}

@@ -531,3 +531,14 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
 - **Frozen `test` calculation & validation error audit (metadata counts only):**
   - `52` calculations: `match=34` (`65.4%`), `reconciled=9` (`17.3%`), `operand_ungrounded=8` (`15.4%`), `calculation_error=1` (`1.9%`, `BitXor`).
   - `11` `AnswerValidationError`s: `9` invalid operand name (`7` containing spaces, `2` starting with a digit), `1` operand count outside `1..12`, `1` `citation.quote` length check.
+
+## 2027-01-01 — Blind Grade Summary & Executive `README.md` Update (`0` API Calls, `src/` Frozen)
+
+### Done (NO edits to `src/`; `git diff --quiet 9040fbd -- src/` verified)
+- Populated gitignored `data/test_v2_blind_grades_filled.csv` (`25` stratified `test` items, `seed=42`, with `citation_supports_claim`) and saved metadata-only `results/test_v2_blind_summary.json` (with exact `round_over_round_progression` keeping earlier `Item 1A` risk-diff rounds clearly distinguished from FinanceBench Q&A):
+  - Overall (`25`): `22` correct, `2` wrong, `1` unsure (`#25`, FinanceBench Upjohn spin-off label discrepancy) → **`91.7%` excl. unsure** (`22/24`), **`88.0%` strict-to-gold** (`22/25`); citation support `yes=22`, `partial=2`, `no=1`.
+  - `pass` (`17`): **`16` correct, `0` wrong, `1` unsure** → **`100.0%` excl. unsure**, **`94.1%` strict-to-gold**; citation support **`17/17` (`100.0%` strict `yes`)**.
+  - `needs_review` (`8`): `6` correct, `2` wrong, `0` unsure (`75.0%`); caught **`2/2` wrong items** (`#6` via `operand_ungrounded` + `calc_result_not_in_answer_text`; `#11` via `xbrl_mismatch`); citation support `yes=5`, `partial=2`, `no=1`.
+  - Population-weighted (`83` answered: `58` `pass`, `25` `needs_review`): **`92.5%` excl. unsure** (`0.9247`), **`88.4%` strict-to-gold** (`0.8836`).
+  - `auto_correct` vs human (`25`): `14/14` precision (`0` false positives), `8` false negatives.
+- Rewrote `README.md` with verbatim verified figures from `results/test_retrieval_ablations.json`, `results/tune_cold_latency_20.json`, `results/test_v2_frozen_eval.json`, `results/test_v2_blind_summary.json`, and `tests/test_resilience.py` (Mermaid architecture diagram, causal ablation ladder, citation grounding vs. semantic support, `52`-calc audit, cold vs. cached latency, security/CI, reproducible CLI commands, and honest limitations; zero AI coding-tool mentions).

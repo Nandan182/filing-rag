@@ -1,128 +1,173 @@
 # filing-rag
 
-Hybrid RAG retrieval, cited answering, SEC XBRL number verification, and `Item 1A` risk-factor comparison over SEC `10-K` / `10-Q` filings using local `BAAI/bge-small-en-v1.5` embeddings (`384`-dim, pinned revision `5c38ec7c405ec4b44b94cc5a9bb96e735b38267a`, `safetensors`, `trust_remote_code=False`) and Neon Postgres (`pgvector` exact cosine scan + `tsvector` GIN).
+Production-oriented hybrid RAG and deterministic financial verification pipeline over SEC `10-K` / `10-Q` / `8-K` filings (`84` PDFs, `26,086` chunks, plus `9` isolated EDGAR HTML filings). Combines local `BAAI/bge-small-en-v1.5` embeddings (`384`-dim, pinned SHA `5c38ec7c405ec4b44b94cc5a9bb96e735b38267a`, `safetensors`, `trust_remote_code=False`), Neon Postgres (`pgvector` exact cosine scan + `tsvector` GIN), HyDE query expansion, weighted RRF, listwise Gemini reranking, a pure-AST `Decimal` calculator, SEC XBRL Company Facts verification, and strict citation/prose gates.
 
-## Dataset Licence & Privacy
+**Headline frozen `test` metrics (`9040fbd`, `100` questions across `23` unseen companies):**
+- **Retrieval:** `recall@5 = 0.8317` (up from `0.3100` baseline, `+0.5217`), `MRR@10 = 0.7946` (up from `0.2583`, `+0.5363`), `all_gold@5 = 78/100`, `any_gold@5 = 88/100`, `doc_hit@5 = 97/100`.
+- **String-level citation grounding (`test`, `100` q):** `137/138` (`99.28%`) verified.
+- **Blind human-graded quality (`25` stratified `test` items from `83` answered):** **`91.7%`** overall excl. unsure (`22/24`; `88.0%` strict-to-gold `22/25`), population-weighted **`92.5%`** excl. unsure (`88.4%` strict-to-gold); **`100.0%`** (`16/16` excl. unsure; `94.1%` strict `16/17`) on `verdict_status == "pass"` with **`0/17` wrong answers passed** and **`17/17` (`100.0%`)** strict semantic citation support.
+- **Deterministic math audit (`52` calculations):** `34` exact matches + `9` mismatches auto-reconciled (**`43/43 = 100.0%`** of grounded valid-AST calculations; `8` `operand_ungrounded`, `1` `calculation_error`).
+- **Cold-start uncached latency (`20` stratified `tune` q, `cache_hit_rate = 0.0`):** `p50 = 8,949.49 ms` (`8.95 s`), `p95 = 14,724.69 ms` (`14.72 s`).
 
-- Uses the open sample of **FinanceBench** (`150` questions, `84` referenced PDFs, `157.86 MB`).
-- **Licence:** Hugging Face dataset card (`PatronusAI/financebench`) specifies **`cc-by-nc-4.0`** (noncommercial use only).
-- **No dataset text or secrets committed:** `data/`, PDFs, JSONL files, backups, `threat-model/`, `.env`, question text, evidence text, HyDE text, and model answers are excluded via `.gitignore`.
-- **Tracked `results/`:** contains IDs, document names, 1-based page numbers (or section IDs), counts, rule IDs, and aggregate scores only.
-- **Citation rules:** PDF filings (`documents` / `chunks`) cite **1-based PDF page numbers** (`evidence_page_num + 1`, verified `189/189` exact alignment). HTML/iXBRL SEC EDGAR filings (`edgar_documents` / `edgar_chunks`) cite **sections** (`section_id`, `section_heading`, `anchor_id`, `block_index`, `char_start`–`char_end`, verbatim quote) — **never invented page numbers**.
+## Architecture
 
-## Storage & Database Privileges (Neon Free Tier: `1 GB` / project, `700 MB` stop guard)
+```mermaid
+flowchart LR
+    A["Ingestion<br/>84 SEC PDFs (pypdf)<br/>26,086 chunks (<=452 tok)"] --> B["Neon Postgres<br/>pgvector exact cosine<br/>+ tsvector GIN (RO role)"]
+    Q["User Question"] --> S1["Stage 1: qfilter_v3<br/>+ HyDE (w=0.50, untrusted)<br/>+ Weighted RRF 3:1 (k=60)"]
+    B --> S1
+    S1 -->|"Top 30 pages<br/>(unboosted scores kept)"| S2["Stage 2: Listwise Reranker<br/>gemini-3.1-flash-lite<br/>2,400-char head+window, exact 8 IDs"]
+    S2 -->|"Fallback: Upgrade A<br/>(qfilter_v3 + 3g + 3d)"| S3["Stage 3: verifier_v2<br/>Pure-AST Decimal calculator<br/>SEC XBRL + citation/prose gates"]
+    S2 -->|"Top 5 pages"| S3
+    S3 --> O["pass | needs_review | refused<br/>+ citations & math audit trace"]
+```
 
-- **PDF benchmark corpus (`documents` / `chunks`):** `84` documents, `12,013` pages, `26,086` chunks (`max_observed_chunk_tokens = 452 <= 512`, zero truncation). All `31` stored chunks that originally contained hidden characters (`226` `U+200E` / `U+009F` occurrences across `CORNING_2020_10K`, `CORNING_2021_10K`, `JPMORGAN_2022_10K`) were backed up locally and re-sanitized/re-embedded (`0` remaining).
-- **Isolated EDGAR HTML corpus (`edgar_documents` / `edgar_chunks`):** `9` filings (`MSFT`, `AMD`, `NKE`: latest `10-K`, latest `10-Q`, previous-year `10-K`), `1,668` chunks (`1,012` across the `6` latest filings in [`results/edgar_ingest_report.json`](results/edgar_ingest_report.json); `656` across the `3` previous-year `10-K`s in [`results/edgar_prev_10k_report.json`](results/edgar_prev_10k_report.json)).
-- **Separate ablation table (`chunks_prefixed_bge_small`):** `9,124` prefixed vectors (`28` `tune`-company docs from the `3a` experiment; `chunks` was never overwritten and `answer` does not query this table).
-- **Current Neon DB size:** **`175.09 MB`** (`25.0%` of the `700 MB` stop guard).
-- **Read-only role (`DATABASE_READONLY_URL`):** `eval`, `answer`, `edgar-answer`, and `compare-models` require the `SELECT`-only Neon role `filing_rag_ro` (`rolsuper=False`, `rolcreatedb=False`, `rolcreaterole=False`, `rolbypassrls=False`; `INSERT`/`UPDATE`/`DELETE`/`CREATE TABLE` blocked). Owner `DATABASE_URL` is reserved for `ingest` and `edgar-ingest`.
-- **Indexes:** `chunks_pkey`, `chunks_doc_name_page_num_chunk_index_key`, `chunks_tsv_gin_idx`, `edgar_chunks_pkey`, `edgar_chunks_doc_name_section_id_chunk_index_key`, `edgar_chunks_tsv_gin_idx` (no HNSW/IVFFlat index).
+- **Separate EDGAR HTML corpus (`edgar_documents` / `edgar_chunks`):** `9` filings (`MSFT`, `AMD`, `NKE`: latest `10-K`, latest `10-Q`, previous-year `10-K`), `1,668` chunks, kept completely separate from the `84`-filing PDF benchmark. PDF filings cite **1-based PDF page numbers**; HTML filings cite **sections** (`section_id`, `section_heading`, `anchor_id`, `block_index`, `char_start`–`char_end`, verbatim quote) — never invented page numbers.
+- **Database size (`Neon` free tier `1 GB` / `700 MB` stop guard):** `175.09 MB` (`25.0%` of guard), including `chunks_prefixed_bge_small` (`9,124` ablation vectors from `3a`, unused by `answer`).
+- **Least-privilege DB access:** `eval`, `answer`, `edgar-answer`, and `compare-models` require `DATABASE_READONLY_URL` (`filing_rag_ro`: `SELECT`-only, `rolsuper=False`, `INSERT`/`UPDATE`/`DELETE`/`CREATE TABLE` blocked). Owner `DATABASE_URL` is restricted to ingestion.
 
-## Retrieval Results
+## Benchmark Provenance & Anti-Leakage Discipline
 
-Company-grouped split (`seed=42`): **`50` tuning (`9` companies)** and **`100` final test (`23` companies)**, zero company overlap. Full tables and per-question rank files live in [`results/table.md`](results/table.md).
+- **Dataset:** Public open sample of **FinanceBench** (`150` questions, `84` referenced PDFs, `157.86 MB`, `189/189` exact 1-based page alignment), licensed **`cc-by-nc-4.0`** (noncommercial use only).
+- **Split (`seed=42`, company-grouped, zero overlap):** `50` `tune` questions (`9` companies) and `100` `test` questions (`23` unseen companies). All `84` filings remain searchable for every query unless filtered from question text alone.
+- **Frozen evaluation commit:** `9040fbdf3e567c8148bb39982fbbb7b387ab608d` (`9040fbd`). No `src/` changes were made after freezing (`git diff --quiet 9040fbd -- src/` verified).
+- **Test-split evaluation count (`4` total across project history):**
+  1. `results/eval_test_baseline.json` (unfiltered Step 1 baseline)
+  2. `results/eval_test_qfilter_v2.json` (`qfilter_v2` ablations)
+  3. `results/eval_test_3g_3d.json` (`3g+3d` frozen at `27bdc5a`)
+  4. `results/test_v2_frozen_eval.json` (Frozen V2 pipeline at `9040fbd`; deterministic zero-LLM-cost causal rows subsequently recorded in `results/test_retrieval_ablations.json` with zero tuning)
+- **Privacy & leak prevention:** `data/`, PDFs, JSONL files, HyDE caches, blind-grading CSV/JSONs, backups, `threat-model/`, and `.env` are gitignored. Tracked `results/` files contain IDs, doc names, page numbers, counts, flags, latency, and aggregate scores only.
 
-### `tune` Split Progression & Ablations (`50` questions)
+## Causal Retrieval Ablation Ladder (`100` `test` Questions)
 
-| Experiment (`tune`, `qfilter_v2` unless noted) | `recall@5` | `MRR@10` | `doc@5` / `page@5` | Decision |
-| --- | --- | --- | --- | --- |
-| Step 1 unfiltered `keyword_or` / `vector_exact` / `hybrid_rrf_k60` | `0.1000` / `0.3000` / `0.1800` | `0.0657` / `0.2247` / `0.1202` | `38/50` / `16/50` (vector) | Baseline |
-| Own-filing `vector_exact` | `0.5400` | `0.4194` | `50/50` / `28/50` | Upper ref |
-| `qfilter_v2` baseline (`vector_exact`, `c8c0d4b`) | `0.4200` | `0.3417` | `48/50` / `22/50` | Kept |
-| `3a` prefixed `bge-small` (standalone, `50` w/ `3` fallback) | `0.4700` | `0.3623` | `46/50` / `25/50` | Standalone pass |
-| `3b` `pypdf` layout tables (`272` dense-table top-30 pages) | `0.4700` | `0.3620` | `49/50` / `25/50` | Standalone pass |
-| `3c` whole-page pooling (`alpha=0.3 / 0.5 / 0.7 / 1.0`) | `0.4400` / `0.3500` / `0.3500` / `0.3300` | `0.3421` / `0.3193` / `0.3024` / `0.2604` | — | **Rejected** |
-| `3d` fin-statement page boost (`0.06`, metric q only) | `0.4700` | `0.3718` | `49/50` / `25/50` | Standalone pass |
-| `3e` `BAAI/bge-base-en-v1.5` (`768`-dim) | — | — | — | **Skipped** (~90–100 min CPU) |
-| `3f` `BAAI/bge-reranker-base` (sliding windows, `p95=73.3 s`) | `0.3400` | `0.2004` | `49/50` / `18/50` | **Rejected** |
-| `3g` HyDE (`gemini-3.1-flash-lite`, `w=0.50`, `50/50` cached) | `0.6500` | `0.4952` | `48/50` / `34/50` | **Kept** |
-| **`3g + 3d` (`HyDE w=0.50` + `boost 0.06`)** | **`0.6700`** | **`0.5057`** | `48/50` / `35/50` | **Kept** (`+0.0200` / `+0.0105` vs `3g`) |
-| `3g + 3d + 3a` (`+ prefixed bge-small`) | `0.6300` | `0.4716` | `48/50` / `32/50` | **Rejected** (`-0.0400` / `-0.0341`) |
-| `3g + 3d + 3a + 3b` (`+ layout tables`) | `0.6000` | `0.4672` | `49/50` / `31/50` | **Rejected** (`-0.0300` / `-0.0044`) |
-| `3g + 3d + 3b` (ref without `3a`) | `0.6500` | `0.5193` | `49/50` / `33/50` | **Rejected** (`-0.0200` `recall@5`) |
+All rows below come verbatim from [`results/test_retrieval_ablations.json`](results/test_retrieval_ablations.json), [`results/eval_test_baseline.json`](results/eval_test_baseline.json), and [`results/test_v2_frozen_eval.json`](results/test_v2_frozen_eval.json) (`0` Gemini calls for rows 1–7; `frozen_v2_full` recorded at `9040fbd`):
 
-Earlier MS MARCO reranker ablations (`cross-encoder/ms-marco-MiniLM-L-6-v2`, pinned `233902d25c440f23af6f7d6e94d2946bac0bee0a`, [`results/rerank_ablations.md`](results/rerank_ablations.md)) hurt `MRR@10` on `5/6` pools (`0.3417 → 0.2863` on `qfilter`) and raised p95 latency to `8.1–14.1 s`; **`src/filing_rag/rerank.py` remains off by default**. Both `src/filing_rag/experiments.py` (`3d`) and `src/filing_rag/hyde.py` (`3g`) use only the question text and retrieved page text (zero dataset labels).
+| Configuration | `recall@5` | `MRR@10` | `page_hit@5` | `all_gold@5` | `doc_hit@5` | DB `p50` / `p95` (ms) | Delta `recall@5` vs `vector_exact` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `pg_keyword_only` (unfiltered OR `ts_rank(..., 32)`) | `0.1400` | `0.1277` | `15` | `13` | `53` | `247.88` / `440.82` | `-0.1700` |
+| `hybrid_rrf_unfiltered_1_1` (`k=60`, pool `100`) | `0.2200` | `0.1701` | `24` | `20` | `73` | `407.55` / `627.01` | `-0.0900` |
+| `hybrid_rrf_unfiltered_3_1` (`k=60`, pool `100`) | `0.3050` | `0.2253` | `33` | `28` | `81` | `407.55` / `627.01` | `-0.0050` |
+| `vector_exact` (recorded baseline, unfiltered) | `0.3100` | `0.2583` | `—` | `—` | `—` | mean `299.80` | `0.0000` |
+| `qfilter_v3_vector_only` (no HyDE, no rerank) | `0.4050` | `0.3533` | `45` | `36` | `94` | `58.04` / `97.03` | `+0.0950` |
+| `qfilter_v3_hybrid_rrf` (`3:1` RRF, no HyDE, no rerank) | `0.4350` | `0.3505` | `50` | `37` | `96` | `127.82` / `210.38` | `+0.1250` |
+| `qfilter_v3_hyde_rrf_stage1` (cached HyDE + RRF, pre-rerank) | `0.5700` | `0.4270` | `63` | `51` | `93` | `133.33` / `224.74` | `+0.2600` |
+| **`frozen_v2_full` (`9040fbd`, `+` listwise v2 rerank)** | **`0.8317`** | **`0.7946`** | **`88`** | **`78`** | **`97`** | `130.65` / `400.22`\* | **`+0.5217`** |
 
-### `test` Split Results (`100` questions, `23` unseen companies)
+\*Plus rerank `p50 = 1,137.62 ms` / `p95 = 2,136.67 ms` (`100/100` LLM rerank calls succeeded, `0` fallbacks, `10` backfilled slots, `0` flagged pages). Stage-1 top-30 ceiling: `all_gold@30 = 84/100`, `any_gold@30 = 91/100`; `gold_doc_in_filter = 100/100` (`88` matched, `12` fallback-to-all: `11` `no_company_match`, `1` `requested_year_not_indexed`). Miss buckets (`22/100`): `not_in_stage1_top30 = 14`, `in_stage1_top30_but_missed_by_reranker = 4`, `ranked_6_to_8_by_reranker = 2`, `wrong_company_no_filter_match = 2`.
 
-> **Evaluation disclosure:** The `test` split was **evaluated twice before** ([`results/eval_test_baseline.json`](results/eval_test_baseline.json) and [`results/eval_test_qfilter_v2.json`](results/eval_test_qfilter_v2.json)). The frozen `3g+3d` run ([`results/eval_test_3g_3d.json`](results/eval_test_3g_3d.json), SHA-256 frozen at `27bdc5a` in [`results/frozen_3g_3d_config.json`](results/frozen_3g_3d_config.json)) is the **third** `test` evaluation. No tuning was performed afterwards.
+Standalone `3g+3d` (`HyDE w=0.50` + `fin_stmt_boost 0.06` without RRF/rerank, [`results/eval_test_3g_3d.json`](results/eval_test_3g_3d.json)) achieved `recall@5 = 0.6900` / `MRR@10 = 0.5518` (`doc@5 = 93/100`, `page@5 = 74/100`); weighted RRF lowers top-5 precision slightly on its own (`0.5700`) but boosts the top-30 candidate pool so listwise v2 reranking reaches `0.8317` / `0.7946`. Earlier local cross-encoders (`cross-encoder/ms-marco-MiniLM-L-6-v2` and `BAAI/bge-reranker-base`) hurt `MRR@10` on `tune` and added `8–73 s` `p95` latency; `src/filing_rag/rerank.py` remains off by default.
 
-| Test Run | `recall@5` | `MRR@10` | `doc@5` | `page@5` | `doc@10` | `page@10` | Mean / p95 Latency | Errors |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1. Baseline (`vector_exact`, unfiltered) | `0.3100` | `0.2583` | `—` | `—` | `—` | `—` | `299.80 / — ms` | `0` |
-| 1. Baseline (`keyword_or` / `hybrid_rrf_k60`) | `0.1400` / `0.2200` | `0.1277` / `0.1701` | `—` | `—` | `—` | `—` | `392.10` / `733.15 ms` | `0` |
-| 2. `qfilter_v2` (`vector_exact`, `c8c0d4b`) | `0.3950` | `0.3463` | `94/100` | `44/100` | `98/100` | `56/100` | `63.86 / 135.39 ms` | `0` |
-| 2. `qfilter_v2` (`keyword_or` / `hybrid_rrf_k60`) | `0.2900` / `0.3850` | `0.2246` / `0.3216` | `90/100` / `95/100` | `32/100` / `45/100` | `92/100` / `96/100` | `42/100` / `59/100` | `86.44` / `154.88 ms` | `0` |
-| **3. `3g+3d` (`HyDE w=0.50` + `boost 0.06`, `27bdc5a`)** | **`0.6900`** | **`0.5518`** | `93/100` | **`74/100`** | `96/100` | **`81/100`** | `370.69 / 492.85 ms` DB + `1,334.19 / 2,006.74 ms` HyDE | `0` |
+## End-to-End Answer Accuracy, Coverage & Verification Audit
 
-- `3g+3d` HyDE stats on `test`: `100/100` calls succeeded (`0` fallbacks, `0` flagged, `0` hidden chars removed).
-- Filter stats matched `qfilter_v2` (`88/100` matched, `12/100` fallback-to-all, `gold_doc_in_filter=100/100`, `mean 1.35` docs). Note: `eval_test_3g_3d.json` recorded `fallback_reasons: {"unknown": 12}` because the evaluation script read key `reason` instead of `fallback_reason` (the underlying `12` fallbacks are unchanged from `qfilter_v2`).
-- Because `0.6900 > 0.395` and `0.5518 >= 0.3463`, **`3g+3d` is wired into `answer`** (opt-out `--no-hyde`). HyDE output is treated as untrusted (`strip_hidden_chars`, NUL removal, `1,500`-char cap, injection rule flagging by ID only, embedding-only and never placed into the answer prompt, SQL, or stdout). If HyDE fails, `answer` falls back cleanly to plain `vector_exact` + `qfilter_v2`, and the `min_vector_similarity` refusal gate always uses the **unboosted** raw similarity score.
+### Frozen `test` Pipeline Outcomes (`100` q, `gemini-3.1-flash-lite`, `allow_fallback=False`)
 
-### PDF Health Audit (`results/page_health.json`)
+From [`results/test_v2_frozen_eval.json`](results/test_v2_frozen_eval.json) (`0` HTTP/API errors; `1` probe + `100` rerank + `100` answer = `201/500` PST RPD):
 
-Across `84` PDFs / `12,013` pages: `0/84` failed, `93` low-text pages (`< 50` chars: `65` empty + `28` short), `3` PDFs had `213` hidden chars removed on parse (`0` remaining in Neon after Step 1 cleanup), and `0` prompt-injection rule matches.
+| Outcome / Metric | Count / Value |
+| --- | --- |
+| `verdict_status == "pass"` | `58` |
+| `verdict_status == "needs_review"` | `25` |
+| `verdict_status == "refused"` | `6` |
+| `verdict_status == "failed"` (`AnswerValidationError`) | `11` (`0` HTTP/timeout errors) |
+| Total answered (`pass` + `needs_review`) | `83` |
+| String-level citation grounding (`verified / total`) | **`137/138` (`99.28%`)** |
+| Heuristic `score_answer_correctness()` | `40/100` (`40.0%`); `36/78` (`46.2%`) on `all_gold_in_top5` |
+| `gate_flags` counts (non-exclusive) | `xbrl_mismatch: 12`, `calc_result_not_in_answer_text: 8`, `operand_ungrounded: 7`, `calculation_error: 1`, `incomplete_citation_verification: 1` |
+| SEC XBRL checks (`configured = true`) | `match: 10`, `mismatch: 20`, `not_checkable: 125` |
 
-## Cited Answers & Model Comparison
+### Stratified Blind Human Audit (`25` of `83` Answered `test` Items, `seed=42`)
 
-- Tool-free Gemini REST client (`src/filing_rag/answers.py`): `x-goog-api-key` header only, redirects disabled, pre-LLM weak-evidence gate (`min_vector_similarity=0.50`), strict JSON schema, quote verification (`exact_substring` or `token_overlap >= 0.85`), zero verified citations forces refusal.
-- Default model order (`GEMINI_MODEL_ORDER`): **`gemini-3.1-flash-lite` → `gemini-4-hydrogen`** (`gemini-helium` removed).
-- **Earlier small-sample, own-filing, automatically scored comparison** (`18` stratified `tune` questions, `11/18` all gold pages present; [`results/model_comparison.md`](results/model_comparison.md)): `flash-lite` `18/18` ok (`8/18` auto-correct, `1,967 ms` mean), `hydrogen` `10/18` ok (`6/18`, `59,572 ms`), `helium` `10/18` ok (`4/18`, `45,957 ms`).
-- **Blind human-graded 3-model comparison** (`18` `tune` questions, `qfilter_v2` top-5, `9/18` all gold pages present; [`results/item4_model_compare_summary.md`](results/item4_model_compare_summary.md), [`results/item4_blind_grades_summary.md`](results/item4_blind_grades_summary.md)):
+From [`results/test_v2_blind_summary.json`](results/test_v2_blind_summary.json) (grades recorded blind before joining `verdict_status` / `gate_flags`):
 
-| Model | Succeeded / Errors | Human Correct / Wrong / Unsure | Refusals | Correct Refusals | Correct Missing `>=1` Gold Page | Correct Answered w/ All Gold Pages | Mean / Median Latency |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| **`gemini-3.1-flash-lite`** (default) | **`18/18` / `0`** | **`11` / `3` / `4`** | `5` | `1` (`00822`) | `3` (`00206`, `00822`, `00995`) | `8` | **`1,472.9 / 1,353.4 ms`** |
-| `gemini-helium` | `13/18` / `5` | `9` / `6` / `3` | `4` | `1` | `2` | `7` | `60,102.0 / 61,323.7 ms` |
-| `gemini-4-hydrogen` | `17/18` / `1` | `10` / `3` / `5` | `8` | `1` | `2` | `8` | `23,103.6 / 9,405.5 ms` |
+| Bucket | `n` | Correct | Wrong | Unsure | Accuracy (excl. unsure) | Strict-to-Gold (`#25` = wrong) | Citation Support (`yes` / `partial` / `no`) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| **Overall** | `25` | `22` | `2` | `1`\* | **`91.7%`** (`22/24`) | **`88.0%`** (`22/25`) | `22` (`88.0%`) / `2` (`8.0%`) / `1` (`4.0%`) |
+| `verdict_status == "pass"` | `17` | **`16`** | **`0`** | `1`\* | **`100.0%`** (`16/16`) | **`94.1%`** (`16/17`) | **`17` (`100.0%`)** / `0` / `0` |
+| `verdict_status == "needs_review"` | `8` | `6` | `2` | `0` | **`75.0%`** (`6/8`) | **`75.0%`** (`6/8`) | `5` (`62.5%`) / `2` (`25.0%`) / `1` (`12.5%`) |
 
-- **Unanswerable refusal evaluations (`gemini-3.1-flash-lite`; skipped for `helium` and `hydrogen`):**
-  - Without HyDE — easy synthetic (`10` q, [`results/refusal_eval.json`](results/refusal_eval.json)): `1` `similarity_threshold`, `9` `model`, `0` `citation_check`, `0` `not_refused`.
-  - Without HyDE — harder covered-company metrics (`10` q, [`results/hard_refusal_eval.json`](results/hard_refusal_eval.json)): `0` `similarity_threshold`, `10` `model`, `0` `citation_check`, `0` `not_refused`.
-  - **With current HyDE pipeline (`3g+3d`, `qfilter_v2`, `allow_fallback=False`, `40` calls total: `20` HyDE + `20` answer):**
-    - Easy synthetic (`10` q, [`results/refusal_eval_hyde.json`](results/refusal_eval_hyde.json)): `0` `similarity_threshold` (`top_raw_similarity` `0.6501–0.8627`), **`10` `model`**, `0` `citation_check`, `0` `not_refused`, `0` `error`.
-    - Harder covered-company metrics (`10` q, [`results/hard_refusal_eval_hyde.json`](results/hard_refusal_eval_hyde.json)): `0` `similarity_threshold` (`top_raw_similarity` `0.7363–0.8232`), **`10` `model`**, `0` `citation_check`, `0` `not_refused`, `0` `error`.
+\*Item `#25` (`financebench_id_02419`, `pass`, `gate_flags=[]`) was graded `unsure` due to a FinanceBench gold-label discrepancy (Upjohn spin-off timing vs. Q2 2023 filing).
 
-## SEC XBRL Number Verification
+- **Population-weighted estimate across all `83` answered `test` items** (`58/83 = 0.6988` `pass`, `25/83 = 0.3012` `needs_review`): **`92.5%`** (`0.9247`) excluding unsure; **`88.4%`** (`0.8836`) strict-to-gold.
+- **Zero wrong items slipped through `pass` (`0/17`):** both wrong answers were routed to `needs_review` (`#6` `financebench_id_00723` via `operand_ungrounded` + `calc_result_not_in_answer_text`; `#11` `financebench_id_01902` via `xbrl_mismatch`).
+- **Heuristic auto-score calibration:** on the `25`-item sample, `score_answer_correctness()` had `14/14` precision (`0` false positives) and **`8` false negatives** (`8` human-`correct` answers marked `False`), accounting for the gap between `40/100` heuristic score and blind human accuracy.
+- **String-level vs. semantic citation support:** automated quote verification checks exact substring or token overlap (`>= 0.85`), reaching `137/138` (`99.28%`) across `test`. Human semantic audit tests whether the cited quote actually entails the claim: `17/17` (`100.0%`) strict `yes` on `pass`, `22/25` (`88.0%`) strict `yes` (`24/25 = 96.0%` `yes+partial`) overall.
 
-- Implemented in [`src/filing_rag/xbrl.py`](src/filing_rag/xbrl.py) and CLI `verify-xbrl`; wired into `answer` (opt-out `--no-xbrl`). Uses `www.sec.gov` and `data.sec.gov` only, with `SEC_USER_AGENT` from `.env`, redirects disabled, `<= 2 req/s` rate limit, and local cache in gitignored `data/sec_cache/`.
-- Matches strictly on CIK, mapped US-GAAP concept, exact unit key, and exact `start`/`end` dates + period-day bounds (never `fy`/`fp`). Small-value matching uses strict relative tolerance (`1.5%` / `1.0%`), allowing `<= 0.005` rounding only when magnitude `>= 0.50`.
-- **Important:** a **`"match"`** means only that the number agrees with SEC XBRL Company Facts for that stated period, unit, and concept — **not** that the whole answer is right.
-- Results: [`results/xbrl_live_check.json`](results/xbrl_live_check.json) (`4` match, `1` mismatch, `5` not_checkable); [`results/xbrl_answer_5tune.json`](results/xbrl_answer_5tune.json) (initial 5-q live run); [`results/xbrl_closeout_checks.json`](results/xbrl_closeout_checks.json) (`0`-model-call replay: MGM `financebench_id_00407` `$416,420,000` vs `$42,905,829,000` → **`mismatch`**, `rel_diff=0.9903`; Microsoft FY2023 revenue `$211,915,000,000` → **`match`**, `rel_diff=0.0`).
+### Pure-AST `Decimal` Math Audit (`52` Executed Calculations on `test`)
 
-## EDGAR HTML Filings & Year-to-Year `Item 1A` Risk Comparison
+`src/filing_rag/calculator.py` evaluates extracted formulas via `ast.parse(..., mode="eval")` and `decimal.Decimal` (`ROUND_HALF_UP`; never `eval`/`exec`; `MATH_ABS_TOL = 0.005`, `MATH_REL_TOL = 0.0005` checked against both exact and rounded values):
 
-- **`src/filing_rag/edgar.py`** (`edgar-ingest`, `edgar-answer`): untrusted HTML parser drops scripts/styles/iXBRL hidden tags/CSS- or ARIA-hidden nodes/comments, strips hidden chars, flags injection rules by ID only, caps HTML size (`30 MB`) and parse time (`60 s`), records SHA-256 hashes, and enforces quote verification against cited sections. All `9` ingested filings parse cleanly (`10-K`s: `24` sections each, including `p2_item_6_reserved`; `10-Q`s: `10–11` sections each; `0` flagged).
-- **`src/filing_rag/risk_diff.py`** + CLI **`risk-diff`** (`--run-llm` off by default, gated by `--max-calls 50`): order-invariant local matching against the whole other `Item 1A`, running page-header stripping and mid-sentence continuation joins, `<other_year_context>` closest/neighbor passages, passage-local quote verification, whole-other-`Item 1A` absence guard (similarity downgrade kept), tag escaping, and API safety-block handling (`refused`).
-- **v1 (`85` calls, [`results/risk_diff_summary.md`](results/risk_diff_summary.md)):** `88` attempts (`3` retries), `0` failed/refused/flagged; `16` `unclear` downgrades; manual 20-item sample graded `8` correct, `10` wrong, `2` unsure.
-- **v2 (`64` calls on `gemini-3.1-flash-lite`, no fallback, similarity downgrade kept, max `14 req/60 s`; [`results/risk_diff_v2_summary.md`](results/risk_diff_v2_summary.md)):** `64` attempts (`0` retries), `0` failed, `0` refused, `0` flagged, mean `1,275.7 ms` / median `1,259.38 ms`.
+| Calculation Status | Count | Share of `52` | Outcome |
+| --- | ---: | ---: | --- |
+| `match` (clean exact match) | `34` | `65.4%` | Passed without reconciliation |
+| `reconciled` (`math_mismatch_detected & auto-reconciled`) | `9` | `17.3%` | Deterministically corrected in displayed answer |
+| `operand_ungrounded` | `8` | `15.4%` | Across `7` questions; flagged `needs_review`, not reconciled |
+| `calculation_error` (`BitXor` `^` operator) | `1` | `1.9%` | Blocked by AST allowlist; flagged `needs_review` |
+| **Total** | **`52`** | **`100.0%`** | **`43/43` (`100.0%`) of grounded valid-AST calcs verified; `43/52` (`82.7%`) overall** |
 
-| Company | Candidates | `added` | `removed` | `materially_changed` | `unchanged` | `unclear` (model / unverified) | `refused` | `failed` |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `MSFT` | `29` | `2` | `0` | `18` | `7` | `2` (`0` / `2`) | `0` | `0` |
-| `AMD` | `31` | `5` | `3` | `14` | `8` | `1` (`0` / `1`) | `0` | `0` |
-| `NKE` | `4` | `0` | `0` | `1` | `3` | `0` (`0` / `0`) | `0` | `0` |
-| **Total** | **`64`** | **`7`** | **`3`** | **`33`** | **`18`** | **`3`** (`0` / `3`) | **`0`** | **`0`** |
+### Prior Task Comparison & Additional Evaluations
 
-- A fresh `20`-item stratified sample (`seed=42`, excluding all old `20` items by passage text including shifted `120`-char overlap) is staged in gitignored `data/risk_review_items_v2.json` and offline `data/risk_grading_20_v2.html`. Manual grading counts are recorded in [`results/risk_grades_20_v2_summary.md`](results/risk_grades_20_v2_summary.md) (`11` correct, `7` wrong, `2` unsure raw; both verifier-downgraded items, `MSFT:14` and `AMD:23`, were graded `wrong`).
-- **Status:** risk comparison is experimental; after the verifier, 11 of 16 decided items in a 20-item sample were correct (2 unsure, 2 downgraded).
+- **Verification progression context:** earlier `Item 1A` risk-comparison rounds (`20`-item EDGAR HTML samples, kept separate from FinanceBench Q&A) moved from Round 1 `44.4%` (`8/18`) model-alone / `57.1%` (`8/14` prior audit ratio) post-verifier to Round 2 `61.1%` (`11/18`) model-alone / `68.8%` (`11/16`) post-verifier ([`results/risk_grades_20_v2_summary.md`](results/risk_grades_20_v2_summary.md); `2` unsure, `2` downgraded items both graded `wrong`). On Frozen V2 FinanceBench Q&A (`25`-item stratified `test` sample), model-alone accuracy reached `91.7%` (`22/24`, excl. unsure; `88.0%` strict) and post-verifier `pass` reached `100.0%` (`16/16`, excl. unsure; `94.1%` strict).
+- **Model selection (`18`-q `tune`, blind human-graded, [`results/item4_blind_grades_summary.md`](results/item4_blind_grades_summary.md)):** default `gemini-3.1-flash-lite` (`18/18` ok, `11/3/4` correct/wrong/unsure, `1,472.9 ms` mean) beat `gemini-4-hydrogen` (`17/18` ok, `10/3/5`, `23,103.6 ms`) and `gemini-helium` (`13/18` ok, `9/6/3`, `60,102.0 ms`); fallback order is `gemini-3.1-flash-lite → gemini-4-hydrogen`.
+- **Unanswerable refusal suites (`gemini-3.1-flash-lite`, `40` calls with HyDE on, [`results/refusal_eval_hyde.json`](results/refusal_eval_hyde.json), [`results/hard_refusal_eval_hyde.json`](results/hard_refusal_eval_hyde.json)):** `20/20` refused by the model (`0` `not_refused`, `0` errors), though `0/20` were stopped pre-LLM by the `0.50` gate because HyDE lifts off-topic similarity to `0.6501–0.8627` (easy) and `0.7363–0.8232` (hard). Without HyDE, `1/10` easy and `0/10` hard triggered the `0.50` gate (`19/20` refused by the model).
+- **SEC XBRL verification scope:** a `"match"` confirms only that a single figure agrees with SEC Company Facts for that exact CIK, US-GAAP concept, unit, and `start`/`end` dates — not that the whole answer is right ([`results/xbrl_closeout_checks.json`](results/xbrl_closeout_checks.json): MGM `financebench_id_00407` `$416,420,000` vs `$42,905,829,000` → `mismatch`; MSFT FY23 revenue `$211,915,000,000` → `match`).
 
-## Security Controls & CI
+## Cold-Start Uncached vs. Cached Latency
 
-- **OWASP LLM Top 10 (2026) & SQLi:** zero Gemini tools/agency; case-insensitive delimiter escaping (`<filing_page>`, `<filing_section>`, `<prev_risk>`, `<curr_risk>`, `<other_year_context>`) and XML attribute escaping; hidden-char stripping & heuristic injection rule logging (rule IDs only); untrusted HyDE output sanitized (`1,500`-char cap, hidden-char stripping, rule-ID flags, embedding-only); strict JSON/type/length/bounds validation (`top_k in [1, 50]`, `ticker`, `form`, `max_chars`, `max_model_tokens` (`512`), `2 MB` API response cap, `MAX_DB_BYTES` (`700 MB`), `risk-diff --max-calls 50`); parameterized `psycopg` v3 SQL exclusively; read-only `DATABASE_READONLY_URL` role (`filing_rag_ro`); HTTPS host allowlists with redirects disabled; API keys in headers only and redacted from errors.
-- **Supply chain & CI:** SHA-256 hash-locked `requirements-ci.lock`, `requirements-torch-cpu.lock`, `requirements.lock`; pinned 40-char HF model SHAs with `use_safetensors=True`, `trust_remote_code=False`; `.github/workflows/ci.yml` uses `permissions: contents: read`, `persist-credentials: false`, and SHA-pinned actions.
-- **Local checks (`2026-12-31`):** `ruff check .`, `ruff format --check .`, `pytest` (`37 passed`), `bandit -r src -q`, `pip-audit`, dataset/secret leak check, and full-history `gitleaks`. Checked 2026 CVEs: `sentence-transformers==6.3.0` is not affected by CVE-2026-68770 (`os.path.exists` absent in `import_module_class`); `cryptography==51.0.1`, `pypdf==7.4.2`, `psycopg==3.3.11`.
+Measured on `20` stratified `tune` questions (`seed=42`, `cache_hit_rate = 0.0`, `allow_fallback=False`, `60` live Gemini calls, `5.8s` pacing sleep excluded; [`results/tune_cold_latency_20.json`](results/tune_cold_latency_20.json)):
+- **Environment:** `16` logical CPU cores, Python `3.13.5`, `Windows-11-10.0.26300-SP0`, `BAAI/bge-small-en-v1.5` (CPU), Neon PostgreSQL + `pgvector` (fresh connection per query), `gemini-3.1-flash-lite`, fresh empty XBRL cache directory.
+- **Outcomes:** `hyde_used = 20/20`, `rerank_used_llm = 20/20`, `answer_completed = 17/20`, `answer_errors = 3/20`.
 
-## Known Limitations
+| Stage / Run | `p50` (ms) | `p95` (ms) | Mean (ms) | Min (ms) | Max (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `hyde_ms` (live uncached) | `1,045.93` | `1,282.43` | `1,119.39` | `908.31` | `2,128.42` |
+| `embed_ms` (local CPU) | `186.61` | `299.94` | `1,591.87` | `119.61` | `28,026.77`\* |
+| `stage1_db_ms` (fresh Neon TLS conn + text fetch) | `3,747.72` | `4,610.52` | `3,939.00` | `3,446.88` | `4,833.17` |
+| `rerank_ms` (live uncached) | `1,346.87` | `1,907.07` | `1,423.73` | `1,014.97` | `2,353.33` |
+| `answer_gen_ms` (live uncached HTTP) | `1,811.32` | `2,952.57` | `2,031.53` | `1,147.09` | `4,895.37` |
+| `deterministic_verify_ms` (incl. cold SEC HTTP fetch) | `89.83` | `2,674.30` | `937.75` | `5.42` | `4,368.94` |
+| **Total cold uncached E2E (`tune`, `20` q)** | **`8,949.49`** | **`14,724.69`** | `11,043.26` | `7,109.70` | `38,530.05` |
+| Cached-HyDE `test` Stage-1 DB (`100` q, reused conn) | `130.65` | `400.22` | `—` | `—` | `—` |
+| Cached-HyDE `test` Rerank (`100` q) | `1,137.62` | `2,136.67` | `—` | `—` | `—` |
+| Cached-HyDE `test` Answer + Verify (`100` q, warm XBRL) | `1,759.23` | `3,110.64` | `—` | `—` | `—` |
 
-1. **Test split reuse:** the `100`-question `test` split has now been evaluated three times (`eval_test_baseline.json`, `eval_test_qfilter_v2.json`, and `eval_test_3g_3d.json`).
-2. **Risk comparison is experimental:** after the verifier, 11 of 16 decided items in the fresh 20-item v2 sample were correct (2 unsure, 2 downgraded; `5` remained wrong).
-3. **Small-sample model comparison:** the blind human-graded comparison covered `18` `tune` questions; `gemini-helium` and `gemini-4-hydrogen` were not evaluated on the unanswerable refusal suites.
-4. **HyDE dependency, cost, and similarity gate:** `answer` makes one extra `gemini-3.1-flash-lite` call per query for HyDE (`~1.3 s` mean on `test`), falling back to plain `vector_exact` + `qfilter_v2` on failure. Because SEC-style HyDE text lifts similarity even for off-topic queries (`0.6501–0.8627` on the easy unanswerable suite), the `0.50` pre-LLM gate caught `0/20` unanswerable questions with HyDE on; refusal relied on the model (`20/20` refused) and citation checks.
-5. **Verification scope:** quote matching checks exact substring or token overlap, not semantic entailment; XBRL `"match"` confirms only that single figure/period/unit; `hard_refusal_eval.json` retains `all_absence_checks_zero: false` for raw substring hits (documented with word-boundary checks in [`PROJECT_LOG.md`](PROJECT_LOG.md)).
-6. **Retrieval / eval gaps:** `doc@k`/`page@k` are `—` on the frozen unfiltered `test` baseline; end-to-end LLM answer generation has not been evaluated on the `100` `test` questions; keyword/BM25 baselines do not index document titles/years; `eval_test_3g_3d.json` logged `fallback_reasons: {"unknown": 12}` due to reading key `reason` instead of `fallback_reason`.
-7. **Prompt-injection & HTML parsing:** heuristic regexes cannot guarantee detection of novel indirect prompt injection (structural safety relies on zero LLM tools).
-8. **Dataset licence:** FinanceBench is `cc-by-nc-4.0` (noncommercial use only).
+\*Query 1 included cold lazy `SentenceTransformer` model initialization (`28,026.77 ms`). Steady-state cold latency is dominated by opening a fresh TLS Neon connection and fetching full text for Stage-1 candidates (`3.75 s` `p50`).
 
-See [`PROJECT_LOG.md`](PROJECT_LOG.md) for detailed history and decisions.
+## SWE Reliability, Security & Reproducibility
+
+- **CI & tests (`.github/workflows/ci.yml`):** `permissions: contents: read`, `persist-credentials: false`, SHA-pinned actions, SHA-256 hash-locked `requirements-ci.lock` / `requirements-torch-cpu.lock` / `requirements.lock`. **`49` passing tests** (`pytest -q`), including [`tests/test_resilience.py`](tests/test_resilience.py): 8-thread concurrent pipeline isolation, transient `429`/timeout exponential backoff + daily-quota fail-fast + Upgrade A fallback, CLI fallback on timeout/`503`, prompt-injection escaping, malformed/truncated JSON rejection, AST-escape/div-by-zero rejection, and empty/low-similarity refusal gates.
+- **Security controls (OWASP LLM Top 10 2026):** zero Gemini tools/agency; case-insensitive delimiter escaping (`<filing_page>`, `<candidate_page>`, `<filing_section>`, `<prev_risk>`, `<curr_risk>`, `<other_year_context>`); hidden-char stripping and heuristic rule-ID logging; untrusted HyDE text sanitized (`1,500`-char cap, embedding-only); strict schema/type/length/bounds checks (`2 MB` response cap, `700 MB` DB stop guard, `risk-diff --max-calls 50`); parameterized `psycopg` v3 SQL exclusively; read-only `DATABASE_READONLY_URL`; HTTPS host allowlists with redirects disabled; API keys in headers only and redacted from errors.
+- **Static & leak scans:** `ruff format --check .`, `ruff check .`, `bandit -r src -q`, `verify_no_text_leak.py`, `pip-audit`, and full-history `gitleaks` (all clean).
+
+### Reproduce Key Commands
+
+```powershell
+# 1. Install pinned environment & run offline checks (no DB or API keys required)
+.venv\Scripts\ruff.exe check .
+.venv\Scripts\ruff.exe format --check .
+.venv\Scripts\pytest.exe -q
+
+# 2. Ask one question via the production V2 pipeline (requires DATABASE_READONLY_URL + GEMINI_API_KEY)
+filing-rag answer --question "What was AMD's quick ratio for FY22?"
+# Opt-outs: --no-rerank | --no-hyde | --no-question-filter | --no-xbrl | --no-fallback
+
+# 3. Verify a single numeric claim against SEC XBRL Company Facts (requires SEC_USER_AGENT)
+filing-rag verify-xbrl --company Microsoft --metric revenue --value 211915000000 --unit USD --period-kind annual --period-start 2022-07-01 --period-end 2023-06-30
+
+# 4. Ask over isolated EDGAR HTML filings (cites sections, never page numbers)
+filing-rag edgar-answer --question "What were Microsoft's key cloud risks?" --ticker MSFT --form 10-K
+
+# 5. Evaluate read-only retrieval baselines on the tuning split
+filing-rag eval --split tune --scope both
+```
+
+## Honest Known Limitations
+
+1. **Benchmark scale & reuse:** `150` public FinanceBench questions (`100` `test`, `cc-by-nc-4.0`). The `test` split was evaluated `4` times across project history (baseline, `qfilter_v2`, `3g+3d`, and frozen V2 `9040fbd`).
+2. **Strict JSON validation rejections (`11/100` `test`):** `AnswerValidationError` broke down as `9` invalid operand names (`7` containing spaces, `2` starting with a digit against `^[A-Za-z_][A-Za-z0-9_]{0,47}$`), `1` operand count outside `1..12`, and `1` `citation.quote` length violation. Normalizing operand names and relaxing display-label coercion are clean v2.1 follow-ups (left unedited here to keep `9040fbd` frozen).
+3. **Conservative `xbrl_mismatch` false flags:** in the `25`-item blind sample, `5` of `6` `xbrl_mismatch`-flagged items were human-graded `correct` (driven by GAAP tag/segment/definition differences, e.g., non-cash vs. GAAP working capital or segment totals).
+4. **Free-tier quota & cold latency:** `gemini-3.1-flash-lite` free tier caps at `15 RPM` / `500 RPD` / `250K TPM`; uncached cold-start `p50` is `8.95 s` (`stage1_db_ms` `3.75 s` due to fresh Neon TLS connection + candidate page text fetch; pooling connections would cut DB time toward the `130.65 ms` reused-connection mark).
+5. **PDF & HTML parsing limits:** `pypdf` lacks layout-aware table reconstruction for complex multi-column tables (`93/12,013` pages have `< 50` extracted chars, incl. `65` empty), and heuristic regexes cannot guarantee detection of novel indirect prompt injections (structural mitigation relies on zero LLM tools).
+6. **HyDE similarity gate trade-off:** SEC-style HyDE passages raise off-topic similarity above `0.50` (`0/20` stopped pre-LLM on unanswerable suites), shifting refusal responsibility to the model (`20/20` refused).
+7. **Experimental `Item 1A` risk comparison:** `11/16` decided kept items were graded correct in the `20`-item v2 sample (`2` unsure, `2` downgraded).
+
+See [`PROJECT_LOG.md`](PROJECT_LOG.md) for chronological decisions, failed experiments, and exact run logs.
