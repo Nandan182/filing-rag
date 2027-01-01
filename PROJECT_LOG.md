@@ -480,3 +480,30 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
 - **Step 3 production wiring (`src/filing_rag/cli.py` `answer`):**
   - Default pipeline now runs Stage 1 (`infer_target_docs_v3` + HyDE `3g` + `weighted_reciprocal_rank_fusion([vec, kw], [3.0, 1.0], k=60, top_k=30)`), Stage 2 (`rerank_pages_listwise_gemini_v2` with fallback to Upgrade A `3d`-boosted top-`5` preserving unboosted similarity; opt-out `--no-rerank`), and Stage 3 (`GeminiAnswerV2Client` + model fallback loop + `citations`, `calculations_audit`, `verdict_status`, `gate_flags`, `xbrl_checks`). Preserves `--no-hyde`, `--no-question-filter`, `--no-xbrl`, `--no-fallback`, `--doc-name`, `DATABASE_READONLY_URL`, and `check_storage_under_limit()`.
 - Added unit and end-to-end mocked CLI tests for refusal edge cases, unrounded math tolerance, `00799`-style prose guard, reranker retry/daily-quota fail-fast/Upgrade-A fallback, and full V2 CLI wiring + model fallback.
+
+## 2027-01-01 — Frozen V2 `test` Split Evaluation (`9040fbd`, `201` PST RPD Calls)
+
+### Done (NO tracked `src/` edits after freeze; NO tuning on `test`)
+- Pre-freeze commit **`9040fbd`** (`9040fbdf3e567c8148bb39982fbbb7b387ab608d`, CI `53106104789` green): tightened `MATH_REL_TOL` from `0.002` to `0.0005` (`0.05%`) in `src/filing_rag/verifier_v2.py` with unit test (`45 passed`, `ruff`, `bandit`, `verify_no_text_leak.py`, `gitleaks` clean).
+- Executed frozen `100`-question `test` split evaluation after midnight PST reset (`00:06 PST`, probe `HTTP 200` in `1,038.49 ms`; `allow_fallback=False`, `5.8s` pacing, `gemini-3.1-flash-lite`, reused `data/hyde_test_cache.json` with `0` new HyDE calls; **`test` evaluated `4` times total across project history**):
+  - Saved metadata-only results to `results/test_v2_frozen_eval.json` (`verify_no_text_leak.py`: `89` files, `0` failures).
+  - **Retrieval (`qfilter_v3 + HyDE 3g + B_rrf_3_1_pgkw_k60 + listwise v2`):**
+    - `recall@5 = 0.8317` (vs `0.6900` prior `3g+3d`, `0.3950` `qfilter_v2`, `0.3100` baseline)
+    - `MRR@10 = 0.7946` (vs `0.5518` prior `3g+3d`, `0.3463` `qfilter_v2`, `0.2583` baseline)
+    - `all_gold@5 = 78/100`, `any_gold@5 = 88/100`, `all_gold@30 = 84/100`, `any_gold@30 = 91/100`, `doc_hit@5 = 97/100`, `page_hit@5 = 88/100`
+    - `gold_doc_in_filter = 100/100` (`matched = 88`, `fallback_all = 12`: `11` `no_company_match`, `1` `requested_year_not_indexed`, `mean_filtered_docs = 11.18`)
+    - `rerank_used_llm = 100/100` (`0` fallbacks, `10` backfilled slots, `0` flagged pages); DB `p50 = 130.65 ms` / `p95 = 400.22 ms`; rerank `p50 = 1,137.62 ms` / `p95 = 2,136.67 ms`
+    - Miss buckets (`22`): `not_in_stage1_top30 = 14`, `in_stage1_top30_but_missed_by_reranker = 4`, `ranked_6_to_8_by_reranker = 2`, `wrong_company_no_filter_match = 2`
+  - **Stage 3 (`GeminiAnswerV2Client`, `0` HTTP/API errors):**
+    - `answered = 83`, `refused = 6`, `error = 11` (`AnswerValidationError` only)
+    - `verdict_status`: `pass = 58`, `needs_review = 25`, `refused = 6`, `failed = 11`
+    - Citations: **`137/138` (`99.28%`)** verified
+    - Calculations: `52` executed, `9` answers `math_mismatch_detected`, `9` answers `math_reconciled`
+    - `gate_flags`: `xbrl_mismatch = 12`, `calc_result_not_in_answer_text = 8`, `operand_ungrounded = 7`, `calculation_error = 1`, `incomplete_citation_verification = 1`
+    - XBRL (`configured = true`): `match = 10`, `mismatch = 20`, `not_checkable = 125`
+    - `score_answer_correctness()` (heuristic): `40/100` (`40.0%`), `36/78` (`46.2%`) on `all_gold_in_top5`; answer `p50 = 1,759.23 ms` / `p95 = 3,110.64 ms`
+  - Exported gitignored `25`-item stratified blind grading sample (`data/test_v2_blind_grade_25.{json,csv}`, separate key `data/test_v2_blind_key_25.json`: `17` `pass`, `8` `needs_review`, `seed=42`).
+  - PST quota (`2027-01-01`): `201/500` used (`1` probe + `100` rerank + `100` answer), `~299` remaining.
+
+### Pending / Honest Limitations
+- `11/100` Stage-3 calls raised `AnswerValidationError` (not fixed yet — frozen run kept untouched); `40/100` heuristic auto-score likely undercounts correct answers pending human blind grading of `data/test_v2_blind_grade_25.{json,csv}`.
