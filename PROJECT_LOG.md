@@ -507,3 +507,27 @@ No secrets, tokens, credentials, question text, or evidence text belong in this 
 
 ### Pending / Honest Limitations
 - `11/100` Stage-3 calls raised `AnswerValidationError` (not fixed yet — frozen run kept untouched); `40/100` heuristic auto-score likely undercounts correct answers pending human blind grading of `data/test_v2_blind_grade_25.{json,csv}`.
+
+## 2027-01-01 — Evidence Closure: Causal Ablation Ladder, Cold Latency & Resilience Suite (`src/` untouched vs `9040fbd`)
+
+### Done (NO edits to `src/`; `git diff --quiet 9040fbd -- src/` verified)
+- **Step 1 — Zero-LLM-cost `test` retrieval ablations (`results/test_retrieval_ablations.json`, `0` Gemini calls):**
+  - `pg_keyword_only`: `0.1400` / `0.1277` (`page@5=15`, `all@5=13`, `doc@5=53`, `p50=247.88 ms`, `p95=440.82 ms`)
+  - `hybrid_rrf_unfiltered_1_1`: `0.2200` / `0.1701` (`page@5=24`, `all@5=20`, `doc@5=73`, `p50=407.55 ms`, `p95=627.01 ms`)
+  - `hybrid_rrf_unfiltered_3_1`: `0.3050` / `0.2253` (`page@5=33`, `all@5=28`, `doc@5=81`, `p50=407.55 ms`, `p95=627.01 ms`)
+  - `vector_exact` (recorded baseline): `0.3100` / `0.2583` (`mean=299.80 ms`)
+  - `qfilter_v3_vector_only`: `0.4050` / `0.3533` (`page@5=45`, `all@5=36`, `doc@5=94`, `p50=58.04 ms`, `p95=97.03 ms`)
+  - `qfilter_v3_hybrid_rrf`: `0.4350` / `0.3505` (`page@5=50`, `all@5=37`, `doc@5=96`, `p50=127.82 ms`, `p95=210.38 ms`)
+  - `qfilter_v3_hyde_rrf_stage1` (BEFORE rerank): `0.5700` / `0.4270` (`page@5=63`, `all@5=51`, `doc@5=93`, `p50=133.33 ms`, `p95=224.74 ms`)
+  - `frozen_v2_full` (recorded `9040fbd`): **`0.8317` / `0.7946`** (`page@5=88`, `all@5=78`, `doc@5=97`, DB `p50=130.65`/`p95=400.22 ms`, rerank `p50=1,137.62`/`p95=2,136.67 ms`)
+- **Step 2 — True uncached cold-start latency (`results/tune_cold_latency_20.json`, `20` stratified `tune` q, `seed=42`, `cache_hit_rate=0.0`, `60` Gemini calls, `allow_fallback=False`, `5.8s` pacing excluded):**
+  - Environment: `16` logical CPU cores, Python `3.13.5`, `Windows-11-10.0.26300-SP0`, `BAAI/bge-small-en-v1.5` (CPU), Neon Postgres + pgvector (fresh conn/query), `gemini-3.1-flash-lite`, fresh empty XBRL cache.
+  - `hyde_used=20/20`, `rerank_used_llm=20/20`, `answer_completed=17/20`, `answer_errors=3/20`.
+  - Total cold E2E: **`p50=8,949.49 ms` (`8.95 s`), `p95=14,724.69 ms` (`14.72 s`)**, `mean=11,043.26 ms`, `min=7,109.70 ms`, `max=38,530.05 ms` (query 1 cold model load `28,026.77 ms`).
+  - Stages (`p50`/`p95` ms): `hyde` `1,045.93`/`1,282.43`, `embed` `186.61`/`299.94`, `stage1_db` (incl. fresh conn + page text fetch) `3,747.72`/`4,610.52`, `rerank` `1,346.87`/`1,907.07`, `answer_gen` `1,811.32`/`2,952.57`, `deterministic_verify` (incl. cold SEC HTTP fetch) `89.83`/`2,674.30`.
+  - PST quota (`2027-01-01`): `261/500` used (`~239` remaining).
+- **Step 3 — Resilience & concurrency test suite (`tests/test_resilience.py`, `0` live calls):**
+  - Added 4 deterministic mocked tests: 8-thread concurrent pipeline isolation, transient `429`/timeout backoff + daily-quota fail-fast + Upgrade A fallback, CLI fallback on primary timeout and `503`, and adversarial injection/malformed JSON/AST-escape/div-by-zero/weak-evidence gates.
+- **Frozen `test` calculation & validation error audit (metadata counts only):**
+  - `52` calculations: `match=34` (`65.4%`), `reconciled=9` (`17.3%`), `operand_ungrounded=8` (`15.4%`), `calculation_error=1` (`1.9%`, `BitXor`).
+  - `11` `AnswerValidationError`s: `9` invalid operand name (`7` containing spaces, `2` starting with a digit), `1` operand count outside `1..12`, `1` `citation.quote` length check.

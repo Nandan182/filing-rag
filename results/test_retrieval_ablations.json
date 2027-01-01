@@ -1,0 +1,113 @@
+{
+  "split": "test",
+  "scope": "zero_llm_cost_causal_retrieval_ablations",
+  "frozen_commit_sha": "9040fbdf3e567c8148bb39982fbbb7b387ab608d",
+  "gemini_calls_made": 0,
+  "corpus_counts": {
+    "documents": 84,
+    "chunks": 26086
+  },
+  "db_size_mb": 175.09,
+  "hyde_cache_reused": true,
+  "rows": [
+    {
+      "retriever": "vector_exact",
+      "notes": "recorded baseline (results/eval_test_baseline.json), unfiltered exact cosine",
+      "question_count": 100,
+      "recall_at_5": 0.31,
+      "mrr_at_10": 0.2583,
+      "page_hit_at_5": null,
+      "all_gold_at_5": null,
+      "doc_hit_at_5": null,
+      "db_p50_ms": null,
+      "db_p95_ms": null,
+      "mean_db_latency_ms_recorded": 299.8
+    },
+    {
+      "retriever": "pg_keyword_only",
+      "notes": "unfiltered Postgres OR ts_rank(..., 32), pool=100",
+      "question_count": 100,
+      "recall_at_5": 0.14,
+      "mrr_at_10": 0.1277,
+      "page_hit_at_5": 15,
+      "all_gold_at_5": 13,
+      "doc_hit_at_5": 53,
+      "db_p50_ms": 247.88,
+      "db_p95_ms": 440.82
+    },
+    {
+      "retriever": "hybrid_rrf_unfiltered_1_1",
+      "notes": "unfiltered vector_exact + pg_kw, unweighted RRF k=60, pool=100",
+      "question_count": 100,
+      "recall_at_5": 0.22,
+      "mrr_at_10": 0.1701,
+      "page_hit_at_5": 24,
+      "all_gold_at_5": 20,
+      "doc_hit_at_5": 73,
+      "db_p50_ms": 407.55,
+      "db_p95_ms": 627.01
+    },
+    {
+      "retriever": "hybrid_rrf_unfiltered_3_1",
+      "notes": "unfiltered vector_exact + pg_kw, weighted RRF 3:1 k=60, pool=100",
+      "question_count": 100,
+      "recall_at_5": 0.305,
+      "mrr_at_10": 0.2253,
+      "page_hit_at_5": 33,
+      "all_gold_at_5": 28,
+      "doc_hit_at_5": 81,
+      "db_p50_ms": 407.55,
+      "db_p95_ms": 627.01
+    },
+    {
+      "retriever": "qfilter_v3_vector_only",
+      "notes": "infer_target_docs_v3 + exact cosine, no HyDE, no rerank",
+      "question_count": 100,
+      "recall_at_5": 0.405,
+      "mrr_at_10": 0.3533,
+      "page_hit_at_5": 45,
+      "all_gold_at_5": 36,
+      "doc_hit_at_5": 94,
+      "db_p50_ms": 58.04,
+      "db_p95_ms": 97.03
+    },
+    {
+      "retriever": "qfilter_v3_hybrid_rrf",
+      "notes": "infer_target_docs_v3 + B_rrf_3_1_pgkw_k60, no HyDE, no rerank",
+      "question_count": 100,
+      "recall_at_5": 0.435,
+      "mrr_at_10": 0.3505,
+      "page_hit_at_5": 50,
+      "all_gold_at_5": 37,
+      "doc_hit_at_5": 96,
+      "db_p50_ms": 127.82,
+      "db_p95_ms": 210.38
+    },
+    {
+      "retriever": "qfilter_v3_hyde_rrf_stage1",
+      "notes": "infer_target_docs_v3 + cached HyDE w=0.50 + B_rrf_3_1_pgkw_k60, BEFORE reranking",
+      "question_count": 100,
+      "recall_at_5": 0.57,
+      "mrr_at_10": 0.427,
+      "page_hit_at_5": 63,
+      "all_gold_at_5": 51,
+      "doc_hit_at_5": 93,
+      "db_p50_ms": 133.33,
+      "db_p95_ms": 224.74
+    },
+    {
+      "retriever": "frozen_v2_full",
+      "notes": "recorded frozen run 9040fbd (results/test_v2_frozen_eval.json)",
+      "question_count": 100,
+      "recall_at_5": 0.8317,
+      "mrr_at_10": 0.7946,
+      "page_hit_at_5": 88,
+      "all_gold_at_5": 78,
+      "doc_hit_at_5": 97,
+      "db_p50_ms": 130.65,
+      "db_p95_ms": 400.22,
+      "rerank_p50_ms": 1137.62,
+      "rerank_p95_ms": 2136.67
+    }
+  ]
+}
