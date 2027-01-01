@@ -47,7 +47,7 @@ from filing_rag.xbrl import METRIC_CONCEPTS
 MAX_CALCULATIONS = 5
 MAX_CALC_OPERANDS = 12
 MATH_ABS_TOL = 0.005
-MATH_REL_TOL = 0.002  # 0.2%
+MATH_REL_TOL = 0.0005  # 0.05%
 _OP_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,47}$")
 
 ANSWER_V2_SYSTEM_INSTRUCTION = (

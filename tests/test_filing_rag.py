@@ -3095,6 +3095,82 @@ def test_verifier_v2_refusal_edge_cases_and_exact_math_tolerance() -> None:
     assert "calc_result_not_in_answer_text" in f2
 
 
+def test_verifier_v2_tight_rel_tol_0005() -> None:
+    from filing_rag.answers import Citation, verify_citations
+    from filing_rag.verifier_v2 import (
+        CalcOperand,
+        ParsedCalculation,
+        verify_and_reconcile_calculations,
+    )
+
+    pages = [
+        RetrievedPage(
+            "ACME_2023_10K",
+            10,
+            0.80,
+            1,
+            "NumA 572.81; DenA 1000; NumB 101.48; DenB 1; NumC 345.63; DenC 100.",
+        )
+    ]
+    ver_cits = verify_citations([Citation("ACME_2023_10K", 10, "NumA 572.81; DenA 1000")], pages)
+
+    # 1. 0.5728 vs exact 0.57281 / rounded 0.57 -> no mismatch.
+    c1 = ParsedCalculation(
+        label="ratio_small",
+        operands=(
+            CalcOperand("n", 572.81, "USD", "ACME_2023_10K", 10, "NumA 572.81"),
+            CalcOperand("d", 1000, "USD", "ACME_2023_10K", 10, "DenA 1000"),
+        ),
+        formula="n / d",
+        result_unit="ratio",
+        claimed_result=0.5728,
+        rounding_decimals=2,
+    )
+    _t1, a1, mm1, rec1, f1 = verify_and_reconcile_calculations(
+        [c1], "The ratio was 0.57.", ver_cits, pages
+    )
+    assert mm1 is False and rec1 is False and not f1
+    assert a1[0]["math_mismatch_detected"] is False
+
+    # 2. 101.4 vs exact 101.48 / rounded 101.5 -> mismatch & reconciled to 101.5.
+    c2 = ParsedCalculation(
+        label="val_hundreds",
+        operands=(
+            CalcOperand("n", 101.48, "USD_M", "ACME_2023_10K", 10, "NumB 101.48"),
+            CalcOperand("d", 1, "unit", "ACME_2023_10K", 10, "DenB 1"),
+        ),
+        formula="n / d",
+        result_unit="USD_M",
+        claimed_result=101.4,
+        rounding_decimals=1,
+    )
+    t2, a2, mm2, rec2, f2 = verify_and_reconcile_calculations(
+        [c2], "Total value was 101.4 million.", ver_cits, pages
+    )
+    assert mm2 is True and rec2 is True and not f2
+    assert "101.5" in t2 and "101.4" not in t2
+    assert a2[0]["computed_value"] == 101.5
+
+    # 3. 3.43 vs exact 3.4563 / rounded 3.46 -> mismatch & reconciled to 3.46.
+    c3 = ParsedCalculation(
+        label="inv_turn",
+        operands=(
+            CalcOperand("n", 345.63, "USD_M", "ACME_2023_10K", 10, "NumC 345.63"),
+            CalcOperand("d", 100, "USD_M", "ACME_2023_10K", 10, "DenC 100"),
+        ),
+        formula="n / d",
+        result_unit="ratio",
+        claimed_result=3.43,
+        rounding_decimals=2,
+    )
+    t3, a3, mm3, rec3, f3 = verify_and_reconcile_calculations(
+        [c3], "Inventory turnover was 3.43.", ver_cits, pages
+    )
+    assert mm3 is True and rec3 is True and not f3
+    assert "3.46" in t3 and "3.43" not in t3
+    assert a3[0]["computed_value"] == 3.46
+
+
 def test_listwise_v2_retry_daily_quota_fail_fast_and_upgrade_a_fallback() -> None:
     from filing_rag.upgrades import rerank_pages_listwise_gemini_v2
 
